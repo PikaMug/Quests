@@ -61,7 +61,37 @@ public class FabricInventoryUtil {
         return player.getInventory().add(item);
     }
 
-    public static boolean removeItem(ServerPlayer player, ItemStack item) {
+    /**
+     * Whether an item can be removed from player's inventory.
+     *
+     * @param player Player to check
+     * @param item Item with amount for removal
+     * @return true if possible
+     */
+    public static boolean canRemoveItem(final ServerPlayer player, final ItemStack item) {
+        if (player == null || item == null || item.isEmpty()) return false;
+        final int amount = item.getCount();
+        int foundAmount = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            final ItemStack stack = player.getInventory().getItem(i);
+            if (!stack.isEmpty() && FabricItemUtil.compareItems(item, stack, true) == 0) {
+                foundAmount += stack.getCount();
+                if (foundAmount >= amount) {
+                    return true;
+                }
+            }
+        }
+        return foundAmount == amount;
+    }
+
+    /**
+     * Removes item from player's inventory.
+     *
+     * @param player Player to remove from
+     * @param item Item with amount to remove
+     * @return true if successful
+     */
+    public static boolean removeItem(final ServerPlayer player, final ItemStack item) {
         if (player == null || item == null || item.isEmpty()) return false;
         final int amount = item.getCount();
         final int size = player.getInventory().getContainerSize();
@@ -86,7 +116,14 @@ public class FabricInventoryUtil {
         return true;
     }
 
-    public static boolean stripItem(ServerPlayer player, ItemStack item) {
+    /**
+     * Removes item from entity's equipment.
+     *
+     * @param player Player to remove from
+     * @param item Item with amount to remove
+     * @return true if successful
+     */
+    public static boolean stripItem(final ServerPlayer player, final ItemStack item) {
         if (player == null || item == null || item.isEmpty()) return false;
         final int amount = item.getCount();
         final int[] slots = new int[EquipmentSlot.values().length];

@@ -809,7 +809,7 @@ public class BukkitQuest implements Quest {
             }
             issuedReward = true;
             if (plugin.getConfigSettings().getConsoleLogging() > 2) {
-                plugin.getLogger().info(player.getUniqueId() + " was rewarded command " + s);
+                plugin.getLogger().info(player.getUniqueId() + " was rewarded command " + command);
             }
         }
         for (int i = 0; i < rewards.getPermissions().size(); i++) {
@@ -824,10 +824,11 @@ public class BukkitQuest implements Quest {
                 } else {
                     depends.getVaultPermission().playerAdd(world, player, perm);
                 }
+                issuedReward = true;
                 if (plugin.getConfigSettings().getConsoleLogging() > 2) {
                     plugin.getLogger().info(player.getUniqueId() + " was rewarded permission " + perm);
                 }
-                issuedReward = true;
+
             }
         }
         for (final String s : rewards.getMcmmoSkills()) {
@@ -840,10 +841,10 @@ public class BukkitQuest implements Quest {
             } else {
                 UserManager.getOfflinePlayer(player).getProfile().addLevels(type, levels);
             }
+            issuedReward = true;
             if (plugin.getConfigSettings().getConsoleLogging() > 2) {
                 plugin.getLogger().info(player.getUniqueId() + " was rewarded " + s + " x " + levels);
             }
-            issuedReward = true;
         }
         if (player.isOnline()) {
             for (final String s : rewards.getHeroesClasses()) {
@@ -851,10 +852,10 @@ public class BukkitQuest implements Quest {
                 final double expChange = rewards.getHeroesAmounts().get(rewards.getHeroesClasses().indexOf(s));
                 hero.addExp(expChange, plugin.getDependencies().getHeroes().getClassManager().getClass(s), 
                         ((Player)player).getLocation());
+                issuedReward = true;
                 if (plugin.getConfigSettings().getConsoleLogging() > 2) {
                     plugin.getLogger().info(player.getUniqueId() + " was rewarded " + s + " x " + expChange);
                 }
-                issuedReward = true;
             }
         }
         if (rewards.getPartiesExperience() > 0 && depends.getPartiesApi() != null) {
@@ -873,18 +874,18 @@ public class BukkitQuest implements Quest {
         }
         if (rewards.getExp() > 0 && player.isOnline()) {
             ((Player)player).giveExp(rewards.getExp());
+            issuedReward = true;
             if (plugin.getConfigSettings().getConsoleLogging() > 2) {
                 plugin.getLogger().info(player.getUniqueId() + " was rewarded exp " + rewards.getExp());
             }
-            issuedReward = true;
         }
         if (rewards.getQuestPoints() > 0) {
             bQuester.setQuestPoints(bQuester.getQuestPoints() + rewards.getQuestPoints());
+            issuedReward = true;
             if (plugin.getConfigSettings().getConsoleLogging() > 2) {
                 plugin.getLogger().info(player.getUniqueId() + " was rewarded " + rewards.getQuestPoints() + " "
                         + BukkitLang.get("questPoints"));
             }
-            issuedReward = true;
         }
         for (final String s : rewards.getCustomRewards().keySet()) {
             CustomReward found = null;
@@ -907,175 +908,8 @@ public class BukkitQuest implements Quest {
             }
         }
         
-        // Inform player
-        if (player.isOnline()) {
-            final Player p = (Player)player;
-            BukkitLang.send(p, ChatColor.GOLD + BukkitLang.get(p, "questCompleteTitle").replace("<quest>", name));
-            if (plugin.getConfigSettings().canShowQuestTitles()) {
-                final String title = ChatColor.GOLD + BukkitLang.get(p, "quest") + " " + BukkitLang.get(p, "complete");
-                final String subtitle = ChatColor.YELLOW + name;
-                BukkitTitleProvider.sendTitle(p, title, subtitle);
-            }
-            BukkitLang.send(p, ChatColor.GREEN + BukkitLang.get(p, "questRewardsTitle"));
-            if (!issuedReward) {
-                p.sendMessage(ChatColor.GRAY + "- (" + BukkitLang.get("none") + ")");
-            } else if (!rewards.getDetailsOverride().isEmpty()) {
-                for (final String s: rewards.getDetailsOverride()) {
-                    String message = ChatColor.DARK_GREEN + BukkitConfigUtil.parseString(
-                            ChatColor.translateAlternateColorCodes('&', s));
-                    if (plugin.getDependencies().getPlaceholderApi() != null) {
-                        message = PlaceholderAPI.setPlaceholders(p, message);
-                    }
-                    bQuester.sendMessage("- " + message);
-                }
-            } else {
-                if (rewards.getExp() > 0) {
-                    bQuester.sendMessage("- " + ChatColor.DARK_GREEN + rewards.getExp() + " "
-                            + BukkitLang.get(p, "experience"));
-                }
-                if (rewards.getQuestPoints() > 0) {
-                    bQuester.sendMessage("- " + ChatColor.DARK_GREEN + rewards.getQuestPoints() + " "
-                            + BukkitLang.get(p, "questPoints"));
-                }
-                for (final ItemStack i : rewards.getItems()) {
-                    StringBuilder text;
-                    if (i.getItemMeta() != null && i.getItemMeta().hasDisplayName()) {
-                        if (i.getEnchantments().isEmpty()) {
-                            text = new StringBuilder("- " + ChatColor.DARK_AQUA + ChatColor.ITALIC + i.getItemMeta().getDisplayName()
-                                    + ChatColor.RESET + ChatColor.GRAY + " x " + i.getAmount());
-                        } else {
-                            text = new StringBuilder("- " + ChatColor.DARK_AQUA + ChatColor.ITALIC + i.getItemMeta().getDisplayName()
-                                    + ChatColor.RESET);
-                            try {
-                                if (!i.getItemMeta().hasItemFlag(ItemFlag.HIDE_ENCHANTS)) {
-                                    text.append(ChatColor.GRAY).append(" ").append(BukkitLang.get(p, "with")).append(ChatColor.DARK_PURPLE);
-                                    for (final Entry<Enchantment, Integer> e : i.getEnchantments().entrySet()) {
-                                        text.append(" ").append(BukkitItemUtil.getPrettyEnchantmentName(e.getKey())).append(":").append(e.getValue());
-                                    }
-                                }
-                            } catch (final Throwable tr) {
-                                // Do nothing, hasItemFlag() not introduced until 1.8.6
-                            }
-                            text.append(ChatColor.GRAY).append(" x ").append(i.getAmount());
-                        }
-                    } else if (i.getDurability() != 0) {
-                        text = new StringBuilder("- " + ChatColor.DARK_GREEN + "<item>:" + i.getDurability());
-                        if (!i.getEnchantments().isEmpty()) {
-                            text.append(ChatColor.GRAY).append(" ").append(BukkitLang.get(p, "with"));
-                            for (int iz = 0; iz < i.getEnchantments().size(); iz++) {
-                                text.append(" <enchantment> <level>");
-                            }
-                        }
-                        text.append(ChatColor.GRAY).append(" x ").append(i.getAmount());
-                    } else {
-                        text = new StringBuilder("- " + ChatColor.DARK_GREEN + "<item>");
-                        if (!i.getEnchantments().isEmpty()) {
-                            try {
-                                if (!i.getItemMeta().hasItemFlag(ItemFlag.HIDE_ENCHANTS)) {
-                                    text.append(ChatColor.GRAY).append(" ").append(BukkitLang.get(p, "with"));
-                                    for (int iz = 0; iz < i.getEnchantments().size(); iz++) {
-                                        text.append(" <enchantment> <level>");
-                                    }
-                                }
-                            } catch (final Throwable tr) {
-                                // Do nothing, hasItemFlag() not introduced until 1.8.6
-                            }
-                        }
-                        text.append(ChatColor.GRAY).append(" x ").append(i.getAmount());
-                    }
-                    if (plugin.getConfigSettings().canTranslateNames() && text.toString().contains("<item>")) {
-                        if (!plugin.getLocaleManager().sendMessage(p, text.toString(), i.getType(), i.getDurability(),
-                                i.getEnchantments())) {
-                            for (final Entry<Enchantment, Integer> e : i.getEnchantments().entrySet()) {
-                                text = new StringBuilder(text.toString().replaceFirst("<enchantment>", BukkitItemUtil.getPrettyEnchantmentName(
-                                        e.getKey())));
-                                text = new StringBuilder(text.toString().replaceFirst("<level>", RomanNumeral.getNumeral(e.getValue())));
-                            }
-                            bQuester.sendMessage(text.toString().replace("<item>", BukkitItemUtil.getName(i)));
-                        }
-                    } else {
-                        for (final Entry<Enchantment, Integer> e : i.getEnchantments().entrySet()) {
-                            text = new StringBuilder(text.toString().replaceFirst("<enchantment>", BukkitItemUtil.getPrettyEnchantmentName(
-                                    e.getKey())));
-                            text = new StringBuilder(text.toString().replaceFirst("<level>", RomanNumeral.getNumeral(e.getValue())));
-                        }
-                        bQuester.sendMessage(text.toString().replace("<item>", BukkitItemUtil.getName(i)));
-                    }
-                }
-                if (rewards.getMoney() > 0 && depends.getVaultEconomy() != null) {
-                    bQuester.sendMessage("- " + ChatColor.DARK_GREEN
-                            + depends.getVaultEconomy().format(rewards.getMoney()));
-                }
-                if (!rewards.getCommands().isEmpty()) {
-                    int index = 0;
-                    for (final String s : rewards.getCommands()) {
-                        if (!rewards.getCommandsOverrideDisplay().isEmpty()
-                                && rewards.getCommandsOverrideDisplay().size() > index) {
-                            if (!rewards.getCommandsOverrideDisplay().get(index).trim().isEmpty()) {
-                                bQuester.sendMessage("- " + ChatColor.DARK_GREEN
-                                        + rewards.getCommandsOverrideDisplay().get(index));
-                            }
-                        } else {
-                            bQuester.sendMessage("- " + ChatColor.DARK_GREEN + s);
-                        }
-                        index++;
-                    }
-                }
-                if (!rewards.getPermissions().isEmpty()) {
-                    int index = 0;
-                    for (final String s : rewards.getPermissions()) {
-                        if (rewards.getPermissionWorlds() != null && rewards.getPermissionWorlds().size() > index) {
-                            bQuester.sendMessage("- " + ChatColor.DARK_GREEN + s + " ("
-                                    + rewards.getPermissionWorlds().get(index) + ")");
-                        } else {
-                            bQuester.sendMessage("- " + ChatColor.DARK_GREEN + s);
-                            
-                        }
-                        index++;
-                    }
-                }
-                if (!rewards.getMcmmoSkills().isEmpty()) {
-                    for (final String s : rewards.getMcmmoSkills()) {
-                        bQuester.sendMessage("- " + ChatColor.DARK_GREEN
-                                + rewards.getMcmmoAmounts().get(rewards.getMcmmoSkills().indexOf(s)) + " "
-                                + ChatColor.DARK_PURPLE + s + " " + BukkitLang.get(p, "experience"));
-                    }
-                }
-                if (!rewards.getHeroesClasses().isEmpty()) {
-                    for (final String s : rewards.getHeroesClasses()) {
-                        bQuester.sendMessage("- " + ChatColor.AQUA
-                                + rewards.getHeroesAmounts().get(rewards.getHeroesClasses().indexOf(s)) + " " + ChatColor.BLUE
-                                + s + " " + BukkitLang.get(p, "experience"));
-                    }
-                }
-                if (rewards.getPartiesExperience() > 0) {
-                    p.sendMessage("- " + ChatColor.DARK_GREEN + rewards.getPartiesExperience() + ChatColor.DARK_PURPLE
-                            + " " + BukkitLang.get(p, "partiesExperience"));
-                }
-                for (final String s : rewards.getCustomRewards().keySet()) {
-                    CustomReward found = null;
-                    for (final CustomReward cr : plugin.getCustomRewards()) {
-                        if (cr.getName().equalsIgnoreCase(s)) {
-                            found = cr;
-                            break;
-                        }
-                    }
-                    if (found != null) {
-                        final Map<String, Object> dataMap = rewards.getCustomRewards().get(found.getName());
-                        String message = found.getDisplay();
-                        if (message != null) {
-                            for (final String key : dataMap.keySet()) {
-                                message = message.replace("%" + key + "%", dataMap.get(key).toString());
-                            }
-                            bQuester.sendMessage("- " + ChatColor.GOLD + message);
-                        } else {
-                            plugin.getLogger().warning("Failed to notify player: " 
-                                    + "Custom Reward does not have an assigned name");
-                        }
-                    }
-                }
-            }
-        }
+        // Inform and save
+        sendCompletionFeedback(quester, player, issuedReward);
         bQuester.saveData();
         if (player.isOnline()) {
             if (player.getPlayer() != null) {
@@ -1099,6 +933,180 @@ public class BukkitQuest implements Quest {
             }
         }
     }
+
+    private void sendCompletionFeedback(final Quester quester, final OfflinePlayer offlinePlayer,
+                                        final boolean issuedReward) {
+        if (offlinePlayer.isOnline()) {
+            final Player player = (Player)offlinePlayer;
+            BukkitLang.send(player, ChatColor.GOLD + BukkitLang.get(player, "questCompleteTitle")
+                    .replace("<quest>", name));
+            if (plugin.getConfigSettings().canShowQuestTitles()) {
+                final String title = ChatColor.GOLD + BukkitLang.get(player, "quest") + " "
+                        + BukkitLang.get(player, "complete");
+                final String subtitle = ChatColor.YELLOW + name;
+                BukkitTitleProvider.sendTitle(player, title, subtitle);
+            }
+            BukkitLang.send(player, ChatColor.GREEN + BukkitLang.get(player, "questRewardsTitle"));
+            if (!issuedReward) {
+                player.sendMessage(ChatColor.GRAY + "- (" + BukkitLang.get("none") + ")");
+            } else if (!rewards.getDetailsOverride().isEmpty()) {
+                for (final String s: rewards.getDetailsOverride()) {
+                    String message = ChatColor.DARK_GREEN + BukkitConfigUtil.parseString(
+                            ChatColor.translateAlternateColorCodes('&', s));
+                    if (plugin.getDependencies().getPlaceholderApi() != null) {
+                        message = PlaceholderAPI.setPlaceholders(player, message);
+                    }
+                    quester.sendMessage("- " + message);
+                }
+            } else {
+                if (rewards.getExp() > 0) {
+                    quester.sendMessage("- " + ChatColor.DARK_GREEN + rewards.getExp() + " "
+                            + BukkitLang.get(player, "experience"));
+                }
+                if (rewards.getQuestPoints() > 0) {
+                    quester.sendMessage("- " + ChatColor.DARK_GREEN + rewards.getQuestPoints() + " "
+                            + BukkitLang.get(player, "questPoints"));
+                }
+                for (final ItemStack i : rewards.getItems()) {
+                    StringBuilder text;
+                    if (i.getItemMeta() != null && i.getItemMeta().hasDisplayName()) {
+                        if (i.getEnchantments().isEmpty()) {
+                            text = new StringBuilder("- " + ChatColor.DARK_AQUA + ChatColor.ITALIC + i.getItemMeta().getDisplayName()
+                                    + ChatColor.RESET + ChatColor.GRAY + " x " + i.getAmount());
+                        } else {
+                            text = new StringBuilder("- " + ChatColor.DARK_AQUA + ChatColor.ITALIC + i.getItemMeta().getDisplayName()
+                                    + ChatColor.RESET);
+                            try {
+                                if (!i.getItemMeta().hasItemFlag(ItemFlag.HIDE_ENCHANTS)) {
+                                    text.append(ChatColor.GRAY).append(" ").append(BukkitLang.get(player, "with")).append(ChatColor.DARK_PURPLE);
+                                    for (final Entry<Enchantment, Integer> e : i.getEnchantments().entrySet()) {
+                                        text.append(" ").append(BukkitItemUtil.getPrettyEnchantmentName(e.getKey())).append(":").append(e.getValue());
+                                    }
+                                }
+                            } catch (final Throwable tr) {
+                                // Do nothing, hasItemFlag() not introduced until 1.8.6
+                            }
+                            text.append(ChatColor.GRAY).append(" x ").append(i.getAmount());
+                        }
+                    } else if (i.getDurability() != 0) {
+                        text = new StringBuilder("- " + ChatColor.DARK_GREEN + "<item>:" + i.getDurability());
+                        if (!i.getEnchantments().isEmpty()) {
+                            text.append(ChatColor.GRAY).append(" ").append(BukkitLang.get(player, "with"));
+                            for (int iz = 0; iz < i.getEnchantments().size(); iz++) {
+                                text.append(" <enchantment> <level>");
+                            }
+                        }
+                        text.append(ChatColor.GRAY).append(" x ").append(i.getAmount());
+                    } else {
+                        text = new StringBuilder("- " + ChatColor.DARK_GREEN + "<item>");
+                        if (!i.getEnchantments().isEmpty()) {
+                            try {
+                                if (!i.getItemMeta().hasItemFlag(ItemFlag.HIDE_ENCHANTS)) {
+                                    text.append(ChatColor.GRAY).append(" ").append(BukkitLang.get(player, "with"));
+                                    for (int iz = 0; iz < i.getEnchantments().size(); iz++) {
+                                        text.append(" <enchantment> <level>");
+                                    }
+                                }
+                            } catch (final Throwable tr) {
+                                // Do nothing, hasItemFlag() not introduced until 1.8.6
+                            }
+                        }
+                        text.append(ChatColor.GRAY).append(" x ").append(i.getAmount());
+                    }
+                    if (plugin.getConfigSettings().canTranslateNames() && text.toString().contains("<item>")) {
+                        if (!plugin.getLocaleManager().sendMessage(player, text.toString(), i.getType(), i.getDurability(),
+                                i.getEnchantments())) {
+                            for (final Entry<Enchantment, Integer> e : i.getEnchantments().entrySet()) {
+                                text = new StringBuilder(text.toString().replaceFirst("<enchantment>", BukkitItemUtil.getPrettyEnchantmentName(
+                                        e.getKey())));
+                                text = new StringBuilder(text.toString().replaceFirst("<level>", RomanNumeral.getNumeral(e.getValue())));
+                            }
+                            quester.sendMessage(text.toString().replace("<item>", BukkitItemUtil.getName(i)));
+                        }
+                    } else {
+                        for (final Entry<Enchantment, Integer> e : i.getEnchantments().entrySet()) {
+                            text = new StringBuilder(text.toString().replaceFirst("<enchantment>", BukkitItemUtil.getPrettyEnchantmentName(
+                                    e.getKey())));
+                            text = new StringBuilder(text.toString().replaceFirst("<level>", RomanNumeral.getNumeral(e.getValue())));
+                        }
+                        quester.sendMessage(text.toString().replace("<item>", BukkitItemUtil.getName(i)));
+                    }
+                }
+                if (rewards.getMoney() > 0 && plugin.getDependencies().getVaultEconomy() != null) {
+                    quester.sendMessage("- " + ChatColor.DARK_GREEN
+                            + plugin.getDependencies().getVaultEconomy().format(rewards.getMoney()));
+                }
+                if (!rewards.getCommands().isEmpty()) {
+                    int index = 0;
+                    for (final String s : rewards.getCommands()) {
+                        if (!rewards.getCommandsOverrideDisplay().isEmpty()
+                                && rewards.getCommandsOverrideDisplay().size() > index) {
+                            if (!rewards.getCommandsOverrideDisplay().get(index).trim().isEmpty()) {
+                                quester.sendMessage("- " + ChatColor.DARK_GREEN
+                                        + rewards.getCommandsOverrideDisplay().get(index));
+                            }
+                        } else {
+                            quester.sendMessage("- " + ChatColor.DARK_GREEN + s);
+                        }
+                        index++;
+                    }
+                }
+                if (!rewards.getPermissions().isEmpty()) {
+                    int index = 0;
+                    for (final String s : rewards.getPermissions()) {
+                        if (rewards.getPermissionWorlds() != null && rewards.getPermissionWorlds().size() > index) {
+                            quester.sendMessage("- " + ChatColor.DARK_GREEN + s + " ("
+                                    + rewards.getPermissionWorlds().get(index) + ")");
+                        } else {
+                            quester.sendMessage("- " + ChatColor.DARK_GREEN + s);
+
+                        }
+                        index++;
+                    }
+                }
+                if (!rewards.getMcmmoSkills().isEmpty()) {
+                    for (final String s : rewards.getMcmmoSkills()) {
+                        quester.sendMessage("- " + ChatColor.DARK_GREEN
+                                + rewards.getMcmmoAmounts().get(rewards.getMcmmoSkills().indexOf(s)) + " "
+                                + ChatColor.DARK_PURPLE + s + " " + BukkitLang.get(player, "experience"));
+                    }
+                }
+                if (!rewards.getHeroesClasses().isEmpty()) {
+                    for (final String s : rewards.getHeroesClasses()) {
+                        quester.sendMessage("- " + ChatColor.AQUA
+                                + rewards.getHeroesAmounts().get(rewards.getHeroesClasses().indexOf(s)) + " " + ChatColor.BLUE
+                                + s + " " + BukkitLang.get(player, "experience"));
+                    }
+                }
+                if (rewards.getPartiesExperience() > 0) {
+                    player.sendMessage("- " + ChatColor.DARK_GREEN + rewards.getPartiesExperience() + ChatColor.DARK_PURPLE
+                            + " " + BukkitLang.get(player, "partiesExperience"));
+                }
+                for (final String s : rewards.getCustomRewards().keySet()) {
+                    CustomReward found = null;
+                    for (final CustomReward cr : plugin.getCustomRewards()) {
+                        if (cr.getName().equalsIgnoreCase(s)) {
+                            found = cr;
+                            break;
+                        }
+                    }
+                    if (found != null) {
+                        final Map<String, Object> dataMap = rewards.getCustomRewards().get(found.getName());
+                        String message = found.getDisplay();
+                        if (message != null) {
+                            for (final String key : dataMap.keySet()) {
+                                message = message.replace("%" + key + "%", dataMap.get(key).toString());
+                            }
+                            quester.sendMessage("- " + ChatColor.GOLD + message);
+                        } else {
+                            plugin.getLogger().warning("Failed to notify player: "
+                                    + "Custom Reward does not have an assigned name");
+                        }
+                    }
+                }
+            }
+        }
+    }
     
     /**
      * Force player to quit quest and inform them of their failure
@@ -1116,8 +1124,11 @@ public class BukkitQuest implements Quest {
      * @param ignoreFailAction Whether to ignore quest fail Action
      */
     public void failQuest(final Quester quester, final boolean ignoreFailAction) {
+        if (quester == null) {
+            return;
+        }
         final BukkitQuester bQuester = (BukkitQuester)quester;
-        final BukkitQuesterPreFailQuestEvent preEvent = new BukkitQuesterPreFailQuestEvent((BukkitQuester) bQuester, this);
+        final BukkitQuesterPreFailQuestEvent preEvent = new BukkitQuesterPreFailQuestEvent(bQuester, this);
         plugin.getServer().getPluginManager().callEvent(preEvent);
         if (preEvent.isCancelled()) {
             return;
@@ -1154,10 +1165,13 @@ public class BukkitQuest implements Quest {
      * @return true if quester is in region
      */
     public boolean isInRegionStart(final Quester quester) {
-        if (regionStart == null) {
+        if (quester == null || regionStart == null) {
             return false;
         }
         final Player player = ((BukkitQuester) quester).getPlayer();
+        if (player == null) {
+            return false;
+        }
         return plugin.getDependencies().getWorldGuardApi()
                 .getApplicableRegionsIDs(player.getWorld(), player.getLocation()).contains(regionStart);
     }

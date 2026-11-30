@@ -17,7 +17,8 @@ import me.pikamug.quests.conditions.FabricCondition;
 import me.pikamug.quests.convo.misc.FabricQuestAbandonPrompt;
 import me.pikamug.quests.convo.misc.FabricQuestAcceptPrompt;
 import me.pikamug.quests.dependencies.FabricDependencies;
-import me.pikamug.quests.dependencies.FabricPlaceholderSupport;
+import me.pikamug.quests.dependencies.accessor.FabricEconomyCraftAccessor;
+import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
 import me.pikamug.quests.dependencies.npc.FabricNpcDependency;
 import me.pikamug.quests.entity.FabricCountableMob;
 import me.pikamug.quests.enums.ObjectiveType;
@@ -774,6 +775,15 @@ public class FabricQuester implements Quester {
         }
         currentQuests.put(quest, 0);
         addEmptiesFor(quest, 0);
+        if (!ignoreRequirements) {
+            final Requirements moneyRequirements = quest.getRequirements();
+            if (moneyRequirements.getMoney() > 0) {
+                final FabricEconomyCraftAccessor economy = plugin.getDependencies().getEconomyCraftEconomy();
+                if (economy != null) {
+                    economy.withdrawPlayer(getOfflinePlayer(), moneyRequirements.getMoney());
+                }
+            }
+        }
         final ServerPlayer player = getPlayer();
         if (player != null && !ignoreRequirements) {
             final me.pikamug.quests.quests.components.Requirements requirements = quest.getRequirements();
@@ -1048,6 +1058,16 @@ public class FabricQuester implements Quester {
         if (player == null) {
             current.add("Player was null");
             return current;
+        }
+        if (requirements.getMoney() > 0 && plugin.getDependencies().getEconomyCraftEconomy() != null) {
+            final FabricEconomyCraftAccessor economy = plugin.getDependencies().getEconomyCraftEconomy();
+            final String currency = requirements.getMoney() > 1 ? economy.currencyNamePlural()
+                    : economy.currencyNameSingular();
+            if (economy.getBalance(getUUID()) >= requirements.getMoney()) {
+                unfinishedRequirements.add(ChatFormatting.GREEN + "" + requirements.getMoney() + " " + currency);
+            } else {
+                finishedRequirements.add(ChatFormatting.GRAY + "" + requirements.getMoney() + " " + currency);
+            }
         }
         if (requirements.getQuestPoints() > 0) {
             if (getQuestPoints() >= requirements.getQuestPoints()) {
@@ -1390,7 +1410,7 @@ public class FabricQuester implements Quester {
                             .replace("<npc>", depends.getNpcName(n));
                 }
                 if (depends.getPlaceholderApi() != null) {
-                    message = FabricPlaceholderSupport.setPlaceholders(getPlayer(), message);
+                    message = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), message);
                 }
                 objectives.add(new FabricObjective(ObjectiveType.TALK_TO_NPC, message, progress ? 1 : 0, 1));
             }
@@ -1449,7 +1469,7 @@ public class FabricQuester implements Quester {
                 }
             }
             if (depends.getPlaceholderApi() != null) {
-                message = FabricPlaceholderSupport.setPlaceholders(getPlayer(), message);
+                message = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), message);
             }
             if (formatNames) {
                 message = message.replace("<mob>", FabricMiscUtil.getPrettyMobName(e));
@@ -1645,7 +1665,7 @@ public class FabricQuester implements Quester {
         message = message.replace("<count>", "" + color + progress + "/" + goal);
         message = message.replace("%count%", "" + color + progress + "/" + goal);
         if (plugin.getDependencies().getPlaceholderApi() != null) {
-            message = FabricPlaceholderSupport.setPlaceholders(getPlayer(), message);
+            message = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), message);
         }
         return message;
     }
@@ -1680,7 +1700,7 @@ public class FabricQuester implements Quester {
                 message = message.replace("<count>", obj.getProgress() + "/" + obj.getGoal());
                 message = message.replace("%count%", obj.getProgress() + "/" + obj.getGoal());
                 if (plugin.getDependencies().getPlaceholderApi() != null) {
-                    message = FabricPlaceholderSupport.setPlaceholders(getPlayer(), message);
+                    message = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), message);
                 }
                 quester.sendMessage(message);
                 continue;
@@ -1700,7 +1720,7 @@ public class FabricQuester implements Quester {
                 for (int i = objIndex; i < overrides.size(); i++) {
                     String msg = ChatFormatting.GREEN + FabricConfigUtil.parseString(overrides.get(i), quest, getPlayer());
                     if (plugin.getDependencies().getPlaceholderApi() != null) {
-                        msg = FabricPlaceholderSupport.setPlaceholders(getPlayer(), msg);
+                        msg = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), msg);
                     }
                     quester.sendMessage(msg);
                 }
@@ -2040,7 +2060,7 @@ public class FabricQuester implements Quester {
             message = message.replace("<count>", goal + "/" + goal);
         }
         if (plugin.getDependencies().getPlaceholderApi() != null) {
-            message = FabricPlaceholderSupport.setPlaceholders(getPlayer(), message);
+            message = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), message);
         }
         return ChatFormatting.GREEN + message;
     }

@@ -43,6 +43,9 @@ dependencies {
     compileOnly("net.luckperms:api:5.5")
     compileOnly("me.lucko:fabric-permissions-api:0.3.3")
     compileOnly("eu.pb4:placeholder-api:3.0.0+26.1")
+    compileOnly("maven.modrinth:H4o5bO7g:I4JmX6fy") {
+        transitive = false
+    }
     compileOnly("xaero.pac:open-parties-and-claims-fabric-26.1.2:0.30.3") {
         transitive = false
     }

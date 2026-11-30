@@ -8,7 +8,7 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package me.pikamug.quests.dependencies;
+package me.pikamug.quests.dependencies.accessor;
 
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.model.user.User;

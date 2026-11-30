@@ -15,6 +15,9 @@ import me.pikamug.quests.convo.generic.FabricItemStackPrompt;
 import me.pikamug.quests.convo.generic.FabricOverridePrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorIntegerPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorStringPrompt;
+import me.pikamug.quests.dependencies.accessor.FabricEconomyCraftAccessor;
+import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
+import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenStringPromptEvent;
 import me.pikamug.quests.module.CustomReward;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
@@ -40,8 +43,6 @@ import java.util.Objects;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenStringPromptEvent;
-import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
 
 public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
 
@@ -73,7 +74,11 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
     public ChatFormatting getNumberColor(final int number) {
         switch (number) {
         case 1:
-            return ChatFormatting.GRAY;
+            if (plugin.getDependencies().getEconomyCraftEconomy() != null) {
+                return ChatFormatting.BLUE;
+            } else {
+                return ChatFormatting.GRAY;
+            }
         case 2:
         case 3:
         case 4:
@@ -102,7 +107,11 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
     public String getSelectionText(final int number) {
         switch (number) {
         case 1:
-            return ChatFormatting.GRAY + FabricLang.get("rewSetMoney");
+            if (plugin.getDependencies().getEconomyCraftEconomy() != null) {
+                return ChatFormatting.YELLOW + FabricLang.get("rewSetMoney");
+            } else {
+                return ChatFormatting.GRAY + FabricLang.get("rewSetMoney");
+            }
         case 2:
             return ChatFormatting.YELLOW + FabricLang.get("rewSetQuestPoints").replace("<points>", FabricLang.get("questPoints"));
         case 3:
@@ -133,7 +142,18 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
     public String getAdditionalText(final int number) {
         switch (number) {
         case 1:
-            return ChatFormatting.GRAY + "(" + FabricLang.get("notInstalled") + ")";
+            final FabricEconomyCraftAccessor economy = plugin.getDependencies().getEconomyCraftEconomy();
+            if (economy != null) {
+                final Integer moneyRew = (Integer) SessionData.get(uuid, Key.REW_MONEY);
+                if (moneyRew == null) {
+                    return ChatFormatting.GRAY + "(" + FabricLang.get("noneSet") + ")";
+                } else {
+                    return ChatFormatting.GRAY + "(" + ChatFormatting.AQUA
+                            + economy.format(moneyRew) + ChatFormatting.GRAY + ")";
+                }
+            } else {
+                return ChatFormatting.GRAY + "(" + FabricLang.get("notInstalled") + ")";
+            }
         case 2:
             if (SessionData.get(uuid, Key.REW_QUEST_POINTS) == null) {
                 return ChatFormatting.GRAY + "(" + FabricLang.get("noneSet") + ")";
@@ -291,7 +311,11 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
         switch (input.intValue()) {
         case 1:
-            new FabricQuestRewardsPrompt(uuid).start();
+            if (plugin.getDependencies().getEconomyCraftEconomy() != null) {
+                new QuestRewardsMoneyPrompt(uuid).start();
+            } else {
+                new FabricQuestRewardsPrompt(uuid).start();
+            }
             break;
         case 2:
             new QuestRewardsQuestPointsPrompt(uuid).start();
@@ -375,6 +399,10 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
             FabricQuestsEditorPostOpenStringPromptEvent.EVENT.invoker().onEvent(event);
             
             String text = getQueryText();
+            if (plugin.getDependencies().getEconomyCraftEconomy() != null) {
+                text = text.replace("<money>", plugin.getDependencies().getEconomyCraftEconomy()
+                        .currencyNamePlural());
+            }
             return ChatFormatting.YELLOW + text;
         }
         
@@ -919,14 +947,11 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                     }
                     final String[] arr = {
                             "*",
-                            "bukkit.*",
-                            "bukkit.command",
-                            "fawe",
                             "minecraft.*",
                             "minecraft.command",
                             "quests",
-                            "vault",
-                            "worledit"
+                            "economycraft",
+                            "yawp"
                     };
                     boolean found = false;
                     for (final String value : arr) {

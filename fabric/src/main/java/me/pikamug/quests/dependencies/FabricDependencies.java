@@ -11,6 +11,10 @@
 package me.pikamug.quests.dependencies;
 
 import me.pikamug.quests.FabricQuestsPlugin;
+import me.pikamug.quests.dependencies.accessor.FabricEconomyCraftAccessor;
+import me.pikamug.quests.dependencies.accessor.FabricLuckPermsAccessor;
+import me.pikamug.quests.dependencies.accessor.FabricOpenPartiesAccessor;
+import me.pikamug.quests.dependencies.accessor.FabricYawpAccessor;
 import me.pikamug.quests.dependencies.npc.FabricNpcDependency;
 import me.pikamug.quests.dependencies.npc.easynpc.FabricEasyNpcDependency;
 import me.pikamug.quests.dependencies.npc.taterzens.FabricTaterzensDependency;
@@ -36,13 +40,33 @@ public class FabricDependencies implements Dependencies {
     private boolean hasOpenParties = false;
     private boolean hasLuckPerms = false;
     private boolean hasYawp = false;
+    private boolean hasEconomyCraft = false;
     private FabricLuckPermsAccessor luckPerms;
     private FabricYawpAccessor yawp;
     private FabricOpenPartiesAccessor openParties;
+    private FabricEconomyCraftAccessor economyCraft;
     private FabricEventAccessor eventAccessor;
 
     public FabricDependencies(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    public FabricEconomyCraftAccessor getEconomyCraftEconomy() {
+        if (economyCraft == null && hasEconomyCraft) {
+            if (!setupEconomyCraft()) {
+                FabricQuestsPlugin.LOGGER.warn("Economy provider not found.");
+            }
+        }
+        return economyCraft;
+    }
+
+    private boolean setupEconomyCraft() {
+        try {
+            economyCraft = new FabricEconomyCraftAccessor(plugin);
+            return true;
+        } catch (final Exception e) {
+            return false;
+        }
     }
 
     @Override
@@ -52,6 +76,7 @@ public class FabricDependencies implements Dependencies {
         hasOpenParties = FabricLoader.getInstance().isModLoaded("openpartiesandclaims");
         hasLuckPerms = FabricLoader.getInstance().isModLoaded("luckperms");
         hasYawp = FabricLoader.getInstance().isModLoaded("yawp");
+        hasEconomyCraft = FabricLoader.getInstance().isModLoaded("economycraft");
 
         if (hasEasyNpc) {
             FabricQuestsPlugin.LOGGER.info("Detected {} support", "BOs-Easy-NPC");
@@ -67,6 +92,9 @@ public class FabricDependencies implements Dependencies {
         }
         if (hasYawp) {
             FabricQuestsPlugin.LOGGER.info("Detected {} support", "Yet Another World Protector");
+        }
+        if (hasEconomyCraft) {
+            FabricQuestsPlugin.LOGGER.info("Detected {} support", "EconomyCraft");
         }
 
         // Optional mods must never be hard-linked at class-load: the JVM
@@ -87,6 +115,14 @@ public class FabricDependencies implements Dependencies {
             } catch (final Throwable t) {
                 hasYawp = false;
                 FabricQuestsPlugin.LOGGER.warn("Failed to initialize YAWP support", t);
+            }
+        }
+        if (hasEconomyCraft) {
+            try {
+                economyCraft = new FabricEconomyCraftAccessor(plugin);
+            } catch (final Throwable t) {
+                hasEconomyCraft = false;
+                FabricQuestsPlugin.LOGGER.warn("Failed to initialize EconomyCraft support", t);
             }
         }
         if (hasOpenParties) {
@@ -192,6 +228,14 @@ public class FabricDependencies implements Dependencies {
      */
     public boolean hasYawp() {
         return hasYawp;
+    }
+
+    /**
+     * Returns whether the EconomyCraft mod is installed, which backs the
+     * money requirement and reward features on Fabric.
+     */
+    public boolean hasEconomyCraft() {
+        return hasEconomyCraft;
     }
 
     /**

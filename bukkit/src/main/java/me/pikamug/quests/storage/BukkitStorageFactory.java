@@ -32,12 +32,10 @@ public class BukkitStorageFactory {
     }
 
     public QuesterStorage getInstance() {
-        final QuesterStorage storage;
         final StorageType type = StorageType.parse(plugin.getConfig().getString("storage-method.player-data", "yaml"),
                 StorageType.YAML);
         plugin.getLogger().info("Loading storage implementation: " + type.name());
-        storage = new QuesterStorage(plugin, createNewImplementation(type));
-
+        final QuesterStorage storage = new QuesterStorage(plugin, createNewImplementation(type));
         storage.init();
         return storage;
     }

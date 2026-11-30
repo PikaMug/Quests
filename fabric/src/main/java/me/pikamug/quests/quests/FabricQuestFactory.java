@@ -531,6 +531,10 @@ public class FabricQuestFactory implements QuestFactory {
     @SuppressWarnings("unchecked")
     private static void saveRequirements(final UUID uuid, final JsonObject questData) {
         final JsonObject requirements = new JsonObject();
+        final Number money = (Number) SessionData.get(uuid, Key.REQ_MONEY);
+        if (money != null) {
+            requirements.addProperty("money", money);
+        }
         requirements.addProperty("quest-points", (Number) SessionData.get(uuid, Key.REQ_QUEST_POINTS));
         final Number exp = (Number) SessionData.get(uuid, Key.REQ_EXP);
         if (exp != null) {
@@ -602,6 +606,10 @@ public class FabricQuestFactory implements QuestFactory {
     @SuppressWarnings("unchecked")
     private static void saveRewards(final UUID uuid, final JsonObject questData) {
         final JsonObject rewards = new JsonObject();
+        final Number money = (Number) SessionData.get(uuid, Key.REW_MONEY);
+        if (money != null) {
+            rewards.addProperty("money", money);
+        }
         final Number questPoints = (Number) SessionData.get(uuid, Key.REW_QUEST_POINTS);
         if (questPoints != null) {
             rewards.addProperty("quest-points", questPoints);

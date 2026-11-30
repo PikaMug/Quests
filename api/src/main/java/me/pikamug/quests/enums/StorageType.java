@@ -16,8 +16,11 @@ import java.util.List;
 
 public enum StorageType {
 
-    // Local text file
+    // Local text file - Bukkit only
     YAML("YAML", "yaml", "yml"),
+
+    // Local text file - Fabric only
+    JSON("JSON", "json"),
 
     // Remote database
     MYSQL("MySQL", "mysql"),

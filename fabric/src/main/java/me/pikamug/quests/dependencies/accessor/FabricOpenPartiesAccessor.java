@@ -8,7 +8,7 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package me.pikamug.quests.dependencies;
+package me.pikamug.quests.dependencies.accessor;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;

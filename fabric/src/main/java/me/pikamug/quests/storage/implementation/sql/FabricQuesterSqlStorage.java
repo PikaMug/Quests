@@ -168,7 +168,6 @@ public class FabricQuesterSqlStorage implements QuesterStorageImpl {
                     + "`blocks_damaged` VARCHAR(100) NULL,"
                     + "`blocks_placed` VARCHAR(100) NULL,"
                     + "`blocks_used` VARCHAR(100) NULL,"
-
                     + "`items_crafted` VARCHAR(100) NULL,"
                     + "`items_smelted` VARCHAR(100) NULL,"
                     + "`items_enchanted` VARCHAR(100) NULL,"
@@ -463,7 +462,6 @@ public class FabricQuesterSqlStorage implements QuesterStorageImpl {
                             data.getBlocksDamaged().addAll(deserializeIntProgress(rs.getString("blocks_damaged")));
                             data.getBlocksPlaced().addAll(deserializeIntProgress(rs.getString("blocks_placed")));
                             data.getBlocksUsed().addAll(deserializeIntProgress(rs.getString("blocks_used")));
-
                             data.getItemsCrafted().addAll(deserializeIntProgress(rs.getString("items_crafted")));
                             data.getItemsSmelted().addAll(deserializeIntProgress(rs.getString("items_smelted")));
                             data.getItemsEnchanted().addAll(deserializeIntProgress(rs.getString("items_enchanted")));

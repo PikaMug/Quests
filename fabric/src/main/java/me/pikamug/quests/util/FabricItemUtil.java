@@ -24,6 +24,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.Optional;
 
@@ -220,6 +221,19 @@ public class FabricItemUtil {
             size++;
         }
         return prettyString;
+    }
+
+    /**
+     * Returns the display name of an enchantment without its level.
+     *
+     * @param enchant the enchantment holder
+     * @return the pretty enchantment name, or "Unknown" if null
+     */
+    public static String getPrettyEnchantmentName(final Holder<Enchantment> enchant) {
+        if (enchant == null) {
+            return "Unknown";
+        }
+        return enchant.value().description().getString();
     }
 
     public static String getPrettyPotionLevel(final ItemStack stack) {

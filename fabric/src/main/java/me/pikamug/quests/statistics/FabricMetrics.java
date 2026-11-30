@@ -52,7 +52,7 @@ public class FabricMetrics {
 
   private final Properties properties = new Properties();
 
-  private File configFile;
+  private final File configFile;
 
   /**
    * Creates a new Metrics instance.

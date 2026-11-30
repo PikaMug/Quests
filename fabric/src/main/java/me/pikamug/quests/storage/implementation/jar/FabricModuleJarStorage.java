@@ -53,24 +53,32 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
         this.plugin = plugin;
     }
 
-    @Override public FabricQuestsPlugin getPlugin() { return plugin; }
-    @Override public String getImplementationName() { return "JAR"; }
+    @Override
+    public FabricQuestsPlugin getPlugin() {
+        return plugin;
+    }
+    @Override
+    public String getImplementationName() {
+        return "JAR";
+    }
 
     @Override
     public void init() {
-        final File modulesDir = new File(plugin.getPluginDataFolder(), "modules");
-        if (!modulesDir.exists()) {
-            modulesDir.mkdirs();
-            return;
-        }
-        final File[] jars = modulesDir.listFiles((dir, name) -> name.endsWith(".jar"));
-        if (jars != null) {
-            for (final File jar : jars) {
-                loadModule(jar);
+        final File f = new File(plugin.getPluginDataFolder(), "modules");
+        if (f.exists() && f.isDirectory()) {
+            final File[] modules = f.listFiles();
+            if (modules != null) {
+                for (final File module : modules) {
+                    if (!module.isDirectory() && module.getName().endsWith(".jar")) {
+                        loadModule(module);
+                    }
+                }
             }
+        } else if (!f.mkdir()) {
+            plugin.getPluginLogger().warning("Unable to create module directory");
         }
         // Apply custom sections from quest index entries now that modules are registered
-        final FabricQuestJsonStorage questLoader = (FabricQuestJsonStorage) plugin.getQuestLoader();
+        final FabricQuestJsonStorage questLoader = plugin.getQuestLoader();
         for (final Quest quest : plugin.getLoadedQuests()) {
             final JsonObject json = questLoader.getQuestData(quest.getId());
             if (json == null) continue;
@@ -102,13 +110,16 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
      * @param jar A custom reward/requirement/objective jar
      */
     public void loadModule(final File jar) {
-        if (jar == null || !jar.exists() || jar.isDirectory()) return;
-        try (final JarFile jarFile = new JarFile(jar)) {
+        if (jar == null || !jar.exists() || jar.isDirectory()) {
+            return;
+        }
+        try {
+            @SuppressWarnings("resource")
+            final JarFile jarFile = new JarFile(jar);
             final Enumeration<JarEntry> entry = jarFile.entries();
             final URL[] urls = { new URL("jar:file:" + jar.getPath() + "!/") };
-            @SuppressWarnings("resource")
-            final ClassLoader cl = URLClassLoader.newInstance(urls, getClass().getClassLoader());
-            moduleLoaders.add((URLClassLoader) cl);
+            final URLClassLoader cl = URLClassLoader.newInstance(urls, plugin.getClass().getClassLoader());
+            moduleLoaders.add(cl);
             int count = 0;
             while (entry.hasMoreElements()) {
                 final JarEntry je = entry.nextElement();

@@ -11,7 +11,7 @@
 package me.pikamug.quests.conditions;
 
 import me.pikamug.quests.FabricQuestsPlugin;
-import me.pikamug.quests.dependencies.FabricPlaceholderSupport;
+import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
 import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricItemUtil;
@@ -351,7 +351,7 @@ public class FabricCondition implements Condition {
                 }
                 final String value;
                 try {
-                    value = FabricPlaceholderSupport.setPlaceholders(player, i);
+                    value = FabricPlaceholderAccessor.setPlaceholders(player, i);
                 } catch (final Throwable t) {
                     plugin.getPluginLogger().warn("Failed to resolve placeholder '" + i + "'");
                     return false;

@@ -579,6 +579,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
 
     private void parseRequirements(FabricQuest quest, JsonObject json) {
         final me.pikamug.quests.quests.components.Requirements req = quest.getRequirements();
+        if (json.has("money")) req.setMoney(json.get("money").getAsInt());
         if (json.has("quest-points")) req.setQuestPoints(json.get("quest-points").getAsInt());
         if (json.has("exp")) req.setExp(json.get("exp").getAsInt());
         if (json.has("quests")) {
@@ -654,6 +655,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
 
     private void parseRewards(FabricQuest quest, JsonObject json) {
         final me.pikamug.quests.quests.components.Rewards rew = quest.getRewards();
+        if (json.has("money")) rew.setMoney(json.get("money").getAsInt());
         if (json.has("quest-points")) rew.setQuestPoints(json.get("quest-points").getAsInt());
         if (json.has("exp")) rew.setExp(json.get("exp").getAsInt());
         if (json.has("commands")) {

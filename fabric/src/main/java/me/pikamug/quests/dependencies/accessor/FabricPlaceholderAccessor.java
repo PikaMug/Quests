@@ -8,7 +8,7 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package me.pikamug.quests.dependencies;
+package me.pikamug.quests.dependencies.accessor;
 
 import eu.pb4.placeholders.api.Placeholders;
 import eu.pb4.placeholders.api.ServerPlaceholderContext;
@@ -18,9 +18,9 @@ import net.minecraft.server.level.ServerPlayer;
  * Resolves placeholders through Text placeholder API. Only referenced once the
  * mod is confirmed present, so its API classes are never linked otherwise.
  */
-public final class FabricPlaceholderSupport {
+public final class FabricPlaceholderAccessor {
 
-    private FabricPlaceholderSupport() {
+    private FabricPlaceholderAccessor() {
     }
 
     public static String setPlaceholders(final ServerPlayer player, final String identifier) {

@@ -17,7 +17,6 @@ import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.storage.implementation.QuesterStorageImpl;
 import me.pikamug.quests.storage.implementation.sql.connection.ConnectionFactory;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -593,46 +592,6 @@ public class BukkitQuesterSqlStorage implements QuesterStorageImpl {
             string = string.replace("{", "").replace("}", "");
             for (final String section : string.split(",")) {
                 list.add(Boolean.parseBoolean(section));
-            }
-        }
-        return list;
-    }
-
-    /**
-     * @deprecated Legacy code, do not use. Will be removed in a later version.
-     */
-    @Deprecated
-    public String serializeItemStackProgress(final LinkedList<ItemStack> list) {
-        if (list.isEmpty()) {
-            return null;
-        } else if (list.size() == 1) {
-            return String.valueOf(list.get(0).getAmount());
-        } else {
-            return list.stream().map(n -> String.valueOf(n.getAmount())).collect(Collectors.joining(",", "{", "}"));
-        }
-    }
-
-    /**
-     * @deprecated Legacy code, do not use. Will be removed in a later version.
-     */
-    @Deprecated
-    public LinkedList<ItemStack> deserializeItemStackProgress(String string, final LinkedList<ItemStack> objective) {
-        final LinkedList<ItemStack> list = new LinkedList<>();
-        if (string != null) {
-            string = string.replace("{", "").replace("}", "");
-            int index = 0;
-            for (final String section : string.split(",")) {
-                if (index < objective.size()) {
-                    final int amt = Integer.parseInt(section);
-                    final ItemStack is = objective.get(index);
-                    final ItemStack temp = new ItemStack(is.getType(), amt, is.getDurability());
-                    temp.addUnsafeEnchantments(is.getEnchantments());
-                    temp.setItemMeta(is.getItemMeta());
-                    list.add(temp);
-                    index++;
-                } else {
-                    break;
-                }
             }
         }
         return list;

@@ -51,9 +51,8 @@ public class FabricLang {
             Files.createDirectories(localeDir);
             final Path stringsFile = localeDir.resolve("strings.json");
             if (!Files.exists(stringsFile)) {
-                final InputStream in = plugin.getPluginResource("lang/" + locale + "/strings.json");
-                if (in != null) {
-                    try (in) {
+                try (final InputStream in = plugin.getPluginResource("lang/" + locale + "/strings.json")) {
+                    if (in != null) {
                         Files.copy(in, stringsFile);
                     }
                 }

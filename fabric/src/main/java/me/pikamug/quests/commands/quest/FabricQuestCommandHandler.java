@@ -13,6 +13,7 @@ package me.pikamug.quests.commands.quest;
 import com.mojang.brigadier.Command;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.commands.FabricQuestsSubCommand;
+import me.pikamug.quests.dependencies.accessor.FabricEconomyCraftAccessor;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.quests.components.FabricRequirements;
@@ -122,6 +123,18 @@ public class FabricQuestCommandHandler {
                     } else {
                         player.sendSystemMessage(Component.literal(ChatFormatting.GRAY + "- " + ChatFormatting.RED
                                 + reqs.getQuestPoints() + " " + FabricLang.get(player, "questPoints")));
+                    }
+                }
+                if (reqs.getMoney() != 0 && plugin.getDependencies().getEconomyCraftEconomy() != null) {
+                    final FabricEconomyCraftAccessor economy = plugin.getDependencies().getEconomyCraftEconomy();
+                    final String currency = reqs.getMoney() > 1 ? economy.currencyNamePlural()
+                            : economy.currencyNameSingular();
+                    if (economy.getBalance(player.getUUID()) >= reqs.getMoney()) {
+                        player.sendSystemMessage(Component.literal(ChatFormatting.GRAY + "- " + ChatFormatting.GREEN
+                                + reqs.getMoney() + " " + currency));
+                    } else {
+                        player.sendSystemMessage(Component.literal(ChatFormatting.GRAY + "- " + ChatFormatting.RED
+                                + reqs.getMoney() + " " + currency));
                     }
                 }
                 for (final ItemStack is : reqs.getItems()) {

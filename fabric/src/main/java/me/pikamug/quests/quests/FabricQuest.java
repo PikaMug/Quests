@@ -13,7 +13,9 @@ package me.pikamug.quests.quests;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.actions.Action;
 import me.pikamug.quests.actions.FabricAction;
-import me.pikamug.quests.dependencies.FabricPlaceholderSupport;
+import me.pikamug.quests.dependencies.FabricDependencies;
+import me.pikamug.quests.dependencies.accessor.FabricEconomyCraftAccessor;
+import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
 import me.pikamug.quests.events.quest.FabricQuestUpdateCompassEvent;
 import me.pikamug.quests.events.quester.FabricQuesterPostChangeStageEvent;
 import me.pikamug.quests.events.quester.FabricQuesterPostCompleteQuestEvent;
@@ -21,6 +23,8 @@ import me.pikamug.quests.events.quester.FabricQuesterPostFailQuestEvent;
 import me.pikamug.quests.events.quester.FabricQuesterPreChangeStageEvent;
 import me.pikamug.quests.events.quester.FabricQuesterPreCompleteQuestEvent;
 import me.pikamug.quests.events.quester.FabricQuesterPreFailQuestEvent;
+import me.pikamug.quests.module.CustomRequirement;
+import me.pikamug.quests.module.CustomReward;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.components.FabricOptions;
@@ -34,11 +38,15 @@ import me.pikamug.quests.quests.components.Rewards;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.tasks.FabricScheduler;
 import me.pikamug.quests.util.FabricConfigUtil;
+import me.pikamug.quests.util.FabricInventoryUtil;
+import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.FabricOfflinePlayer;
+import me.pikamug.quests.util.RomanNumeral;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -52,11 +60,16 @@ import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class FabricQuest implements Quest {
 
@@ -71,10 +84,10 @@ public class FabricQuest implements Quest {
     protected FabricLocation blockStart;
     protected String regionStart = null;
     protected Action initialAction;
-    private Requirements requirements = new FabricRequirements();
-    private Planner planner = new FabricPlanner();
-    private Rewards rewards = new FabricRewards();
-    private Options options = new FabricOptions();
+    private FabricRequirements requirements = new FabricRequirements();
+    private FabricPlanner planner = new FabricPlanner();
+    private FabricRewards rewards = new FabricRewards();
+    private FabricOptions options = new FabricOptions();
 
     public FabricQuest(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
@@ -536,7 +549,7 @@ public class FabricQuest implements Quest {
             String description = getDescription();
             if (description != null && !description.isEmpty()) {
                 if (plugin.getDependencies().getPlaceholderApi() != null) {
-                    description = FabricPlaceholderSupport.setPlaceholders(player, description);
+                    description = FabricPlaceholderAccessor.setPlaceholders(player, description);
                 }
                 final LinkedList<String> lines;
                 if (description.equals(ChatFormatting.stripFormatting(description))) {
@@ -563,107 +576,113 @@ public class FabricQuest implements Quest {
      * @return true if all Requirements have been met
      */
     public boolean testRequirements(final Quester quester) {
-        if (quester == null || requirements == null) return false;
+        return testRequirements(((FabricQuester) quester).getOfflinePlayer());
+    }
 
-        // Check quest points
-        if (requirements.getQuestPoints() > 0 && quester.getQuestPoints() < requirements.getQuestPoints()) {
+    /**
+     * Check that a player has met all Requirements to accept this quest<p>
+     *
+     * Item, experience, permission and custom Requirements are only checked for online players
+     *
+     * @param player The player to check
+     * @return true if all Requirements have been met
+     */
+    public boolean testRequirements(final FabricOfflinePlayer player) {
+        if (player == null || requirements == null) {
             return false;
         }
-
-        // Check experience (online players only)
-        if (requirements.getExp() > 0) {
-            final net.minecraft.server.MinecraftServer server = FabricQuestsPlugin.getInstance().getServer();
-            final net.minecraft.server.level.ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(quester.getUUID());
-            if (player == null) return false;
-            if (player.totalExperience < requirements.getExp()) {
+        final Quester quester = plugin.getQuester(player.getUniqueId());
+        if (requirements.getMoney() != 0) {
+            final FabricEconomyCraftAccessor economy = FabricQuestsPlugin.getInstance().getDependencies()
+                    .getEconomyCraftEconomy();
+            if (economy != null && economy.getBalance(quester.getUUID()) < requirements.getMoney()) {
                 return false;
             }
         }
-
-        // Check needed quests
-        if (requirements.getNeededQuestIds() != null) {
-            for (final String neededId : requirements.getNeededQuestIds()) {
-                boolean found = false;
-                for (final Quest completed : quester.getCompletedQuests()) {
-                    if (completed.getId() != null && completed.getId().equalsIgnoreCase(neededId)) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found) return false;
-            }
+        if (quester.getQuestPoints() < requirements.getQuestPoints()) {
+            return false;
         }
-
-        // Check blocked quests
-        if (requirements.getBlockQuestIds() != null && !requirements.getBlockQuestIds().isEmpty()) {
-            for (final String blockedId : requirements.getBlockQuestIds()) {
-                for (final Quest completed : quester.getCompletedQuests()) {
-                    if (completed.getId() != null && completed.getId().equalsIgnoreCase(blockedId)) {
-                        return false;
-                    }
+        final Set<String> completed = quester.getCompletedQuests().stream().map(Quest::getId)
+                .collect(Collectors.toSet());
+        if (!requirements.getNeededQuestIds().isEmpty()
+                && !completed.containsAll(requirements.getNeededQuestIds())) {
+            return false;
+        }
+        if (!requirements.getBlockQuestIds().isEmpty()) {
+            for (final String questId : requirements.getBlockQuestIds()) {
+                if (completed.contains(questId)) {
+                    return false;
                 }
             }
-            for (final Quest current : quester.getCurrentQuests().keySet()) {
-                if (!requirements.getBlockQuestIds().contains(current.getId())) {
+            for (final Quest q : quester.getCurrentQuests().keySet()) {
+                if (!requirements.getBlockQuestIds().contains(q.getId())) {
                     return false;
                 }
             }
         }
-
-        // Check permissions (LuckPerms)
-        if (requirements.getPermissions() != null && !requirements.getPermissions().isEmpty()) {
+        if (player.isOnline()) {
+            final ServerPlayer p = plugin.getServer().getPlayerList().getPlayer(quester.getUUID());
+            if (p.totalExperience < requirements.getExp()) {
+                return false;
+            }
+            if (requirements.getItems() != null && !requirements.getItems().isEmpty()) {
+                for (final ItemStack is : requirements.getItems()) {
+                    if (FabricInventoryUtil.canRemoveItem(p, is)) {
+                        FabricInventoryUtil.removeItem(p, is);
+                    } else {
+                        return false;
+                    }
+                }
+            }
             for (final String perm : requirements.getPermissions()) {
                 if (!FabricQuestsPlugin.getInstance().getDependencies().hasPermission(quester.getUUID(), perm)) {
                     return false;
                 }
             }
-        }
-
-        // Check item requirements (player must have enough of all items combined)
-        if (requirements.getItems() != null && !requirements.getItems().isEmpty()) {
-            final net.minecraft.server.MinecraftServer server = FabricQuestsPlugin.getInstance().getServer();
-            final net.minecraft.server.level.ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(quester.getUUID());
-            if (player == null || !me.pikamug.quests.util.FabricInventoryUtil.hasItems(player, requirements.getItems())) {
-                return false;
-            }
-        }
-
-        // Check custom requirements (from module jars)
-        if (requirements.getCustomRequirements() != null && !requirements.getCustomRequirements().isEmpty()) {
-            final java.util.Collection<me.pikamug.quests.module.CustomRequirement> customRequirements = FabricQuestsPlugin.getInstance().getCustomRequirements();
-            for (final java.util.Map.Entry<String, java.util.Map<String, Object>> entry : requirements.getCustomRequirements().entrySet()) {
-                boolean found = false;
-                for (final me.pikamug.quests.module.CustomRequirement custom : customRequirements) {
-                    if (custom.getName().equalsIgnoreCase(entry.getKey())) {
-                        found = true;
-                        if (!custom.testRequirement(quester.getUUID(), entry.getValue())) {
-                            return false;
-                        }
+            for (final String s : requirements.getCustomRequirements().keySet()) {
+                CustomRequirement found = null;
+                for (final CustomRequirement cr : plugin.getCustomRequirements()) {
+                    if (cr.getName().equalsIgnoreCase(s)) {
+                        found = cr;
                         break;
                     }
                 }
-                if (!found) {
-                    FabricQuestsPlugin.LOGGER.warn("Custom requirement '{}' not loaded for quest '{}'",
-                            entry.getKey(), name);
+                if (found != null) {
+                    if (!found.testRequirement(p.getUUID(), requirements.getCustomRequirements().get(s))) {
+                        return false;
+                    }
+                } else {
+                    plugin.getPluginLogger().warning("Quester \"" + p.getName() + "\" attempted to take Quest \"" + name
+                            + "\", but the Custom Requirement \"" + s + "\" could not be found. Does it still exist?");
                 }
             }
         }
-
         return true;
     }
 
-    @Override
+    /**
+     * Proceed to finish this quest, issuing applicable rewards
+     *
+     * @param quester The quester finishing this quest
+     */
     public void completeQuest(final Quester quester) {
         completeQuest(quester, true);
     }
 
-    @Override
+    /**
+     * Proceed to finish this quest, issuing applicable rewards
+     *
+     * @param quester The quester finishing this quest
+     * @param allowMultiplayer Allow multiplayer sharing
+     */
     public void completeQuest(final Quester quester, final boolean allowMultiplayer) {
         if (quester == null) return;
-        final FabricQuester completingQuester = (FabricQuester) quester;
-        if (completingQuester.getOfflinePlayer().isOnline()) {
+        final FabricQuester fQuester = (FabricQuester) quester;
+        final FabricOfflinePlayer offlinePlayer = fQuester.getOfflinePlayer();
+        final ServerPlayer player = plugin.getServer().getPlayerList().getPlayer(quester.getUUID());
+        if (offlinePlayer.isOnline()) {
             final FabricQuesterPreCompleteQuestEvent preEvent
-                    = new FabricQuesterPreCompleteQuestEvent(completingQuester, this);
+                    = new FabricQuesterPreCompleteQuestEvent(fQuester, this);
             FabricQuesterPreCompleteQuestEvent.EVENT.invoker().onEvent(preEvent);
             if (preEvent.isCancelled()) {
                 return;
@@ -673,88 +692,154 @@ public class FabricQuest implements Quest {
         final Collection<Quest> completedQuests = quester.getCompletedQuests();
         completedQuests.add(this);
         quester.setCompletedQuests(completedQuests);
+        for (final Map.Entry<Runnable, Quest> entry : fQuester.getTimers().entrySet()) {
+            if (entry.getValue().getName().equals(getName())) {
+                fQuester.getTimers().remove(entry.getKey());
+            }
+        }
+        if (offlinePlayer.isOnline()) {
+            final String[] lines = FabricConfigUtil.parseStringWithPossibleLineBreaks(
+                    ChatFormatting.AQUA + finished, this, player);
+            FabricScheduler.runLater(() -> {
+                for (final String line : lines) {
+                    quester.sendMessage(line);
+                }
+            }, 40);
+        }
         if (planner.getCooldown() > -1) {
             quester.getCompletedTimes().put(this, System.currentTimeMillis());
             quester.getAmountsCompleted().put(this,
                     quester.getAmountsCompleted().getOrDefault(this, 0) + 1);
         }
-        // Grant rewards
-        if (rewards != null) {
-            quester.setQuestPoints(quester.getQuestPoints() + rewards.getQuestPoints());
-            final net.minecraft.server.MinecraftServer server = FabricQuestsPlugin.getInstance().getServer();
-            final net.minecraft.server.level.ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(quester.getUUID());
 
-            if (rewards.getExp() > 0 && player != null) {
-                player.giveExperiencePoints(rewards.getExp());
+        // Issue rewards
+        final FabricDependencies depends = plugin.getDependencies();
+        boolean issuedReward = false;
+        if (rewards.getMoney() > 0 && depends.getEconomyCraftEconomy() != null) {
+            depends.getEconomyCraftEconomy().depositPlayer(quester.getUUID(), rewards.getMoney());
+            issuedReward = true;
+            if (plugin.getConfigSettings().getConsoleLogging() > 2) {
+                plugin.getPluginLogger().info("{} was rewarded {}", quester.getUUID(),
+                        depends.getEconomyCraftEconomy().format(rewards.getMoney()));
             }
-
-            if (rewards.getCommands() != null && !rewards.getCommands().isEmpty() && server != null) {
-                final String playerName = player != null ? player.getName().getString()
-                        : quester.getUUID().toString();
-                for (final String command : rewards.getCommands()) {
-                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
-                            command.replace("<player>", playerName));
+        }
+        if (offlinePlayer.isOnline()) {
+            for (final ItemStack item : rewards.getItems()) {
+                if (item == null) continue;
+                if (!FabricInventoryUtil.addItem(player, item)) {
+                    plugin.getPluginLogger().warn("Unable to add reward item {} to inventory of {}",
+                            item.getItem(), offlinePlayer.getName());
                 }
-            }
-
-            if (rewards.getPermissions() != null && !rewards.getPermissions().isEmpty()) {
-                final me.pikamug.quests.dependencies.FabricDependencies dependencies = FabricQuestsPlugin.getInstance().getDependencies();
-                for (final String permission : rewards.getPermissions()) {
-                    if (permission != null && !permission.isEmpty()) {
-                        dependencies.grantPermission(quester.getUUID(), permission);
-                    }
-                }
-            }
-
-            if (rewards.getItems() != null && !rewards.getItems().isEmpty() && player != null) {
-                for (final Object itemObj : rewards.getItems()) {
-                    if (itemObj instanceof net.minecraft.world.item.ItemStack) {
-                        net.minecraft.world.item.ItemStack item = (net.minecraft.world.item.ItemStack) itemObj;
-                        me.pikamug.quests.util.FabricInventoryUtil.addItem(player, item);
-                    }
-                }
-            }
-
-        if (rewards.getCustomRewards() != null && !rewards.getCustomRewards().isEmpty()) {
-            final java.util.Collection<me.pikamug.quests.module.CustomReward> customRewards = FabricQuestsPlugin.getInstance().getCustomRewards();
-            for (final java.util.Map.Entry<String, java.util.Map<String, Object>> entry : rewards.getCustomRewards().entrySet()) {
-                boolean found = false;
-                for (final me.pikamug.quests.module.CustomReward custom : customRewards) {
-                        if (custom.getName().equalsIgnoreCase(entry.getKey())) {
-                            found = true;
-                            try {
-                                custom.giveReward(quester.getUUID(), entry.getValue());
-                            } catch (final Exception e) {
-                                FabricQuestsPlugin.LOGGER.warn("Custom reward '{}' failed for player {}",
-                                        entry.getKey(), quester.getUUID(), e);
-                            }
-                            break;
-                        }
-                    }
-                    if (!found) {
-                        FabricQuestsPlugin.LOGGER.warn("Custom reward module '{}' not loaded for quest '{}'",
-                                entry.getKey(), name);
-                    }
+                issuedReward = true;
+                if (plugin.getConfigSettings().getConsoleLogging() > 2) {
+                    plugin.getPluginLogger().info("{} was rewarded {} x {}", quester.getUUID(),
+                            item.getItem(), item.getCount());
                 }
             }
         }
-        quester.stopStageTimer(this);
-        sendCompletionFeedback(quester);
+        for (final String s : rewards.getCommands()) {
+            if (s == null) {
+                continue;
+            }
+            final String playerName = offlinePlayer.getName();
+            if (playerName == null) {
+                continue;
+            }
+            String command = s.replace("<player>", playerName);
+            if (depends.getPlaceholderApi() != null && player != null) {
+                command = FabricPlaceholderAccessor.setPlaceholders(player, command);
+            }
+            plugin.getServer().getCommands().performPrefixedCommand(plugin.getServer()
+                    .createCommandSourceStack(), command);
+            issuedReward = true;
+            if (plugin.getConfigSettings().getConsoleLogging() > 2) {
+                plugin.getPluginLogger().info("{} was rewarded command {}", quester.getUUID(), command);
+            }
+        }
+        if (depends.hasLuckPerms() && rewards.getPermissions() != null) {
+            for (final String permission : rewards.getPermissions()) {
+                if (permission == null || permission.isEmpty()) {
+                    continue;
+                }
+                depends.grantPermission(quester.getUUID(), permission);
+                issuedReward = true;
+                if (plugin.getConfigSettings().getConsoleLogging() > 2) {
+                    plugin.getPluginLogger().info("{} was rewarded permission {}", quester.getUUID(), permission);
+                }
+            }
+        }
+        if (rewards.getExp() > 0 && offlinePlayer.isOnline() && player != null) {
+            player.giveExperiencePoints(rewards.getExp());
+            issuedReward = true;
+            if (plugin.getConfigSettings().getConsoleLogging() > 2) {
+                plugin.getPluginLogger().info("{} was rewarded exp {}", quester.getUUID(), rewards.getExp());
+            }
+        }
+        if (rewards.getQuestPoints() > 0) {
+            quester.setQuestPoints(quester.getQuestPoints() + rewards.getQuestPoints());
+            issuedReward = true;
+            if (plugin.getConfigSettings().getConsoleLogging() > 2) {
+                plugin.getPluginLogger().info("{} was rewarded {} {}", quester.getUUID(),
+                        rewards.getQuestPoints(), FabricLang.get("questPoints"));
+            }
+        }
+        if (rewards.getCustomRewards() != null) {
+            for (final Map.Entry<String, Map<String, Object>> entry : rewards.getCustomRewards().entrySet()) {
+                CustomReward found = null;
+                for (final CustomReward cr : plugin.getCustomRewards()) {
+                    if (cr.getName().equalsIgnoreCase(entry.getKey())) {
+                        found = cr;
+                        break;
+                    }
+                }
+                if (found != null) {
+                    found.giveReward(quester.getUUID(), entry.getValue());
+                    issuedReward = true;
+                    if (plugin.getConfigSettings().getConsoleLogging() > 2) {
+                        plugin.getPluginLogger().info("{} was custom rewarded {}", quester.getUUID(),
+                                entry.getKey());
+                    }
+                } else {
+                    plugin.getPluginLogger().warn("Quester \"{}\" completed the Quest \"{}\", but the "
+                                    + "Custom Reward \"{}\" could not be found. Does it still exist?",
+                            offlinePlayer.getName(), name, entry.getKey());
+                }
+            }
+        }
+
+        // Inform and save
+        sendCompletionFeedback(quester, offlinePlayer, issuedReward);
+
         quester.saveData();
-        if (completingQuester.getOfflinePlayer().isOnline()) {
+        quester.updateJournal();
+        quester.findCompassTarget();
+        if (offlinePlayer.isOnline()) {
             final FabricQuesterPostCompleteQuestEvent postEvent
-                    = new FabricQuesterPostCompleteQuestEvent(completingQuester, this);
+                    = new FabricQuesterPostCompleteQuestEvent(fQuester, this);
             FabricQuesterPostCompleteQuestEvent.EVENT.invoker().onEvent(postEvent);
         }
-        FabricQuestsPlugin.LOGGER.info("Quest '{}' completed by {}", name, quester.getUUID());
+
+        // Multiplayer
+        if (allowMultiplayer && options.getShareProgressLevel() == 4) {
+            final Collection<Quester> mq = fQuester.getMultiplayerQuesters(this);
+            for (final Quester qq : mq) {
+                if (qq.getQuestProgressOrDefault(this) != null) {
+                    completeQuest(qq, false);
+                }
+            }
+        }
     }
 
-    private void sendCompletionFeedback(Quester quester) {
-        if (quester == null) return;
-        final FabricQuestsPlugin plugin = FabricQuestsPlugin.getInstance();
-        final net.minecraft.server.MinecraftServer server = plugin.getServer();
-        final ServerPlayer player = server == null ? null : server.getPlayerList().getPlayer(quester.getUUID());
-        if (player != null) {
+    private void sendCompletionFeedback(final Quester quester, final FabricOfflinePlayer offlinePlayer,
+                                        final boolean issuedReward) {
+        if (offlinePlayer.isOnline()) {
+            final FabricQuestsPlugin plugin = FabricQuestsPlugin.getInstance();
+            final ServerPlayer player = plugin.getServer().getPlayerList().getPlayer(quester.getUUID());
+            if (player == null) {
+                return;
+            }
+            FabricLang.send(player, ChatFormatting.GOLD + FabricLang.get(player, "questCompleteTitle")
+                    .replace("<quest>", name));
             if (plugin.getConfigSettings().canShowQuestTitles()) {
                 player.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(
                         ChatFormatting.YELLOW + name)));
@@ -763,105 +848,178 @@ public class FabricQuest implements Quest {
                                 + FabricLang.get(player, "complete"))));
                 player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
             }
-            quester.sendMessage(FabricLang.get(player, "questCompleteTitle").replace("<quest>", name));
-        }
-        quester.sendMessage(ChatFormatting.GREEN + FabricLang.get(player, "questRewardsTitle"));
-        if (rewards == null) {
-            quester.sendMessage(ChatFormatting.GRAY + "- " + FabricLang.get(player, "none"));
-            return;
-        }
-        final boolean issuedReward = rewards.getQuestPoints() > 0 || rewards.getExp() > 0
-                || (rewards.getItems() != null && !rewards.getItems().isEmpty())
-                || (rewards.getCommands() != null && !rewards.getCommands().isEmpty())
-                || (rewards.getPermissions() != null && !rewards.getPermissions().isEmpty())
-                || (rewards.getCustomRewards() != null && !rewards.getCustomRewards().isEmpty());
-        if (!issuedReward) {
-            quester.sendMessage(ChatFormatting.GRAY + "- " + FabricLang.get(player, "none"));
-            return;
-        }
-        if (rewards.getDetailsOverride() != null && !rewards.getDetailsOverride().isEmpty()) {
-            for (final String s : rewards.getDetailsOverride()) {
-                quester.sendMessage("- " + ChatFormatting.DARK_GREEN + s);
+            FabricLang.send(player, ChatFormatting.GREEN + FabricLang.get(player, "questRewardsTitle"));
+            if (!issuedReward) {
+                quester.sendMessage(ChatFormatting.GRAY + "- (" + FabricLang.get(player, "none") + ")");
+                return;
             }
-            return;
-        }
-        if (rewards.getExp() > 0) {
-            quester.sendMessage("- " + ChatFormatting.DARK_GREEN + rewards.getExp() + " "
-                    + FabricLang.get(player, "experience"));
-        }
-        if (rewards.getQuestPoints() > 0) {
-            quester.sendMessage("- " + ChatFormatting.DARK_GREEN + rewards.getQuestPoints() + " "
-                    + FabricLang.get(player, "questPoints"));
-        }
-        if (rewards.getItems() != null) {
-            for (final Object itemObj : rewards.getItems()) {
-                if (itemObj instanceof net.minecraft.world.item.ItemStack) {
-                    net.minecraft.world.item.ItemStack item = (net.minecraft.world.item.ItemStack) itemObj;
-                    String name = me.pikamug.quests.util.FabricItemUtil.getName(item);
-                    if (name == null || name.trim().isEmpty() || name.equals("Air")) {
-                        quester.sendMessage("error");
+            if (!rewards.getDetailsOverride().isEmpty()) {
+                for (final String s : rewards.getDetailsOverride()) {
+                    String message = ChatFormatting.DARK_GREEN + FabricConfigUtil.parseString(s, this, player);
+                    if (plugin.getDependencies().getPlaceholderApi() != null) {
+                        message = FabricPlaceholderAccessor.setPlaceholders(player, message);
                     }
-                    quester.sendMessage("- " + name + " x " + item.getCount());
+                    quester.sendMessage("- " + message);
                 }
-            }
-        }
-        if (rewards.getCommands() != null && !rewards.getCommands().isEmpty()) {
-            int index = 0;
-            for (final String s : rewards.getCommands()) {
-                final String override = rewards.getCommandsOverrideDisplay() != null
-                        && rewards.getCommandsOverrideDisplay().size() > index
-                        ? rewards.getCommandsOverrideDisplay().get(index) : null;
-                quester.sendMessage("- " + ChatFormatting.DARK_GREEN
-                        + (override != null && !override.trim().isEmpty() ? override : s));
-                index++;
-            }
-        }
-        if (rewards.getPermissions() != null && !rewards.getPermissions().isEmpty()) {
-            int index = 0;
-            for (final String s : rewards.getPermissions()) {
-                if (rewards.getPermissionWorlds() != null && rewards.getPermissionWorlds().size() > index) {
-                    quester.sendMessage("- " + ChatFormatting.DARK_GREEN + s + " ("
-                            + rewards.getPermissionWorlds().get(index) + ")");
-                } else {
-                    quester.sendMessage("- " + ChatFormatting.DARK_GREEN + s);
+                return;
+            } else {
+                if (rewards.getExp() > 0) {
+                    quester.sendMessage("- " + ChatFormatting.DARK_GREEN + rewards.getExp() + " "
+                            + FabricLang.get(player, "experience"));
                 }
-                index++;
-            }
-        }
-        final Map<String, Map<String, Object>> customRewardMap = rewards.getCustomRewards();
-        if (customRewardMap != null && !customRewardMap.isEmpty()) {
-            final java.util.Collection<me.pikamug.quests.module.CustomReward> customRewards = FabricQuestsPlugin.getInstance().getCustomRewards();
-            for (final Map.Entry<String, Map<String, Object>> entry : customRewardMap.entrySet()) {
-                for (final me.pikamug.quests.module.CustomReward custom : customRewards) {
-                    if (custom.getName().equalsIgnoreCase(entry.getKey())) {
-                        String display = custom.getDisplay();
-                        if (display != null) {
-                            for (final Map.Entry<String, Object> dataEntry : entry.getValue().entrySet()) {
-                                display = display.replace("%" + dataEntry.getKey() + "%",
-                                        dataEntry.getValue().toString());
+                if (rewards.getQuestPoints() > 0) {
+                    quester.sendMessage("- " + ChatFormatting.DARK_GREEN + rewards.getQuestPoints() + " "
+                            + FabricLang.get(player, "questPoints"));
+                }
+                for (final ItemStack item : rewards.getItems()) {
+                    final Component customName = item.get(DataComponents.CUSTOM_NAME);
+                    final String itemName = customName != null
+                            ? ChatFormatting.DARK_AQUA + "" + ChatFormatting.ITALIC + customName.getString()
+                            : FabricItemUtil.getName(item);
+
+                    final ItemEnchantments enchantments = item.getEnchantments();
+                    final TooltipDisplay tooltipDisplay = item.get(DataComponents.TOOLTIP_DISPLAY);
+                    final boolean showEnchantments = tooltipDisplay == null
+                            || tooltipDisplay.shows(DataComponents.ENCHANTMENTS);
+                    final StringBuilder text;
+                    if (customName != null) {
+                        if (enchantments.isEmpty()) {
+                            text = new StringBuilder("- " + itemName + ChatFormatting.RESET + ChatFormatting.GRAY
+                                    + " x " + item.getCount());
+                        } else {
+                            text = new StringBuilder("- " + itemName + ChatFormatting.RESET);
+                            if (showEnchantments) {
+                                text.append(ChatFormatting.GRAY).append(" ")
+                                        .append(FabricLang.get(player, "with")).append(ChatFormatting.DARK_PURPLE);
+                                for (final Map.Entry<Holder<Enchantment>, Integer> entry
+                                        : enchantments.entrySet()) {
+                                    text.append(" ").append(FabricItemUtil.getPrettyEnchantmentName(entry.getKey()))
+                                            .append(":").append(entry.getValue());
+                                }
                             }
-                            quester.sendMessage("- " + ChatFormatting.GOLD + display);
+                            text.append(ChatFormatting.GRAY).append(" x ").append(item.getCount());
                         }
-                        break;
+                        quester.sendMessage(text.toString());
+                    } else {
+                        final Integer damage = item.get(DataComponents.DAMAGE);
+                        if (damage != null && damage != 0) {
+                            text = new StringBuilder("- " + ChatFormatting.DARK_GREEN + "<item>:" + damage);
+                            if (!enchantments.isEmpty()) {
+                                text.append(ChatFormatting.GRAY).append(" ")
+                                        .append(FabricLang.get(player, "with"));
+                                for (int i = 0; i < enchantments.size(); i++) {
+                                    text.append(" <enchantment> <level>");
+                                }
+                            }
+                            text.append(ChatFormatting.GRAY).append(" x ").append(item.getCount());
+                        } else {
+                            text = new StringBuilder("- " + ChatFormatting.DARK_GREEN + "<item>");
+                            if (!enchantments.isEmpty() && showEnchantments) {
+                                text.append(ChatFormatting.GRAY).append(" ")
+                                        .append(FabricLang.get(player, "with"));
+                                for (int i = 0; i < enchantments.size(); i++) {
+                                    text.append(" <enchantment> <level>");
+                                }
+                            }
+                            text.append(ChatFormatting.GRAY).append(" x ").append(item.getCount());
+                        }
+                        String rendered = text.toString();
+                        for (final Map.Entry<Holder<Enchantment>, Integer> entry : enchantments.entrySet()) {
+                            rendered = rendered.replaceFirst("<enchantment>",
+                                    FabricItemUtil.getPrettyEnchantmentName(entry.getKey()));
+                            rendered = rendered.replaceFirst("<level>",
+                                    RomanNumeral.getNumeral(entry.getValue()));
+                        }
+                        quester.sendMessage(rendered.replace("<item>", itemName));
+                    }
+                }
+                if (rewards.getMoney() > 0 && plugin.getDependencies().getEconomyCraftEconomy() != null) {
+                    quester.sendMessage("- " + ChatFormatting.DARK_GREEN
+                            + plugin.getDependencies().getEconomyCraftEconomy().format(rewards.getMoney()));
+                }
+                if (rewards.getCommands() != null && !rewards.getCommands().isEmpty()) {
+                    int index = 0;
+                    for (final String s : rewards.getCommands()) {
+                        if (rewards.getCommandsOverrideDisplay() != null
+                                && !rewards.getCommandsOverrideDisplay().isEmpty()
+                                && rewards.getCommandsOverrideDisplay().size() > index) {
+                            if (!rewards.getCommandsOverrideDisplay().get(index).trim().isEmpty()) {
+                                quester.sendMessage("- " + ChatFormatting.DARK_GREEN
+                                        + rewards.getCommandsOverrideDisplay().get(index));
+                            }
+                        } else {
+                            quester.sendMessage("- " + ChatFormatting.DARK_GREEN + s);
+                        }
+                        index++;
+                    }
+                }
+                if (!rewards.getPermissions().isEmpty()) {
+                    int index = 0;
+                    for (final String s : rewards.getPermissions()) {
+                        if (rewards.getPermissionWorlds() != null && rewards.getPermissionWorlds().size() > index) {
+                            quester.sendMessage("- " + ChatFormatting.DARK_GREEN + s + " ("
+                                    + rewards.getPermissionWorlds().get(index) + ")");
+                        } else {
+                            quester.sendMessage("- " + ChatFormatting.DARK_GREEN + s);
+                        }
+                        index++;
+                    }
+                }
+                for (final String s : rewards.getCustomRewards().keySet()) {
+                    CustomReward found = null;
+                    for (final CustomReward cr : plugin.getCustomRewards()) {
+                        if (cr.getName().equalsIgnoreCase(s)) {
+                            found = cr;
+                            break;
+                        }
+                    }
+                    if (found != null) {
+                        final Map<String, Object> dataMap = rewards.getCustomRewards().get(found.getName());
+                        String message = found.getDisplay();
+                        if (message != null) {
+                            for (final String key : dataMap.keySet()) {
+                                message = message.replace("%" + key + "%", dataMap.get(key).toString());
+                            }
+                            quester.sendMessage("- " + ChatFormatting.GOLD + message);
+                        } else {
+                            plugin.getPluginLogger().warning("Failed to notify player: "
+                                    + "Custom Reward does not have an assigned name");
+                        }
                     }
                 }
             }
         }
     }
 
-    @Override
+    /**
+     * Force player to quit quest and inform them of their failure
+     *
+     * @param quester The quester to be ejected
+     */
     public void failQuest(final Quester quester) {
         failQuest(quester, false);
     }
 
-    @Override
+    /**
+     * Force player to quit quest and inform them of their failure
+     *
+     * @param quester The quester to be ejected
+     * @param ignoreFailAction Whether to ignore quest fail Action
+     */
     public void failQuest(final Quester quester, final boolean ignoreFailAction) {
-        if (quester == null) return;
-        final FabricQuester failingQuester = (FabricQuester) quester;
-        final FabricQuesterPreFailQuestEvent preEvent = new FabricQuesterPreFailQuestEvent(failingQuester, this);
+        if (quester == null) {
+            return;
+        }
+        final FabricQuester fQuester = (FabricQuester) quester;
+        final FabricQuesterPreFailQuestEvent preEvent = new FabricQuesterPreFailQuestEvent(fQuester, this);
         FabricQuesterPreFailQuestEvent.EVENT.invoker().onEvent(preEvent);
         if (preEvent.isCancelled()) {
             return;
+        }
+        for (final Map.Entry<Runnable, Quest> entry : fQuester.getTimers().entrySet()) {
+            if (entry.getValue().getId().equals(getId())) {
+                fQuester.getTimers().remove(entry.getKey());
+            }
         }
         if (!ignoreFailAction) {
             final int stageNum = quester.getCurrentQuests().getOrDefault(this, 0);
@@ -873,15 +1031,22 @@ public class FabricQuest implements Quest {
         final FabricQuestsPlugin failPlugin = FabricQuestsPlugin.getInstance();
         final ServerPlayer failPlayer = failPlugin == null || failPlugin.getServer() == null ? null
                 : failPlugin.getServer().getPlayerList().getPlayer(quester.getUUID());
-        final String[] messages = {ChatFormatting.RED + FabricLang.get(failPlayer, "questFailed")
-                .replace("<quest>", name != null ? name : id)};
+        final String[] messages = {
+                ChatFormatting.RED + FabricLang.get(failPlayer, "questFailed")
+                .replace("<quest>", name != null ? name : id)
+        };
         quester.quitQuest(this, messages);
-        final FabricQuesterPostFailQuestEvent postEvent = new FabricQuesterPostFailQuestEvent(failingQuester, this);
+        final FabricQuesterPostFailQuestEvent postEvent = new FabricQuesterPostFailQuestEvent(fQuester, this);
         FabricQuesterPostFailQuestEvent.EVENT.invoker().onEvent(postEvent);
         FabricQuestsPlugin.LOGGER.info("Quest '{}' failed by {}", name, quester.getUUID());
     }
 
-    @Override
+    /**
+     * Checks if quester is in WorldGuard region start
+     *
+     * @param quester The quester to check
+     * @return true if quester is in region
+     */
     public boolean isInRegionStart(final Quester quester) {
         if (quester == null || regionStart == null) {
             return false;
