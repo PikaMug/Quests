@@ -45,8 +45,7 @@ public class BukkitStorageFactory {
             case CUSTOM:
                 return CustomStorageProviders.getProvider().provide(plugin);
             case MYSQL:
-                return new BukkitQuesterSqlStorage(
-                        plugin,
+                return new BukkitQuesterSqlStorage(plugin,
                         new MySqlConnectionFactory(getDatabaseValues(plugin.getConfig())),
                         plugin.getConfig().getString("storage-data.table_prefix")
                 );

@@ -11,12 +11,15 @@ import me.pikamug.quests.tasks.FabricScheduler;
 import me.pikamug.quests.util.FabricInventoryUtil;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
+import me.pikamug.quests.util.FabricLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -271,6 +274,28 @@ public class FabricPlayerListener {
                         .replace("<amount>", String.valueOf(goalAmount - newProgress));
                 quester.sendMessage(message);
             }
+        }
+    }
+
+    public void playerMove(final UUID uuid, final FabricLocation location) {
+        if (plugin.isLoading()) return;
+        final FabricQuester quester = plugin.getQuester(uuid);
+        if (quester == null) return;
+        final ObjectiveType type = ObjectiveType.REACH_LOCATION;
+        final Set<String> dispatchedQuestIDs = new HashSet<>();
+        for (final Quest quest : plugin.getLoadedQuests()) {
+            if (!quester.meetsCondition(quest, true)) continue;
+            if (quester.getCurrentQuests().containsKey(quest)
+                    && quester.getCurrentStage(quest) != null
+                    && quester.getCurrentStage(quest).containsObjective(type)) {
+                quester.reachLocation(quest, location);
+            }
+            dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, type, (q, cq) -> {
+                if (!dispatchedQuestIDs.contains(cq.getId())) {
+                    ((FabricQuester) q).reachLocation(cq, location);
+                }
+                return null;
+            }));
         }
     }
 }

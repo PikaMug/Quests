@@ -1,120 +1,89 @@
 package me.pikamug.quests.tasks;
 
 import me.pikamug.quests.FabricQuestsPlugin;
+import me.pikamug.quests.dependencies.npc.FabricNpcDependency;
 import me.pikamug.quests.events.quester.FabricQuesterPostViewEffectEvent;
 import me.pikamug.quests.player.FabricQuester;
-import me.pikamug.quests.quests.Quest;
-import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.util.FabricLocation;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SpellParticleOption;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 
 public class FabricNpcEffectThread implements Runnable {
 
     private final FabricQuestsPlugin plugin;
-    private int tickCounter = 0;
 
-    public FabricNpcEffectThread(FabricQuestsPlugin plugin) {
+    public FabricNpcEffectThread(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
     }
 
     @Override
     public void run() {
-        if (plugin.getServer() == null) return;
-        tickCounter++;
-        if (tickCounter < 20) return; // Run every second
-        tickCounter = 0;
-
-        if (!plugin.getConfigSettings().canNpcEffects()) return;
-
-        for (final UUID npcUuid : collectQuestNpcUuids()) {
-            final Vec3 npcPos = getNpcLocation(npcUuid);
-            if (npcPos == null) continue;
-
-            for (final ServerPlayer player : plugin.getServer().getPlayerList().getPlayers()) {
-                if (player.position().distanceToSqr(npcPos) > 24) continue;
-                final FabricQuester quester = plugin.getQuester(player.getUUID());
-                if (!showObjectiveEffect(quester, player, npcUuid, npcPos)) {
-                    showConfigEffect(quester, player, npcUuid, npcPos);
+        for (final ServerPlayer player : plugin.getServer().getPlayerList().getPlayers()) {
+            final FabricLocation playerLocation = new FabricLocation(player.level(), player.getX(),
+                    player.getY(), player.getZ());
+            for (final FabricNpcDependency npcDependency : plugin.getDependencies().getNpcDependencies()) {
+                final Map<UUID, FabricLocation> npcLocations =
+                        npcDependency.getNpcsByNearbyLocationSquared(playerLocation, 24);
+                for (final Map.Entry<UUID, FabricLocation> entry : npcLocations.entrySet()) {
+                    showConfigEffect(plugin.getQuester(player.getUUID()), entry.getKey(), entry.getValue());
                 }
             }
         }
     }
 
-    private boolean showObjectiveEffect(final FabricQuester quester, final ServerPlayer player,
-                                        final UUID npcUuid, final Vec3 npcPos) {
-        for (final Quest quest : quester.getCurrentQuests().keySet()) {
-            final Stage stage = quester.getCurrentStage(quest);
-            if (stage == null) continue;
-            if (stage.getNpcsToInteract().contains(npcUuid) || stage.getNpcsToKill().contains(npcUuid)) {
-                showEffect(quester, player, npcUuid, npcPos, plugin.getConfigSettings().getEffect(), false);
-                return true;
+    /**
+     * Display config setting particle effect above an acceptable NPC one time
+     *
+     * @param quester Target quester to let view the effect
+     * @param targetUuid Target NPC UUID to place the effect above
+     * @param targetLocation Target NPC location to place the effect above
+     */
+    public void showConfigEffect(final FabricQuester quester, final UUID targetUuid,
+                                 final FabricLocation targetLocation) {
+        if (quester != null && targetUuid != null && targetLocation != null) {
+            targetLocation.add(0, 2, 0);
+            final FabricQuesterPostViewEffectEvent event;
+            if (quester.canAcceptQuest(targetUuid)) {
+                showEffect(quester.getPlayer(), targetLocation, plugin.getConfigSettings().getEffect());
+                event = new FabricQuesterPostViewEffectEvent(quester, targetUuid, targetLocation,
+                        plugin.getConfigSettings().getEffect(), false);
+                FabricQuesterPostViewEffectEvent.EVENT.invoker().onEvent(event);
+            } else if (quester.canAcceptCompletedRedoableQuest(targetUuid)) {
+                showEffect(quester.getPlayer(), targetLocation, plugin.getConfigSettings().getRedoEffect());
+                event = new FabricQuesterPostViewEffectEvent(quester, targetUuid, targetLocation,
+                        plugin.getConfigSettings().getRedoEffect(), true);
+                FabricQuesterPostViewEffectEvent.EVENT.invoker().onEvent(event);
             }
         }
-        return false;
     }
 
-    private void showConfigEffect(final FabricQuester quester, final ServerPlayer player,
-                                  final UUID npcUuid, final Vec3 npcPos) {
-        if (quester.canAcceptQuest(npcUuid)) {
-            showEffect(quester, player, npcUuid, npcPos, plugin.getConfigSettings().getEffect(), false);
-        } else if (quester.canAcceptCompletedRedoableQuest(npcUuid)) {
-            showEffect(quester, player, npcUuid, npcPos, plugin.getConfigSettings().getRedoEffect(), true);
+    /**
+     * Display specified particle effect at a location one time
+     *
+     * @param player Target player to let view the effect
+     * @param location Target location to place the effect at
+     * @param effectType Value of {@link net.minecraft.core.particles.ParticleTypes}
+     */
+    public void showEffect(final ServerPlayer player, final FabricLocation location, final String effectType) {
+        if (player == null || location == null) {
+            return;
         }
-    }
-
-    private void showEffect(final FabricQuester quester, final ServerPlayer player, final UUID targetUuid,
-                            final Vec3 npcPos, final String effectName, final boolean redoable) {
-        final ParticleOptions particle = getParticleEffect(effectName);
-        if (particle == null) return;
-        final ServerLevel level = player.level();
+        final ParticleOptions particle = getParticleEffect(effectType);
+        if (particle == null) {
+            return;
+        }
+        final ServerLevel level = location.getWorld();
+        if (level == null) {
+            return;
+        }
         level.sendParticles(player, particle, false, false,
-                npcPos.x, npcPos.y + 2, npcPos.z, 5, 0.3, 0.5, 0.3, 0.01);
-        final FabricLocation targetLocation = new FabricLocation(level, npcPos.x, npcPos.y + 2, npcPos.z);
-        final FabricQuesterPostViewEffectEvent event = new FabricQuesterPostViewEffectEvent(
-                quester, targetUuid, targetLocation, effectName, redoable);
-        FabricQuesterPostViewEffectEvent.EVENT.invoker().onEvent(event);
-    }
-
-    private Set<UUID> collectQuestNpcUuids() {
-        final Set<UUID> npcUuids = new HashSet<>(plugin.getQuestNpcUuids());
-        for (final Quest quest : plugin.getLoadedQuests()) {
-            if (quest.getNpcStart() != null) {
-                npcUuids.add(quest.getNpcStart());
-            }
-            for (final Stage stage : quest.getStages()) {
-                if (stage == null) continue;
-                npcUuids.addAll(stage.getNpcsToInteract());
-                npcUuids.addAll(stage.getNpcsToKill());
-            }
-        }
-        return npcUuids;
-    }
-
-    private Vec3 getNpcLocation(UUID npcUuid) {
-        final FabricLocation location = plugin.getDependencies().getNpcLocation(npcUuid);
-        return location != null ? location.toVec3() : findEntityLocation(npcUuid);
-    }
-
-    private Vec3 findEntityLocation(UUID uuid) {
-        final MinecraftServer server = plugin.getServer();
-        if (server == null) return null;
-        for (final ServerLevel level : server.getAllLevels()) {
-            final net.minecraft.world.entity.Entity entity = level.getEntity(uuid);
-            if (entity != null) {
-                return entity.position();
-            }
-        }
-        return null;
+                location.getX(), location.getY(), location.getZ(), 5, 0.3, 0.5, 0.3, 0.01);
     }
 
     private ParticleOptions getParticleEffect(final String effectName) {
@@ -128,8 +97,13 @@ public class FabricNpcEffectThread implements Runnable {
             case "NOTE": return ParticleTypes.NOTE;
             case "PORTAL": return ParticleTypes.PORTAL;
             case "VILLAGER_HAPPY": return ParticleTypes.HAPPY_VILLAGER;
+            case "MAGIC_CRIT": return ParticleTypes.ENCHANTED_HIT;
+            case "SNOWBALL": return ParticleTypes.ITEM_SNOWBALL;
+            case "SPLASH": return ParticleTypes.SPLASH;
+            case "WITCH": return ParticleTypes.WITCH;
+            case "SMOKE": return ParticleTypes.SMOKE;
             case "SPELL": return SpellParticleOption.create(ParticleTypes.INSTANT_EFFECT, 0xFFFFFF, 1.0f);
-            default: return ParticleTypes.ENCHANT;
+            default: return null;
         }
     }
 }

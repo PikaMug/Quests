@@ -58,6 +58,10 @@ public class FabricConfigSettings implements ConfigSettings {
         this.plugin = plugin;
     }
 
+    public JsonObject getConfig() {
+        return config != null ? config : new JsonObject();
+    }
+
     public int getAcceptTimeout() {
         return acceptTimeout;
     }

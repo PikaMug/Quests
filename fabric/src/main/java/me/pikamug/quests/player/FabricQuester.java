@@ -2308,6 +2308,72 @@ public class FabricQuester implements Quester {
     }
 
     /**
+     * Mark location as reached if the Quester has such an objective
+     *
+     * @param quest The quest for which the location is being reached
+     * @param location The location being reached
+     */
+    public void reachLocation(final Quest quest, final FabricLocation location) {
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        final Stage stage = getCurrentStage(quest);
+        if (progress == null || progress.getLocationsReached() == null || stage == null
+                || stage.getLocationsToReach() == null) {
+            return;
+        }
+
+        final int goal = stage.getLocationsToReach().size();
+        for (int i = 0; i < goal; i++) {
+            final Object locObj = stage.getLocationsToReach().get(i);
+            if (!(locObj instanceof FabricLocation)) continue;
+            final FabricLocation toReach = (FabricLocation) locObj;
+            if (location == null || location.getWorld() == null || toReach.getWorld() == null
+                    || !location.getWorld().dimension().identifier()
+                    .equals(toReach.getWorld().dimension().identifier())) {
+                continue;
+            }
+            final double radius = stage.getRadiiToReachWithin() != null
+                    && stage.getRadiiToReachWithin().size() > i ? stage.getRadiiToReachWithin().get(i) : 0;
+            if (toReach.distanceSquared(location) <= radius * radius) {
+                if (progress.getLocationsReached().size() <= i) continue;
+                if (!progress.getLocationsReached().get(i)) {
+                    int currentProgress = 0;
+                    for (final Boolean b : progress.getLocationsReached()) {
+                        if (b) {
+                            currentProgress++;
+                        }
+                    }
+                    final ObjectiveType type = ObjectiveType.REACH_LOCATION;
+                    final Set<String> dispatchedQuestIDs = new HashSet<>();
+                    firePreUpdateObjective(quest, type, i);
+
+                    progress.getLocationsReached().set(i, true);
+                    finishObjective(quest, new FabricObjective(type, null, currentProgress, goal), i);
+
+                    final int finalIndex = i;
+                    dispatchedQuestIDs.addAll(dispatchMultiplayerEverything(quest, type,
+                            (q, cq) -> {
+                                if (!dispatchedQuestIDs.contains(cq.getId())) {
+                                    final FabricQuester fabricQuester = (FabricQuester) q;
+                                    final QuestProgress otherProgress = fabricQuester.getQuestProgressOrDefault(quest);
+                                    if (otherProgress != null && otherProgress.getLocationsReached() != null
+                                            && otherProgress.getLocationsReached().size() > finalIndex) {
+                                        otherProgress.getLocationsReached().set(finalIndex, true);
+                                    }
+                                    if (fabricQuester.testComplete(quest)) {
+                                        quest.nextStage(fabricQuester, false);
+                                    }
+                                }
+                                return null;
+                            }));
+
+                    firePostUpdateObjective(quest, type, i);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
      * Check whether the provided quest is valid and, if not, inform the Quester
      *
      * @param quest The quest to check

@@ -15,11 +15,11 @@ import me.pikamug.quests.convo.quests.main.BukkitQuestMainPrompt;
 import me.pikamug.quests.convo.quests.stages.BukkitQuestStageMenuPrompt;
 import me.pikamug.quests.interfaces.ReloadCallback;
 import me.pikamug.quests.module.CustomObjective;
+import me.pikamug.quests.quests.components.BukkitRequirements;
+import me.pikamug.quests.quests.components.BukkitRewards;
 import me.pikamug.quests.quests.components.BukkitStage;
 import me.pikamug.quests.quests.components.Options;
 import me.pikamug.quests.quests.components.Planner;
-import me.pikamug.quests.quests.components.Requirements;
-import me.pikamug.quests.quests.components.Rewards;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.util.BukkitConfigUtil;
 import me.pikamug.quests.util.BukkitLang;
@@ -137,7 +137,7 @@ public class BukkitQuestFactory implements QuestFactory {
             if (bukkitQuest.getGUIDisplay() != null) {
                 SessionData.set(uuid, Key.Q_GUIDISPLAY, bukkitQuest.getGUIDisplay());
             }
-            final Requirements requirements = bukkitQuest.getRequirements();
+            final BukkitRequirements requirements = (BukkitRequirements) bukkitQuest.getRequirements();
             if (requirements.getMoney() != 0) {
                 SessionData.set(uuid, Key.REQ_MONEY, requirements.getMoney());
             }
@@ -183,7 +183,7 @@ public class BukkitQuestFactory implements QuestFactory {
             if (!requirements.getDetailsOverride().isEmpty()) {
                 SessionData.set(uuid, Key.REQ_FAIL_MESSAGE, requirements.getDetailsOverride());
             }
-            final Rewards rewards = bukkitQuest.getRewards();
+            final BukkitRewards rewards = (BukkitRewards) bukkitQuest.getRewards();
             if (rewards.getMoney() != 0) {
                 SessionData.set(uuid, Key.REW_MONEY, rewards.getMoney());
             }

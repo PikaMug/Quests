@@ -10,6 +10,7 @@
 
 package me.pikamug.quests;
 
+import com.google.gson.JsonObject;
 import me.pikamug.quests.actions.Action;
 import me.pikamug.quests.actions.FabricActionFactory;
 import me.pikamug.quests.conditions.Condition;
@@ -97,6 +98,7 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     private FabricConditionFactory conditionFactory;
     private FabricNpcEffectThread effectThread;
     private FabricPlayerMoveThread moveThread;
+    private FabricPlayerListener playerListener;
     private QuesterStorage storage;
 
     @Override
@@ -170,17 +172,12 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
         // 7 - Register listeners
         new FabricBlockListener(this);
         new FabricItemListener(this);
-        new FabricPlayerListener(this);
+        playerListener = new FabricPlayerListener(this);
         new FabricEntityListener(this);
         new FabricChatListener(this);
 
         // 8 - Register tick events
         FabricMixinEvents.registerServerTick(this::onTick);
-
-        if (configSettings.getStrictPlayerMovement() > 0) {
-            final long ticks = configSettings.getStrictPlayerMovement();
-            moveThread.setInterval(ticks);
-        }
 
         // 9 - Delay loading of quests, actions and modules
         delayLoadQuestInfo();
@@ -257,6 +254,12 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     @Override
     public ConfigSettings getConfigSettings() {
         return configSettings;
+    }
+
+    public JsonObject getConfig() {
+        return configSettings instanceof FabricConfigSettings
+                ? ((FabricConfigSettings) configSettings).getConfig()
+                : new JsonObject();
     }
 
     @Override
@@ -571,6 +574,10 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
 
     public FabricPlayerMoveThread getPlayerMoveThread() {
         return moveThread;
+    }
+
+    public FabricPlayerListener getPlayerListener() {
+        return playerListener;
     }
 
     public QuesterStorage getStorage() {
