@@ -81,7 +81,7 @@ public class BukkitPlayerListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onInventoryClickEvent(final InventoryClickEvent event) {
         final InventoryAction ac = event.getAction();
-        if (ac.equals(InventoryAction.NOTHING)) {
+        if (ac == null || ac.equals(InventoryAction.NOTHING)) {
             return;
         }
         if (BukkitItemUtil.isItem(event.getCurrentItem()) && BukkitItemUtil.isJournal(event.getCurrentItem())) {
