@@ -186,7 +186,7 @@ public class FabricQuestCommandHandler {
         if (source.isPlayer()) {
             source.sendSuccess(message, false);
         } else {
-            plugin.getPluginLogger().info("{}", AnsiUtil.toAnsi(message.get().getString()));
+            plugin.getPluginLogger().info(AnsiUtil.toAnsi(message.get().getString()));
         }
     }
 }

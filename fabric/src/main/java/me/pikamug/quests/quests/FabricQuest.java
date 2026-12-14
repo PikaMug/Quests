@@ -12,7 +12,6 @@ package me.pikamug.quests.quests;
 
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.actions.Action;
-import me.pikamug.quests.actions.FabricAction;
 import me.pikamug.quests.dependencies.FabricDependencies;
 import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
 import me.pikamug.quests.events.quest.FabricQuestUpdateCompassEvent;
@@ -202,7 +201,7 @@ public class FabricQuest implements Quest {
 
     @Override
     public void setInitialAction(final Action initialAction) {
-        this.initialAction = (FabricAction) initialAction;
+        this.initialAction = initialAction;
     }
 
     @Override
@@ -258,7 +257,7 @@ public class FabricQuest implements Quest {
         }
         final Stage currentStage = q.getCurrentStage(this);
         if (currentStage == null) {
-            FabricQuestsPlugin.LOGGER.severe("Current stage was null for quester " + q.getPlayer().getStringUUID());
+            plugin.getPluginLogger().error("Current stage was null for quester {}", q.getPlayer().getStringUUID());
             return;
         }
         final String stageCompleteMessage = currentStage.getCompleteMessage();
@@ -274,9 +273,7 @@ public class FabricQuest implements Quest {
             doNextStage(q, allowSharedProgress);
         } else {
             // Here we avoid FabricStageTimer as the stage objectives are incomplete
-            FabricScheduler.runLater(() -> {
-                doNextStage(q, allowSharedProgress);
-            }, (long) (currentStage.getDelay() * 0.02));
+            FabricScheduler.runLater(() -> doNextStage(q, allowSharedProgress), (long) (currentStage.getDelay() * 0.02));
         }
         q.updateJournal();
     }
@@ -355,8 +352,8 @@ public class FabricQuest implements Quest {
             quester.showCurrentObjectives(this, quester, false);
             if (quester.getCurrentStage(this) == null) {
                 quester.sendMessage(ChatFormatting.RED + "itemCreateCriticalError");
-                plugin.getPluginLogger().severe("Could not set stage for quest ID " + getId()
-                        + " because the current stage for player " + quester.getLastKnownName() + " was null");
+                plugin.getPluginLogger().error("Could not set stage for quest ID {} because the current stage for " +
+                        "player {} was null", getId(), quester.getLastKnownName());
                 return;
             }
             final String stageStartMessage = quester.getCurrentStage(this).getStartMessage();
@@ -622,7 +619,7 @@ public class FabricQuest implements Quest {
         if (player.isOnline()) {
             final ServerPlayer p = plugin.getServer().getPlayerList().getPlayer(quester.getUUID());
             if (p == null) {
-                plugin.getPluginLogger().severe("Online player was false. UUID: " + quester.getUUID());
+                plugin.getPluginLogger().error("Online player was false. UUID: {}", quester.getUUID());
                 return false;
             }
             if (p.totalExperience < requirements.getExp()) {
@@ -656,8 +653,7 @@ public class FabricQuest implements Quest {
                         return false;
                     }
                 } else {
-                    plugin.getPluginLogger().warning("Quester \"" + p.getName() + "\" attempted to take Quest \"" + name
-                            + "\", but the Custom Requirement \"" + s + "\" could not be found. Does it still exist?");
+                    plugin.getPluginLogger().warn("Quester \"{}\" attempted to take Quest \"{}\", but the Custom Requirement \"{}\" could not be found. Does it still exist?", p.getName(), name, s);
                 }
             }
         }
@@ -731,13 +727,13 @@ public class FabricQuest implements Quest {
             for (final ItemStack item : rewards.getItems()) {
                 if (item == null) continue;
                 if (!FabricInventoryUtil.addItem(player, item)) {
-                    plugin.getPluginLogger().warn("Unable to add reward item {} to inventory of {}",
-                            item.getItem(), offlinePlayer.getName());
+                    plugin.getPluginLogger().warn("Unable to add reward item {} to inventory of {}", item.getItem(),
+                            offlinePlayer.getName());
                 }
                 issuedReward = true;
                 if (plugin.getConfigSettings().getConsoleLogging() > 2) {
-                    plugin.getPluginLogger().info("{} was rewarded {} x {}", quester.getUUID(),
-                            item.getItem(), item.getCount());
+                    plugin.getPluginLogger().info("{} was rewarded {} x {}", quester.getUUID(), item.getItem(),
+                            item.getCount());
                 }
             }
         }
@@ -783,8 +779,8 @@ public class FabricQuest implements Quest {
             quester.setQuestPoints(quester.getQuestPoints() + rewards.getQuestPoints());
             issuedReward = true;
             if (plugin.getConfigSettings().getConsoleLogging() > 2) {
-                plugin.getPluginLogger().info("{} was rewarded {} {}", quester.getUUID(),
-                        rewards.getQuestPoints(), FabricLang.get("questPoints"));
+                plugin.getPluginLogger().info("{} was rewarded {} {}", quester.getUUID(), rewards.getQuestPoints(),
+                        FabricLang.get("questPoints"));
             }
         }
         if (rewards.getCustomRewards() != null) {
@@ -800,13 +796,12 @@ public class FabricQuest implements Quest {
                     found.giveReward(quester.getUUID(), entry.getValue());
                     issuedReward = true;
                     if (plugin.getConfigSettings().getConsoleLogging() > 2) {
-                        plugin.getPluginLogger().info("{} was custom rewarded {}", quester.getUUID(),
-                                entry.getKey());
+                        plugin.getPluginLogger().info("{} was custom rewarded {}", quester.getUUID(), entry.getKey());
                     }
                 } else {
-                    plugin.getPluginLogger().warn("Quester \"{}\" completed the Quest \"{}\", but the "
-                                    + "Custom Reward \"{}\" could not be found. Does it still exist?",
-                            offlinePlayer.getName(), name, entry.getKey());
+                    plugin.getPluginLogger().warn("Quester \"{}\" completed the Quest \"{}\", but the " +
+                            "Custom Reward \"{}\" could not be found. Does it still exist?", offlinePlayer.getName(),
+                            name, entry.getKey());
                 }
             }
         }
@@ -865,7 +860,6 @@ public class FabricQuest implements Quest {
                     }
                     quester.sendMessage("- " + message);
                 }
-                return;
             } else {
                 if (rewards.getExp() > 0) {
                     quester.sendMessage("- " + ChatFormatting.DARK_GREEN + rewards.getExp() + " "
@@ -986,7 +980,7 @@ public class FabricQuest implements Quest {
                             }
                             quester.sendMessage("- " + ChatFormatting.GOLD + message);
                         } else {
-                            plugin.getPluginLogger().warning("Failed to notify player: "
+                            plugin.getPluginLogger().warn("Failed to notify player: "
                                     + "Custom Reward does not have an assigned name");
                         }
                     }
@@ -1042,7 +1036,7 @@ public class FabricQuest implements Quest {
         quester.quitQuest(this, messages);
         final FabricQuesterPostFailQuestEvent postEvent = new FabricQuesterPostFailQuestEvent(fQuester, this);
         FabricQuesterPostFailQuestEvent.EVENT.invoker().onEvent(postEvent);
-        FabricQuestsPlugin.LOGGER.info("Quest '{}' failed by {}", name, quester.getUUID());
+        plugin.getPluginLogger().info("Quest '{}' failed by {}", name, quester.getUUID());
     }
 
     /**

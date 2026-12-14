@@ -33,10 +33,10 @@ public abstract class MixinFishingHook {
                     target = "Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItems"
                             + "(Lnet/minecraft/world/level/storage/loot/LootParams;)"
                             + "Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"))
-    private void quests$onFishCaught(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+    private void quests$onFishCaught(final ItemStack stack, final CallbackInfoReturnable<Integer> cir) {
         final FishingHook bobber = (FishingHook) (Object) this;
         if (bobber.getPlayerOwner() instanceof ServerPlayer) {
-            ServerPlayer player = (ServerPlayer) bobber.getPlayerOwner();
+            final ServerPlayer player = (ServerPlayer) bobber.getPlayerOwner();
             FabricMixinEvents.invokeFishingCatch(player);
         }
     }

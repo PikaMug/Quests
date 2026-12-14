@@ -26,20 +26,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinPlayerList {
 
     @Inject(method = "placeNewPlayer", at = @At("TAIL"))
-    private void quests$onPlayerJoin(Connection connection, ServerPlayer player,
-                                    CommonListenerCookie commonListenerCookie, CallbackInfo ci) {
+    private void quests$onPlayerJoin(final Connection connection, final ServerPlayer player,
+                                    final CommonListenerCookie commonListenerCookie, final CallbackInfo ci) {
         FabricMixinEvents.invokePlayerJoin(player);
     }
 
     @Inject(method = "remove", at = @At("HEAD"))
-    private void quests$onPlayerQuit(ServerPlayer player, CallbackInfo ci) {
+    private void quests$onPlayerQuit(final ServerPlayer player, final CallbackInfo ci) {
         FabricMixinEvents.invokePlayerDisconnect(player);
     }
 
     @Inject(method = "respawn", at = @At("TAIL"))
-    private void quests$onPlayerRespawn(ServerPlayer oldPlayer, boolean alive,
-                                        Entity.RemovalReason removalReason,
-                                        CallbackInfoReturnable<ServerPlayer> cir) {
+    private void quests$onPlayerRespawn(final ServerPlayer oldPlayer, final boolean alive,
+                                        final Entity.RemovalReason removalReason,
+                                        final CallbackInfoReturnable<ServerPlayer> cir) {
         FabricMixinEvents.invokePlayerRespawn(cir.getReturnValue());
     }
 }

@@ -31,21 +31,21 @@ public abstract class MixinLivingEntity {
     protected ItemStack useItem;
 
     @Inject(method = "die", at = @At("HEAD"))
-    private void quests$onEntityKilled(DamageSource damageSource, CallbackInfo ci) {
+    private void quests$onEntityKilled(final DamageSource damageSource, final CallbackInfo ci) {
         final LivingEntity victim = (LivingEntity) (Object) this;
         final Entity killer = damageSource.getEntity();
         if (killer == null) return;
         if (victim.level() instanceof ServerLevel) {
-            ServerLevel serverLevel = (ServerLevel) victim.level();
+            final ServerLevel serverLevel = (ServerLevel) victim.level();
             FabricMixinEvents.invokeEntityKilled(serverLevel, killer, victim, damageSource);
         }
     }
 
     @Inject(method = "completeUsingItem", at = @At("HEAD"))
-    private void quests$onItemConsumed(CallbackInfo ci) {
+    private void quests$onItemConsumed(final CallbackInfo ci) {
         if ((Object) this instanceof ServerPlayer
                 && (useItem.has(DataComponents.FOOD) || useItem.has(DataComponents.POTION_CONTENTS))) {
-            ServerPlayer player = (ServerPlayer) (Object) this;
+            final ServerPlayer player = (ServerPlayer) (Object) this;
             FabricMixinEvents.invokeItemConsumed(player, useItem.copy());
         }
     }

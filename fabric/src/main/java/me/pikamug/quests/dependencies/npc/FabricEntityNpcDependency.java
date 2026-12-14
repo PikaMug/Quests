@@ -110,7 +110,7 @@ public abstract class FabricEntityNpcDependency implements FabricNpcDependency {
         }
         for (final ServerLevel level : server.getAllLevels()) {
             final Entity entity = level.getEntity(uuid);
-            if (entity != null && isNpc(entity)) {
+            if (isNpc(entity)) {
                 return entity;
             }
         }

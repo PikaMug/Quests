@@ -22,16 +22,11 @@ import java.util.UUID;
 
 public abstract class BukkitQuestsEditorStringPrompt extends BukkitQuestsStringPrompt {
     private final UUID uuid;
-    private QuestFactory factory;
+    private final QuestFactory factory;
     
     public BukkitQuestsEditorStringPrompt(final @NotNull UUID uuid) {
         this.uuid = uuid;
         this.factory = BukkitQuestsPlugin.getInstance().getQuestFactory();
-    }
-    
-    @Override
-    public String getName() {
-        return getClass().getSimpleName();
     }
 
     public UUID getUniqueId() {

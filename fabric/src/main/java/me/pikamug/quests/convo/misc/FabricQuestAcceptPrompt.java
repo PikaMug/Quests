@@ -13,7 +13,6 @@ package me.pikamug.quests.convo.misc;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.config.FabricConfigSettings;
 import me.pikamug.quests.events.misc.FabricMiscPostQuestAcceptEvent;
-import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricLang;
 import net.minecraft.ChatFormatting;
@@ -123,15 +122,15 @@ public @NotNull String getPromptText() {
                 || (player != null && input.equalsIgnoreCase(FabricLang.get(player, "yesWord")))) {
             final me.pikamug.quests.player.Quester quester = plugin.getQuester(uuid);
             if (quester == null) {
-                plugin.getPluginLogger().info("Ended conversation because quester for " +
-                        (player != null ? player.getName().getString() : uuid) + " was null");
+                plugin.getPluginLogger().info("Ended conversation because quester for {} was null",
+                        player != null ? player.getName().getString() : uuid);
                 return;
             }
             final String questIdToTake = quester.getQuestIdToTake();
             final Quest quest = getQuestById(questIdToTake);
             if (quest == null) {
-                plugin.getPluginLogger().warning((player != null ? player.getName().getString() : uuid.toString())
-                        + " attempted to take quest ID \"" + questIdToTake + "\" but something went wrong");
+                plugin.getPluginLogger().warn("{} attempted to take quest ID \"{}\" but something went wrong",
+                        player != null ? player.getName().getString() : uuid.toString(), questIdToTake);
                 if (player != null) {
                     player.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + "Something went wrong! Please report issue to an administrator."));
@@ -172,7 +171,7 @@ public @NotNull String getPromptText() {
                         .conversionFailText(ChatFormatting.RED + FabricLang.get("itemCreateCriticalError"))
                         .fetch((input, sender) -> acceptInput(input)))
                 .endWhen(TimeClause.create(
-                        ((FabricConfigSettings) plugin.getConfigSettings()).getAcceptTimeout() * 1000L,
+                        plugin.getConfigSettings().getAcceptTimeout() * 1000L,
                         ChatFormatting.YELLOW + FabricLang.get("questTimeout")))
                 .start();
     }

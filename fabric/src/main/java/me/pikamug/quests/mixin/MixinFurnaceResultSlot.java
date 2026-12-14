@@ -28,9 +28,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinFurnaceResultSlot {
 
     @Inject(method = "onTake", at = @At("TAIL"))
-    private void quests$onItemSmelted(Player player, ItemStack stack, CallbackInfo ci) {
+    private void quests$onItemSmelted(final Player player, final ItemStack stack, final CallbackInfo ci) {
         if (player instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer) player;
+            final ServerPlayer serverPlayer = (ServerPlayer) player;
             FabricMixinEvents.invokeItemSmelted(serverPlayer, stack.copy());
         }
     }

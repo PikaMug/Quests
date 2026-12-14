@@ -36,7 +36,7 @@ public class FabricActionJsonStorage implements ActionStorageImpl {
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private Path storageDir;
 
-    public FabricActionJsonStorage(FabricQuestsPlugin plugin) {
+    public FabricActionJsonStorage(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
     }
 
@@ -56,7 +56,7 @@ public class FabricActionJsonStorage implements ActionStorageImpl {
     public void close() {}
 
     @Override
-    public Action loadAction(String name) throws ActionFormatException {
+    public Action loadAction(final String name) throws ActionFormatException {
         final JsonObject json = indexEntry("actions.json", name);
         if (json == null) return null;
         return parseAction(name, json);
@@ -109,7 +109,6 @@ public class FabricActionJsonStorage implements ActionStorageImpl {
             arr.forEach(e -> cmds.add(e.getAsString()));
             action.setCommands(cmds);
         }
-        if (json.has("book")) action.setBook(json.get("book").getAsString());
         if (json.has("explosions")) {
             final JsonArray arr = json.getAsJsonArray("explosions");
             final LinkedList<FabricLocation> explosions = new LinkedList<>();
@@ -296,11 +295,9 @@ public class FabricActionJsonStorage implements ActionStorageImpl {
                 if (json.get(name).isJsonObject() && plugin.getAction(name) == null) {
                     try {
                         final Action action = parseAction(name, json.getAsJsonObject(name));
-                        if (action != null) {
-                            plugin.getLoadedActions().add(action);
-                        }
+                        plugin.getLoadedActions().add(action);
                     } catch (final ActionFormatException e) {
-                        plugin.getPluginLogger().error("Failed to load action: {}", name, e);
+                        plugin.getPluginLogger().error("Failed to load action: " + name, e);
                     }
                 }
             }

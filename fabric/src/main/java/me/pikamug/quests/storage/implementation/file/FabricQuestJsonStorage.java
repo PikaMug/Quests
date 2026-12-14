@@ -45,7 +45,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private Path storageDir;
 
-    public FabricQuestJsonStorage(FabricQuestsPlugin plugin) {
+    public FabricQuestJsonStorage(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
     }
 
@@ -89,7 +89,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
     }
 
     @Override
-    public Quest loadQuest(String name) throws QuestFormatException {
+    public Quest loadQuest(final String name) throws QuestFormatException {
         final JsonObject json = indexEntry("quests.json", name);
         if (json == null) return null;
         return parseQuest(name, json);
@@ -133,14 +133,26 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         return null;
     }
 
-    private Quest parseQuest(String name, JsonObject json) {
+    private Quest parseQuest(final String name, final JsonObject json) throws QuestFormatException {
         final FabricQuest quest = new FabricQuest(plugin);
         quest.setId(name);
-        if (json.has("name")) quest.setName(json.get("name").getAsString());
-        if (json.has("ask-message")) quest.setDescription(json.get("ask-message").getAsString());
-        if (json.has("finish-message")) quest.setFinished(json.get("finish-message").getAsString());
+        if (!json.has("name")) {
+            throw new QuestFormatException("'name' is missing", name);
+        }
+        quest.setName(json.get("name").getAsString());
+        if (!json.has("ask-message")) {
+            throw new QuestFormatException("'ask-message' is missing", name);
+        }
+        quest.setDescription(json.get("ask-message").getAsString());
+        if (!json.has("finish-message")) {
+            throw new QuestFormatException("'finish-message' is missing", name);
+        }
+        quest.setFinished(json.get("finish-message").getAsString());
         if (json.has("region")) quest.setRegionStart(json.get("region").getAsString());
-        if (json.has("block-start-x") && json.has("block-start-y") && json.has("block-start-z")) {
+        if (json.has("block-start-x") || json.has("block-start-y") || json.has("block-start-z")) {
+            if (!json.has("block-start-x") || !json.has("block-start-y") || !json.has("block-start-z")) {
+                throw new QuestFormatException("'block-start' has invalid location format", name);
+            }
             try {
                 final BlockPos pos = new BlockPos(
                         json.get("block-start-x").getAsInt(),
@@ -156,57 +168,84 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                 if (level != null) {
                     quest.setBlockStart(new FabricLocation(level, pos));
                 }
-            } catch (final Exception ignored) {}
+            } catch (final Exception e) {
+                throw new QuestFormatException("'block-start' has invalid location", name);
+            }
         }
         if (json.has("npc-giver-uuid")) {
             try {
                 quest.setNpcStart(UUID.fromString(json.get("npc-giver-uuid").getAsString()));
-            } catch (final Exception ignored) {}
+            } catch (final Exception e) {
+                throw new QuestFormatException("'npc-giver-uuid' has invalid UUID", name);
+            }
         }
         if (json.has("gui-display")) {
             final JsonElement displayElement = json.get("gui-display");
             final ItemStack display = displayElement.isJsonObject()
                     ? FabricItemUtil.deserializeFromJson(displayElement)
                     : FabricItemUtil.readItemStack(displayElement.getAsString());
-            if (!display.isEmpty()) {
-                quest.setGUIDisplay(display);
+            if (display.isEmpty()) {
+                throw new QuestFormatException("'gui-display' has invalid item format", name);
             }
+            quest.setGUIDisplay(display);
         }
         // Parse requirements
         if (json.has("requirements")) {
+            if (!json.get("requirements").isJsonObject()) {
+                throw new QuestFormatException("'requirements' is not an object", name);
+            }
             final JsonObject reqJson = json.getAsJsonObject("requirements");
             parseRequirements(quest, reqJson);
         }
         // Parse planner
         if (json.has("planner")) {
+            if (!json.get("planner").isJsonObject()) {
+                throw new QuestFormatException("'planner' is not an object", name);
+            }
             final JsonObject plnJson = json.getAsJsonObject("planner");
             parsePlanner(quest, plnJson);
         }
         // Parse rewards
         if (json.has("rewards")) {
+            if (!json.get("rewards").isJsonObject()) {
+                throw new QuestFormatException("'rewards' is not an object", name);
+            }
             final JsonObject rewJson = json.getAsJsonObject("rewards");
             parseRewards(quest, rewJson);
         }
         // Parse options
         if (json.has("options")) {
+            if (!json.get("options").isJsonObject()) {
+                throw new QuestFormatException("'options' is not an object", name);
+            }
             final JsonObject optJson = json.getAsJsonObject("options");
             parseOptions(quest, optJson);
         }
         // Parse stages
         if (json.has("stages")) {
+            if (!json.get("stages").isJsonArray()) {
+                throw new QuestFormatException("'stages' is not a list", name);
+            }
             final JsonArray stagesArray = json.getAsJsonArray("stages");
             final LinkedList<Stage> stages = new LinkedList<>();
             for (int i = 0; i < stagesArray.size(); i++) {
+                if (!stagesArray.get(i).isJsonObject()) {
+                    throw new QuestFormatException("'stages' has invalid entry at index " + i, name);
+                }
                 final JsonObject stageJson = stagesArray.get(i).getAsJsonObject();
-                final FabricStage stage = parseStage(stageJson);
-                stages.add(stage);
+                try {
+                    final FabricStage stage = parseStage(stageJson);
+                    stages.add(stage);
+                } catch (final Exception e) {
+                    throw new QuestFormatException("Stage " + (i + 1) + " is invalid", name);
+                }
             }
             quest.getStages().addAll(stages);
         }
         return quest;
     }
 
-    private FabricStage parseStage(JsonObject json) {
+    private FabricStage parseStage(final JsonObject json) {
         final FabricStage stage = new FabricStage();
         if (json.has("start-message")) stage.setStartMessage(json.get("start-message").getAsString());
         if (json.has("complete-message")) stage.setCompleteMessage(json.get("complete-message").getAsString());
@@ -260,7 +299,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                 if (type != null) {
                     mobs.add(type);
                 } else {
-                    plugin.getPluginLogger().warning("Invalid mobs-to-kill entry: " + e.getAsString());
+                    plugin.getPluginLogger().warn("Invalid mobs-to-kill entry: {}", e.getAsString());
                 }
             });
             stage.setMobsToKill(mobs);
@@ -304,7 +343,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                 if (loc != null) {
                     locs.add(loc);
                 } else {
-                    plugin.getPluginLogger().warning("Invalid locations-to-kill entry: " + e.getAsString());
+                    plugin.getPluginLogger().warn("Invalid locations-to-kill entry: {}", e.getAsString());
                 }
             });
             stage.setLocationsToKillWithin(locs);
@@ -329,7 +368,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                 if (loc != null) {
                     locs.add(loc);
                 } else {
-                    plugin.getPluginLogger().warning("Invalid locations-to-reach entry: " + e.getAsString());
+                    plugin.getPluginLogger().warn("Invalid locations-to-reach entry: {}", e.getAsString());
                 }
             });
             stage.setLocationsToReach(locs);
@@ -354,7 +393,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                 if (type != null) {
                     mobs.add(type);
                 } else {
-                    plugin.getPluginLogger().warning("Invalid mobs-to-tame entry: " + e.getAsString());
+                    plugin.getPluginLogger().warn("Invalid mobs-to-tame entry: {}", e.getAsString());
                 }
             });
             stage.setMobsToTame(mobs);
@@ -373,7 +412,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                 if (color != null) {
                     sheep.add(color);
                 } else {
-                    plugin.getPluginLogger().warning("Invalid sheep-to-shear entry: " + e.getAsString());
+                    plugin.getPluginLogger().warn("Invalid sheep-to-shear entry: {}", e.getAsString());
                 }
             });
             stage.setSheepToShear(sheep);
@@ -409,14 +448,14 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
             if (condition != null) {
                 stage.setCondition(condition);
             } else {
-                plugin.getPluginLogger().error("Failed to load condition '{}' for stage",
-                        json.get("condition").getAsString());
+                plugin.getPluginLogger().error("Failed to load condition '{}' for stage", json.get("condition").getAsString());
             }
         }
         return stage;
     }
 
-    private void parseStageAction(JsonObject json, String key, FabricStage stage, String type) {
+    private void parseStageAction(final JsonObject json, final String key, final FabricStage stage,
+                                  final String type) {
         if (!json.has(key)) return;
         final Action action = resolveAction(json.get(key).getAsString());
         if (action == null) {
@@ -437,8 +476,8 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         }
     }
 
-    private void parseTriggeredActions(JsonObject json, String eventsKey, String triggersKey,
-                                       FabricStage stage, boolean chat) {
+    private void parseTriggeredActions(final JsonObject json, final String eventsKey,
+                                       final String triggersKey, final FabricStage stage, final boolean chat) {
         if (!json.has(eventsKey) || !json.get(eventsKey).isJsonArray()) return;
         final JsonArray events = json.getAsJsonArray(eventsKey);
         final JsonArray triggers = json.has(triggersKey) ? json.getAsJsonArray(triggersKey) : null;
@@ -461,7 +500,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         }
     }
 
-    private Action resolveAction(String name) {
+    private Action resolveAction(final String name) {
         for (final Action action : plugin.getLoadedActions()) {
             if (action.getName().equals(name)) {
                 return action;
@@ -470,7 +509,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         return null;
     }
 
-    private Condition resolveCondition(String name) {
+    private Condition resolveCondition(final String name) {
         for (final Condition condition : plugin.getLoadedConditions()) {
             if (condition.getName().equals(name)) {
                 return condition;
@@ -479,8 +518,8 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         return null;
     }
 
-    private void parseBlockList(JsonObject json, String key, String amountKey, String durabilityKey,
-                                FabricStage stage, String type) {
+    private void parseBlockList(final JsonObject json, final String key, final String amountKey,
+                                final String durabilityKey, final FabricStage stage, final String type) {
         if (json.has(key)) {
             final JsonArray arr = json.getAsJsonArray(key);
             final LinkedList<ItemStack> list = new LinkedList<>();
@@ -545,9 +584,9 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
      * against the item registry (e.g. {@code minecraft:dirt}). Values that already
      * carry a namespace are left untouched, just lowercased.
      */
-    private String normalizeBlockName(String name) {
+    private String normalizeBlockName(final String name) {
         if (name == null) {
-            return name;
+            return null;
         }
         final String trimmed = name.trim();
         if (trimmed.isEmpty()) {
@@ -559,7 +598,8 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         return "minecraft:" + trimmed.toLowerCase();
     }
 
-    private void parseItemList(JsonObject json, String key, FabricStage stage, String type) {
+    private void parseItemList(final JsonObject json, final String key, final FabricStage stage,
+                               final String type) {
         if (json.has(key)) {
             final JsonArray arr = json.getAsJsonArray(key);
             final LinkedList<ItemStack> list = new LinkedList<>();
@@ -581,7 +621,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         }
     }
 
-    private void parseRequirements(FabricQuest quest, JsonObject json) {
+    private void parseRequirements(final FabricQuest quest, final JsonObject json) {
         final me.pikamug.quests.quests.components.Requirements req = quest.getRequirements();
         if (json.has("money")) req.setMoney(json.get("money").getAsInt());
         if (json.has("quest-points")) req.setQuestPoints(json.get("quest-points").getAsInt());
@@ -632,7 +672,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         }
     }
 
-    private void parsePlanner(FabricQuest quest, JsonObject json) {
+    private void parsePlanner(final FabricQuest quest, final JsonObject json) {
         final me.pikamug.quests.quests.components.Planner pln = quest.getPlanner();
         if (json.has("start") && json.get("start").isJsonPrimitive()) {
             final com.google.gson.JsonElement startEl = json.get("start");
@@ -657,7 +697,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         if (json.has("override")) pln.setOverride(json.get("override").getAsBoolean());
     }
 
-    private void parseRewards(FabricQuest quest, JsonObject json) {
+    private void parseRewards(final FabricQuest quest, final JsonObject json) {
         final me.pikamug.quests.quests.components.Rewards rew = quest.getRewards();
         if (json.has("money")) rew.setMoney(json.get("money").getAsInt());
         if (json.has("quest-points")) rew.setQuestPoints(json.get("quest-points").getAsInt());
@@ -700,7 +740,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         }
     }
 
-    private LinkedList<ItemStack> parseItemObjectList(JsonArray arr) {
+    private LinkedList<ItemStack> parseItemObjectList(final JsonArray arr) {
         final LinkedList<ItemStack> list = new LinkedList<>();
         arr.forEach(e -> {
             if (e.isJsonObject()) {
@@ -712,7 +752,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         return list;
     }
 
-    private void parseOptions(FabricQuest quest, JsonObject json) {
+    private void parseOptions(final FabricQuest quest, final JsonObject json) {
         final me.pikamug.quests.quests.components.Options opt = quest.getOptions();
         if (json.has("allow-commands")) opt.setAllowCommands(json.get("allow-commands").getAsBoolean());
         if (json.has("allow-quitting")) opt.setAllowQuitting(json.get("allow-quitting").getAsBoolean());
@@ -741,9 +781,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                         .noneMatch(q -> name.equals(q.getId()))) {
                     try {
                         final Quest quest = parseQuest(name, json.getAsJsonObject(name));
-                        if (quest != null) {
-                            plugin.getLoadedQuests().add(quest);
-                        }
+                        plugin.getLoadedQuests().add(quest);
                     } catch (final Exception e) {
                         plugin.getPluginLogger().error("Failed to load quest '{}'", name, e);
                     }
@@ -765,10 +803,8 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                         .filter(q -> key.equals(q.getId())).findFirst().orElse(null);
                 if (existing == null && json.get(key).isJsonObject()) {
                     final Quest quest = parseQuest(key, json.getAsJsonObject(key));
-                    if (quest != null) {
-                        plugin.getLoadedQuests().add(quest);
-                        plugin.getPluginLogger().info("Imported quest '{}' from quests.json", key);
-                    }
+                    plugin.getLoadedQuests().add(quest);
+                    plugin.getPluginLogger().info("Imported quest '{}' from quests.json", key);
                 }
             }
         } catch (final Exception e) {

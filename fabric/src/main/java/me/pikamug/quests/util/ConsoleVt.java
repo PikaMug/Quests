@@ -21,7 +21,7 @@ import com.sun.jna.ptr.IntByReference;
  */
 public final class ConsoleVt {
 
-    private static final long STD_OUTPUT_HANDLE = (long) -11;
+    private static final long STD_OUTPUT_HANDLE = -11L;
     private static final int ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004;
     private static boolean applied;
 

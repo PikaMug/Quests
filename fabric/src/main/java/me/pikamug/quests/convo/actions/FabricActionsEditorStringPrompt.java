@@ -27,11 +27,6 @@ public abstract class FabricActionsEditorStringPrompt extends FabricQuestsString
         this.factory = FabricQuestsPlugin.getInstance().getActionFactory();
     }
 
-    @Override
-    public String getName() {
-        return getClass().getSimpleName();
-    }
-
     public UUID getUniqueId() {
         return uuid;
     }

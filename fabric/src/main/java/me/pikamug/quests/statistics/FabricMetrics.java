@@ -67,7 +67,7 @@ public class FabricMetrics {
     configFile = new File(bStatsFolder, "config.properties");
     if (!configFile.exists()) {
       if (!bStatsFolder.exists() && !bStatsFolder.mkdirs()) {
-        // Accept metric settings file creation failure and continue
+        FabricQuestsPlugin.LOGGER.warn("Unable to create bStats folder");
       }
       properties.setProperty("enabled", "true");
       properties.setProperty("serverUuid", UUID.randomUUID().toString());

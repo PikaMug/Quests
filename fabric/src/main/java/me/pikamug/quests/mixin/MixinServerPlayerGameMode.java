@@ -37,12 +37,13 @@ public abstract class MixinServerPlayerGameMode {
     private BlockState quests$stateBeingBroken;
 
     @Inject(method = "destroyBlock", at = @At("HEAD"))
-    private void quests$captureStateBeforeBreak(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+    private void quests$captureStateBeforeBreak(final BlockPos pos,
+            final CallbackInfoReturnable<Boolean> cir) {
         quests$stateBeingBroken = player == null ? null : player.level().getBlockState(pos);
     }
 
     @Inject(method = "destroyBlock", at = @At("RETURN"))
-    private void quests$onBlockDestroyed(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+    private void quests$onBlockDestroyed(final BlockPos pos, final CallbackInfoReturnable<Boolean> cir) {
         final BlockState state = quests$stateBeingBroken;
         quests$stateBeingBroken = null;
         if (Boolean.TRUE.equals(cir.getReturnValue()) && state != null && player != null) {

@@ -34,15 +34,15 @@ public abstract class MixinResultSlot {
     private Player player;
 
     @Inject(method = "onTake", at = @At("TAIL"))
-    private void quests$onItemCrafted(Player player, ItemStack stack, CallbackInfo ci) {
+    private void quests$onItemCrafted(final Player player, final ItemStack stack, final CallbackInfo ci) {
         if (player instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer) player;
+            final ServerPlayer serverPlayer = (ServerPlayer) player;
             FabricMixinEvents.invokeItemCrafted(serverPlayer, stack.copy());
         }
     }
 
     @Inject(method = "onQuickCraft(Lnet/minecraft/world/item/ItemStack;I)V", at = @At("TAIL"))
-    private void quests$onItemQuickCrafted(ItemStack stack, int count, CallbackInfo ci) {
+    private void quests$onItemQuickCrafted(final ItemStack stack, final int count, final CallbackInfo ci) {
         if (player instanceof ServerPlayer && count > 0) {
             final ItemStack crafted = stack.copy();
             crafted.setCount(count);

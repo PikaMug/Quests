@@ -175,7 +175,7 @@ public class FabricCustomObjective implements CustomObjective {
     public void incrementObjective(final UUID uuid, final CustomObjective customObj, final Quest quest,
                                    final int count) {
         final FabricCustomObjective fabricCustomObj = (FabricCustomObjective) customObj;
-        final Quester quester = plugin.getQuester(uuid);
+        final FabricQuester quester = plugin.getQuester(uuid);
         if (quester != null) {
             if (quester.hasCustomObjective(quest, fabricCustomObj.getName())) {
                 if (!quester.meetsCondition(quest, true)) {
@@ -188,15 +188,15 @@ public class FabricCustomObjective implements CustomObjective {
                     index++;
                     if (co.getName().equals(fabricCustomObj.getName())) {
                         if (index >= customObjCounts.size()) {
-                            FabricQuestsPlugin.LOGGER.error("Index was larger than count for {} by {}",
-                                    fabricCustomObj.getName(), fabricCustomObj.getAuthor());
+                            FabricQuestsPlugin.LOGGER.error("Index was larger than count for "
+                                    + fabricCustomObj.getName() + " by " + fabricCustomObj.getAuthor());
                             continue;
                         }
                         final int old = customObjCounts.get(index);
                         customObjCounts.set(index, old + count);
                         final int indexGoal = quester.getCurrentStage(quest).getCustomObjectiveCounts().get(index);
                         if (old < indexGoal && customObjCounts.get(index) >= indexGoal) {
-                            ((FabricQuester) quester).finishObjective(quest, new FabricObjective(
+                            quester.finishObjective(quest, new FabricObjective(
                                     me.pikamug.quests.enums.ObjectiveType.CUSTOM, null,
                                     customObjCounts.get(index).intValue(), indexGoal), index);
                         }
@@ -206,7 +206,7 @@ public class FabricCustomObjective implements CustomObjective {
                 if (index > -1) {
                     final int goal = quester.getCurrentStage(quest).getCustomObjectiveCounts().get(index);
                     final int progress = customObjCounts.get(index);
-                    final FabricQuester fabricQuester = (FabricQuester) quester;
+                    final FabricQuester fabricQuester = quester;
                     final FabricEventAccessor eventAccessor = plugin.getDependencies().getEventAccessor();
                     if (eventAccessor != null) {
                         eventAccessor.firePreUpdateObjective(fabricQuester, quest, progress, goal);

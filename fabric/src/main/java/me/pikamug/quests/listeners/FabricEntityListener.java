@@ -146,8 +146,7 @@ public class FabricEntityListener {
         if (killer instanceof TamableAnimal) {
             TamableAnimal animal = (TamableAnimal) killer;
             if (animal.isTame()
-                    && animal.getOwnerReference() != null
-                    && animal.getOwnerReference().getUUID() != null) {
+                    && animal.getOwnerReference() != null) {
                 return level.getServer().getPlayerList().getPlayer(animal.getOwnerReference().getUUID());
             }
         }

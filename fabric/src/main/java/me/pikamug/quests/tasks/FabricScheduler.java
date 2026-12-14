@@ -10,8 +10,6 @@
 
 package me.pikamug.quests.tasks;
 
-import net.minecraft.server.MinecraftServer;
-
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -26,11 +24,9 @@ public final class FabricScheduler {
 
     private FabricScheduler() {}
 
-    public static void tick(MinecraftServer server) {
+    public static void tick() {
         tickCounter++;
-            final java.util.Iterator<ScheduledTask> iterator = tasks.iterator();
-            while (iterator.hasNext()) {
-                final ScheduledTask task = iterator.next();
+        for (final ScheduledTask task : tasks) {
             if (task.cancelled) {
                 tasks.remove(task);
                 continue;
@@ -52,7 +48,7 @@ public final class FabricScheduler {
      *
      * @return the scheduled task, which can be cancelled before it fires
      */
-    public static ScheduledTask runLater(Runnable runnable, long delayTicks) {
+    public static ScheduledTask runLater(final Runnable runnable, final long delayTicks) {
         final ScheduledTask task = new ScheduledTask(runnable, delayTicks, false);
         tasks.add(task);
         return task;
@@ -63,7 +59,7 @@ public final class FabricScheduler {
      *
      * @return the scheduled task, which can be cancelled via {@link ScheduledTask#cancel()}
      */
-    public static ScheduledTask runTimer(Runnable runnable, long delayTicks, long periodTicks) {
+    public static ScheduledTask runTimer(final Runnable runnable, final long delayTicks, final long periodTicks) {
         final ScheduledTask task = new ScheduledTask(runnable, delayTicks, true);
         task.periodTicks = periodTicks;
         task.repeating = true;
@@ -74,7 +70,7 @@ public final class FabricScheduler {
     /**
      * Schedule a task to run asynchronously (on a new thread).
      */
-    public static void runAsync(Runnable runnable) {
+    public static void runAsync(final Runnable runnable) {
         new Thread(runnable, "Quests-Async").start();
     }
 
@@ -93,7 +89,7 @@ public final class FabricScheduler {
         private long currentTick = 0;
         private boolean cancelled = false;
 
-        ScheduledTask(Runnable runnable, long delayTicks, boolean repeating) {
+        ScheduledTask(final Runnable runnable, final long delayTicks, final boolean repeating) {
             this.runnable = runnable;
             this.delayTicks = delayTicks;
             this.repeating = repeating;

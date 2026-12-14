@@ -85,7 +85,6 @@ public class FabricAction implements Action {
     protected int saturation = -1;
     protected float health = -1;
     protected FabricLocation teleport;
-    protected String book = "";
 
     public FabricAction(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
@@ -291,17 +290,10 @@ public class FabricAction implements Action {
     }
 
     @Override
-    public String getBook() {
-        return book;
-    }
-
-    @Override
-    public void setBook(final String book) {
-        this.book = book;
-    }
-
-    @Override
     public void fire(final Quester quester, final Quest quest) {
+        if (quester == null || quest == null) {
+            return;
+        }
         final FabricQuester fabricQuester = (FabricQuester)quester;
         final ServerPlayer player = fabricQuester.getPlayer();
         if (player == null) return;
@@ -335,8 +327,7 @@ public class FabricAction implements Action {
                     FabricInventoryUtil.addItem(player, stack);
                 } catch (final Exception e) {
                     FabricQuestsPlugin.LOGGER.warn("Unable to add null item to inventory of {} during quest {} event {}",
-                            player.getName().getString(),
-                            quest != null ? quest.getName() : "?", name, e);
+                            player.getName().getString(), quest.getName(), name, e);
                     player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             "<red>Quests encountered a problem with an item. Please contact an administrator."));
                 }
@@ -397,13 +388,13 @@ public class FabricAction implements Action {
                         java.util.Collections.emptySet(), teleport.getYaw(), teleport.getPitch(), false);
             }
         }
-        if (failQuest && quest != null) {
+        if (failQuest) {
             quest.failQuest(quester, true);
         }
         if (timer > 0) {
             quester.sendMessage(FabricLang.get(player, "timerStart")
                     .replace("<time>", FabricMiscUtil.formatTime(timer * 1000L))
-                    .replace("<quest>", quest != null ? quest.getName() : ""));
+                    .replace("<quest>", quest.getName()));
             final List<Integer> toNotify = Arrays.asList(60, 30, 10, 5, 4, 3, 2, 1);
             for (final int seconds : toNotify) {
                 if (timer > seconds) {

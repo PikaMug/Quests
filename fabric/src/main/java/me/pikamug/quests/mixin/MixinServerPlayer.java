@@ -24,12 +24,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinServerPlayer {
 
     @Inject(method = "die", at = @At("HEAD"))
-    private void quests$onPlayerDeath(DamageSource damageSource, CallbackInfo ci) {
+    private void quests$onPlayerDeath(final DamageSource damageSource, final CallbackInfo ci) {
         FabricMixinEvents.invokePlayerDeath((ServerPlayer) (Object) this, damageSource);
     }
 
     @Inject(method = "teleport", at = @At("HEAD"))
-    private void quests$onPlayerChangeDimension(TeleportTransition transition, CallbackInfoReturnable<ServerPlayer> cir) {
+    private void quests$onPlayerChangeDimension(final TeleportTransition transition,
+            final CallbackInfoReturnable<ServerPlayer> cir) {
         FabricMixinEvents.invokePlayerChangeDimension((ServerPlayer) (Object) this);
     }
 }

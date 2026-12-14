@@ -35,7 +35,7 @@ public class FabricQuesterJsonStorage implements QuesterStorageImpl {
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private Path dataDir;
 
-    public FabricQuesterJsonStorage(FabricQuestsPlugin plugin) {
+    public FabricQuesterJsonStorage(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
     }
 
@@ -65,7 +65,7 @@ public class FabricQuesterJsonStorage implements QuesterStorageImpl {
     }
 
     @Override
-    public Quester loadQuester(UUID uniqueId) throws Exception {
+    public Quester loadQuester(final UUID uniqueId) throws Exception {
         final FabricQuester quester = new FabricQuester(plugin, uniqueId);
         final Path file = dataDir.resolve(uniqueId.toString() + ".json");
         if (!Files.exists(file)) {
@@ -142,7 +142,7 @@ public class FabricQuesterJsonStorage implements QuesterStorageImpl {
         }
     }
 
-    private JsonObject serializeProgress(QuestProgress progress) {
+    private JsonObject serializeProgress(final QuestProgress progress) {
         final JsonObject json = new JsonObject();
         json.add("blocksBroken", toArray(progress.getBlocksBroken()));
         json.add("blocksDamaged", toArray(progress.getBlocksDamaged()));
@@ -241,7 +241,7 @@ public class FabricQuesterJsonStorage implements QuesterStorageImpl {
     }
 
     @Override
-    public void saveQuester(Quester quester) throws Exception {
+    public void saveQuester(final Quester quester) throws Exception {
         if (quester == null) return;
         final Path file = dataDir.resolve(quester.getUUID().toString() + ".json");
         final JsonObject json = new JsonObject();
@@ -280,7 +280,7 @@ public class FabricQuesterJsonStorage implements QuesterStorageImpl {
         json.add("amountsCompleted", amountsCompleted);
         final JsonObject progress = new JsonObject();
         if (quester instanceof FabricQuester) {
-            FabricQuester fabricQuester = (FabricQuester) quester;
+            final FabricQuester fabricQuester = (FabricQuester) quester;
             for (final Map.Entry<Quest, QuestProgress> e : fabricQuester.getProgressData().entrySet()) {
                 if (e.getKey() != null && e.getValue() != null) {
                     progress.add(e.getKey().getId(), serializeProgress(e.getValue()));
@@ -294,13 +294,13 @@ public class FabricQuesterJsonStorage implements QuesterStorageImpl {
     }
 
     @Override
-    public void deleteQuester(UUID uniqueId) throws Exception {
+    public void deleteQuester(final UUID uniqueId) throws Exception {
         final Path file = dataDir.resolve(uniqueId.toString() + ".json");
         Files.deleteIfExists(file);
     }
 
     @Override
-    public String getQuesterLastKnownName(UUID uniqueId) throws Exception {
+    public String getQuesterLastKnownName(final UUID uniqueId) throws Exception {
         final Path file = dataDir.resolve(uniqueId.toString() + ".json");
         if (!Files.exists(file)) return null;
         try (Reader reader = Files.newBufferedReader(file)) {

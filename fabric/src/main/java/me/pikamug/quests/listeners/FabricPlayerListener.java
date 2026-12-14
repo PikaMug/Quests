@@ -244,38 +244,7 @@ public class FabricPlayerListener {
         }
     }
 
-    private void deliverToNPC(ServerPlayer player, FabricQuester quester, Quest quest, Stage stage,
-                              int index, ItemStack goal, ItemStack hand) {
-        final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-        if (progress == null || progress.getItemsDelivered().size() <= index) return;
-        final int goalAmount = Math.max(1, goal.getCount());
-        final int amount = progress.getItemsDelivered().get(index);
-        final int newProgress = Math.min(hand.getCount() + amount, goalAmount);
-        progress.getItemsDelivered().set(index, newProgress);
 
-        final int removed = newProgress - amount;
-        if (removed > 0) {
-            FabricInventoryUtil.removeItemIgnoreAmount(player, goal, removed);
-        }
-
-        if (newProgress >= goalAmount) {
-            if (amount < goalAmount) {
-                quester.finishObjective(quest, new FabricObjective(ObjectiveType.DELIVER_ITEM, null,
-                        newProgress, goal), index);
-            }
-            quester.checkQuest(quest);
-        } else {
-            final java.util.LinkedList<String> messages = stage.getDeliverMessages();
-            if (messages != null && !messages.isEmpty()) {
-                final String message = messages.get(new Random().nextInt(messages.size()))
-                        .replace("<item>", FabricItemUtil.getName(goal))
-                        .replace("<npc>", plugin.getDependencies().getNpcName(stage.getItemDeliveryTargets().get(index)))
-                        .replace("<count>", String.valueOf(goalAmount - newProgress))
-                        .replace("<amount>", String.valueOf(goalAmount - newProgress));
-                quester.sendMessage(message);
-            }
-        }
-    }
 
     public void playerMove(final UUID uuid, final FabricLocation location) {
         if (plugin.isLoading()) return;

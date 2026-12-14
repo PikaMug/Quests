@@ -113,7 +113,8 @@ public class FabricQuestMenuPrompt extends FabricQuestsEditorIntegerPrompt {
         }
         switch (input.intValue()) {
         case 1:
-            if (me.pikamug.quests.util.FabricMiscUtil.hasPermission(sender, net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS)) {
+            if (plugin.getDependencies().hasPermission(sender.getUUID(), "quests.editor.*")
+                    || plugin.getDependencies().hasPermission(sender.getUUID(), "quests.editor.create")) {
                 new FabricQuestSelectCreatePrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
@@ -121,7 +122,8 @@ public class FabricQuestMenuPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             break;
         case 2:
-            if (me.pikamug.quests.util.FabricMiscUtil.hasPermission(sender, net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS)) {
+            if (plugin.getDependencies().hasPermission(sender.getUUID(), "quests.editor.*")
+                    || plugin.getDependencies().hasPermission(sender.getUUID(), "quests.editor.edit")) {
                 new FabricQuestSelectEditPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
@@ -129,7 +131,8 @@ public class FabricQuestMenuPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             break;
         case 3:
-            if (me.pikamug.quests.util.FabricMiscUtil.hasPermission(sender, net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS)) {
+            if (plugin.getDependencies().hasPermission(sender.getUUID(), "quests.editor.*")
+                    || plugin.getDependencies().hasPermission(sender.getUUID(), "quests.editor.delete")) {
                 new FabricQuestSelectDeletePrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));

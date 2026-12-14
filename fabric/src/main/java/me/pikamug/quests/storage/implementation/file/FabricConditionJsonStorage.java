@@ -24,7 +24,7 @@ public class FabricConditionJsonStorage implements ConditionStorageImpl {
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private Path storageDir;
 
-    public FabricConditionJsonStorage(FabricQuestsPlugin plugin) {
+    public FabricConditionJsonStorage(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
     }
 
@@ -44,7 +44,7 @@ public class FabricConditionJsonStorage implements ConditionStorageImpl {
     public void close() {}
 
     @Override
-    public Condition loadCondition(String name) throws ConditionFormatException {
+    public Condition loadCondition(final String name) throws ConditionFormatException {
         final JsonObject json = indexEntry("conditions.json", name);
         if (json == null) return null;
         return parseCondition(name, json);
@@ -139,7 +139,7 @@ public class FabricConditionJsonStorage implements ConditionStorageImpl {
         return condition;
     }
 
-    private static LinkedList<ItemStack> parseItemList(JsonObject json, String key) {
+    private static LinkedList<ItemStack> parseItemList(final JsonObject json, final String key) {
         final LinkedList<ItemStack> list = new LinkedList<>();
         final JsonArray arr = json.getAsJsonArray(key);
         for (int i = 0; i < arr.size(); i++) {
@@ -163,9 +163,7 @@ public class FabricConditionJsonStorage implements ConditionStorageImpl {
                 if (json.get(name).isJsonObject() && plugin.getCondition(name) == null) {
                     try {
                         final Condition condition = parseCondition(name, json.getAsJsonObject(name));
-                        if (condition != null) {
-                            plugin.getLoadedConditions().add(condition);
-                        }
+                        plugin.getLoadedConditions().add(condition);
                     } catch (final ConditionFormatException e) {
                         plugin.getPluginLogger().error("Failed to load condition: {}", name, e);
                     }

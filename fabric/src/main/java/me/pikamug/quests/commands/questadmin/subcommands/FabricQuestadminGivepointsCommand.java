@@ -24,11 +24,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public class FabricQuestadminGivePointsCommand extends FabricQuestsSubCommand {
+public class FabricQuestadminGivepointsCommand extends FabricQuestsSubCommand {
 
     private final FabricQuestsPlugin plugin;
 
-    public FabricQuestadminGivePointsCommand(final FabricQuestsPlugin plugin) {
+    public FabricQuestadminGivepointsCommand(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
     }
 

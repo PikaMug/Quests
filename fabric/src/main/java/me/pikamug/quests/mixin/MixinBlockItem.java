@@ -30,11 +30,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinBlockItem {
 
     @Inject(method = "placeBlock", at = @At("RETURN"))
-    private void quests$onBlockPlaced(BlockPlaceContext context, BlockState state,
-            CallbackInfoReturnable<Boolean> cir) {
+    private void quests$onBlockPlaced(final BlockPlaceContext context, final BlockState state,
+            final CallbackInfoReturnable<Boolean> cir) {
         if (!Boolean.TRUE.equals(cir.getReturnValue())) return;
         if (context.getPlayer() instanceof ServerPlayer) {
-            ServerPlayer player = (ServerPlayer) context.getPlayer();
+            final ServerPlayer player = (ServerPlayer) context.getPlayer();
             final BlockPos pos = context.getClickedPos();
             final BlockState placed = context.getLevel().getBlockState(pos);
             FabricMixinEvents.invokeBlockPlaced(player, pos, placed);

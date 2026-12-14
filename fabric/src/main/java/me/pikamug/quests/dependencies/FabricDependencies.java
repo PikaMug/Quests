@@ -20,9 +20,12 @@ import me.pikamug.quests.dependencies.npc.easynpc.FabricEasyNpcDependency;
 import me.pikamug.quests.dependencies.npc.taterzens.FabricTaterzensDependency;
 import me.pikamug.quests.events.FabricEventAccessor;
 import me.pikamug.quests.util.FabricLocation;
+import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.util.FabricPermissions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashSet;
@@ -54,7 +57,7 @@ public class FabricDependencies implements Dependencies {
     public FabricEconomyCraftAccessor getEconomyCraftEconomy() {
         if (economyCraft == null && hasEconomyCraft) {
             if (!setupEconomyCraft()) {
-                FabricQuestsPlugin.LOGGER.warn("Economy provider not found.");
+                plugin.getPluginLogger().warn("Economy provider not found.");
             }
         }
         return economyCraft;
@@ -79,22 +82,22 @@ public class FabricDependencies implements Dependencies {
         hasEconomyCraft = FabricLoader.getInstance().isModLoaded("economycraft");
 
         if (hasEasyNpc) {
-            FabricQuestsPlugin.LOGGER.info("Detected {} support", "BOs-Easy-NPC");
+            plugin.getPluginLogger().info("Detected BOs-Easy-NPC support");
         }
         if (hasTaterzens) {
-            FabricQuestsPlugin.LOGGER.info("Detected {} support", "Taterzens");
+            plugin.getPluginLogger().info("Detected Taterzens support");
         }
         if (hasOpenParties) {
-            FabricQuestsPlugin.LOGGER.info("Detected {} support", "Open Parties and Claims");
+            plugin.getPluginLogger().info("Detected Open Parties and Claims support");
         }
         if (hasLuckPerms) {
-            FabricQuestsPlugin.LOGGER.info("Detected {} support", "LuckPerms");
+            plugin.getPluginLogger().info("Detected LuckPerms support");
         }
         if (hasYawp) {
-            FabricQuestsPlugin.LOGGER.info("Detected {} support", "Yet Another World Protector");
+            plugin.getPluginLogger().info("Detected Yet Another World Protector support");
         }
         if (hasEconomyCraft) {
-            FabricQuestsPlugin.LOGGER.info("Detected {} support", "EconomyCraft");
+            plugin.getPluginLogger().info("Detected EconomyCraft support");
         }
 
         // Optional mods must never be hard-linked at class-load: the JVM
@@ -106,7 +109,7 @@ public class FabricDependencies implements Dependencies {
                 luckPerms = new FabricLuckPermsAccessor();
             } catch (final Throwable t) {
                 hasLuckPerms = false;
-                FabricQuestsPlugin.LOGGER.warn("Failed to initialize LuckPerms support", t);
+                plugin.getPluginLogger().warn("Failed to initialize LuckPerms support", t);
             }
         }
         if (hasYawp) {
@@ -114,7 +117,7 @@ public class FabricDependencies implements Dependencies {
                 yawp = new FabricYawpAccessor();
             } catch (final Throwable t) {
                 hasYawp = false;
-                FabricQuestsPlugin.LOGGER.warn("Failed to initialize YAWP support", t);
+                plugin.getPluginLogger().warn("Failed to initialize YAWP support", t);
             }
         }
         if (hasEconomyCraft) {
@@ -122,7 +125,7 @@ public class FabricDependencies implements Dependencies {
                 economyCraft = new FabricEconomyCraftAccessor(plugin);
             } catch (final Throwable t) {
                 hasEconomyCraft = false;
-                FabricQuestsPlugin.LOGGER.warn("Failed to initialize EconomyCraft support", t);
+                plugin.getPluginLogger().warn("Failed to initialize EconomyCraft support", t);
             }
         }
         if (hasOpenParties) {
@@ -130,7 +133,7 @@ public class FabricDependencies implements Dependencies {
                 openParties = new FabricOpenPartiesAccessor();
             } catch (final Throwable t) {
                 hasOpenParties = false;
-                FabricQuestsPlugin.LOGGER.warn("Failed to initialize Open Parties and Claims support", t);
+                plugin.getPluginLogger().warn("Failed to initialize Open Parties and Claims support", t);
             }
         }
         if (hasEasyNpc) {
@@ -138,7 +141,7 @@ public class FabricDependencies implements Dependencies {
                 addNpcDependency(new FabricEasyNpcDependency(plugin));
             } catch (final Throwable t) {
                 hasEasyNpc = false;
-                FabricQuestsPlugin.LOGGER.warn("Failed to initialize BOs-Easy-NPC support", t);
+                plugin.getPluginLogger().warn("Failed to initialize BOs-Easy-NPC support", t);
             }
         }
         if (hasTaterzens) {
@@ -146,19 +149,19 @@ public class FabricDependencies implements Dependencies {
                 addNpcDependency(new FabricTaterzensDependency(plugin));
             } catch (final Throwable t) {
                 hasTaterzens = false;
-                FabricQuestsPlugin.LOGGER.warn("Failed to initialize Taterzens support", t);
+                plugin.getPluginLogger().warn("Failed to initialize Taterzens support", t);
             }
         }
         if (FabricLoader.getInstance().isModLoaded("fabric-api")
                 || FabricLoader.getInstance().isModLoaded("fabric-api-base")) {
             try {
                 eventAccessor = new FabricEventAccessor();
-                FabricQuestsPlugin.LOGGER.info("Detected {} support", "Fabric API events");
+                plugin.getPluginLogger().info("Detected Fabric API events support");
             } catch (final Throwable t) {
-                FabricQuestsPlugin.LOGGER.warn("Failed to initialize Fabric API event support", t);
+                plugin.getPluginLogger().warn("Failed to initialize Fabric API event support", t);
             }
         } else {
-            FabricQuestsPlugin.LOGGER.debug("Fabric API not detected; Quests events disabled");
+            plugin.getPluginLogger().debug("Fabric API not detected; Quests events disabled");
         }
     }
 
@@ -182,7 +185,7 @@ public class FabricDependencies implements Dependencies {
 
     private void addNpcDependency(final FabricNpcDependency npcDependency) {
         npcDependencies.add(npcDependency);
-        FabricQuestsPlugin.LOGGER.info("Successfully linked Quests with {}", npcDependency.getLabel());
+        plugin.getPluginLogger().info("Successfully linked Quests with {}", npcDependency.getLabel());
     }
 
     public @Nullable FabricLocation getNpcLocation(final UUID uuid) {
@@ -265,14 +268,14 @@ public class FabricDependencies implements Dependencies {
             try {
                 addUnique(regions, yawp.getRegionsAt(player));
             } catch (final Exception e) {
-                FabricQuestsPlugin.LOGGER.warn("Failed to resolve YAWP regions at player position", e);
+                plugin.getPluginLogger().warn("Failed to resolve YAWP regions at player position", e);
             }
         }
         if (openParties != null) {
             try {
                 addUnique(regions, openParties.getClaimNamesAt(plugin.getServer(), player));
             } catch (final Exception e) {
-                FabricQuestsPlugin.LOGGER.warn("Failed to resolve Open Parties and Claims claims at player position", e);
+                plugin.getPluginLogger().warn("Failed to resolve Open Parties and Claims claims at player position", e);
             }
         }
         return regions;
@@ -323,7 +326,7 @@ public class FabricDependencies implements Dependencies {
                 try {
                     addUnique(names, yawp.getRegionNames(level));
                 } catch (final Exception e) {
-                    FabricQuestsPlugin.LOGGER.warn("Failed to list YAWP regions", e);
+                    plugin.getPluginLogger().warn("Failed to list YAWP regions", e);
                 }
             }
         }
@@ -331,7 +334,7 @@ public class FabricDependencies implements Dependencies {
             try {
                 addUnique(names, openParties.getKnownClaimNames(plugin.getServer()));
             } catch (final Exception e) {
-                FabricQuestsPlugin.LOGGER.warn("Failed to list Open Parties and Claims claims", e);
+                plugin.getPluginLogger().warn("Failed to list Open Parties and Claims claims", e);
             }
         }
         return names;
@@ -358,7 +361,7 @@ public class FabricDependencies implements Dependencies {
         try {
             return openParties.getPartyMemberUuids(plugin.getServer(), memberId);
         } catch (final Exception e) {
-            FabricQuestsPlugin.LOGGER.warn("Failed to resolve party members for {}", memberId, e);
+            plugin.getPluginLogger().warn("Failed to resolve party members for {}", memberId, e);
             return uuids;
         }
     }
@@ -376,29 +379,43 @@ public class FabricDependencies implements Dependencies {
         try {
             return openParties.getOnlinePartyMembers(plugin.getServer(), memberId);
         } catch (final Exception e) {
-            FabricQuestsPlugin.LOGGER.warn("Failed to resolve online party members for {}", memberId, e);
+            plugin.getPluginLogger().warn("Failed to resolve online party members for {}", memberId, e);
             return members;
         }
     }
 
     /**
-     * Checks whether a player has a permission node, using LuckPerms when it is
-     * installed. Mirrors the Bukkit module's Vault-backed permission requirement
-     * check. Returns {@code false} when LuckPerms is not available.
+     * Checks whether a player has a permission node. An explicit LuckPerms
+     * result is authoritative when the mod is installed; if LuckPerms has no
+     * value for the node (or is absent), operators are granted every node and
+     * other players receive the nodes that plugin.yml defaults to true. This
+     * keeps permission-gated features usable with or without a permission
+     * provider.
      *
      * @param uuid       the player's UUID
      * @param permission the permission node to check
      * @return {@code true} if the player is granted the permission
      */
     public boolean hasPermission(UUID uuid, String permission) {
-        if (luckPerms == null || uuid == null || permission == null) {
+        if (uuid == null || permission == null) {
             return false;
         }
-        try {
-            return luckPerms.hasPermission(uuid, permission);
-        } catch (final Exception e) {
-            return false;
+        if (luckPerms != null) {
+            try {
+                final Boolean result = luckPerms.checkPermission(uuid, permission);
+                if (result != null) {
+                    return result;
+                }
+            } catch (final Exception e) {
+                plugin.getPluginLogger().warn("Failed to check permission '{}' for {}", permission, uuid, e);
+            }
         }
+        final ServerPlayer player = plugin.getServer() != null
+                ? plugin.getServer().getPlayerList().getPlayer(uuid) : null;
+        if (FabricMiscUtil.hasPermission(player, PermissionLevel.GAMEMASTERS)) {
+            return true;
+        }
+        return FabricPermissions.isDefaultPermission(permission);
     }
 
     /**
@@ -413,7 +430,7 @@ public class FabricDependencies implements Dependencies {
         try {
             luckPerms.grantPermission(uuid, permission);
         } catch (final Exception e) {
-            FabricQuestsPlugin.LOGGER.warn("Failed to grant permission '{}' to {}", permission, uuid, e);
+            plugin.getPluginLogger().warn("Failed to grant permission '{}' to {}", permission, uuid, e);
         }
     }
 

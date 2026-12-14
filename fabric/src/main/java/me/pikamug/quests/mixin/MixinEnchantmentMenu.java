@@ -36,11 +36,12 @@ public abstract class MixinEnchantmentMenu {
     private Container enchantSlots;
 
     @Inject(method = "clickMenuButton", at = @At("TAIL"))
-    private void quests$onItemEnchanted(Player player, int button, CallbackInfoReturnable<Boolean> cir) {
+    private void quests$onItemEnchanted(final Player player, final int button,
+            final CallbackInfoReturnable<Boolean> cir) {
         final ItemStack item = enchantSlots.getItem(0);
         if (!item.isEmpty() && EnchantmentHelper.hasAnyEnchantments(item)
                 && player instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer) player;
+            final ServerPlayer serverPlayer = (ServerPlayer) player;
             FabricMixinEvents.invokeItemEnchanted(serverPlayer, item.copy());
         }
     }

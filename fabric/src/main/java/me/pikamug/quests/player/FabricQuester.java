@@ -68,6 +68,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.DyeColor;
@@ -156,7 +157,7 @@ public class FabricQuester implements Quester {
             return changed;
         }
         @Override
-        public boolean addAll(final Collection<? extends Quest> c) {
+        public boolean addAll(final @NonNull Collection<? extends Quest> c) {
             final boolean changed = delegate.addAll(c);
             if (changed) updateJournal();
             return changed;
@@ -805,6 +806,15 @@ public class FabricQuester implements Quester {
                 final ItemStack slot = inventory.getItem(i);
                 original[i] = slot.isEmpty() ? ItemStack.EMPTY : slot.copy();
             }
+            final EquipmentSlot[] equipmentSlots = {
+                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+                    EquipmentSlot.OFFHAND
+            };
+            final ItemStack[] originalEquipment = new ItemStack[equipmentSlots.length];
+            for (int i = 0; i < equipmentSlots.length; i++) {
+                final ItemStack slot = player.getItemBySlot(equipmentSlots[i]);
+                originalEquipment[i] = slot.isEmpty() ? ItemStack.EMPTY : slot.copy();
+            }
             boolean ok = true;
             if (requirements.getItems() != null && requirements.getRemoveItems() != null
                     && requirements.getRemoveItems().size() == requirements.getItems().size()) {
@@ -822,6 +832,9 @@ public class FabricQuester implements Quester {
             if (!ok) {
                 for (int i = 0; i < size; i++) {
                     inventory.setItem(i, original[i]);
+                }
+                for (int i = 0; i < equipmentSlots.length; i++) {
+                    player.setItemSlot(equipmentSlots[i], originalEquipment[i]);
                 }
                 sendMessage(FabricLang.get(getPlayer(), "requirementsItemFail"));
                 hardQuit(quest);
@@ -1151,7 +1164,7 @@ public class FabricQuester implements Quester {
                             message = message.replace(replacement, String.valueOf(m.getValue().get(prompt.getKey())));
                         }
                     } catch (final NullPointerException ne) {
-                        FabricQuestsPlugin.LOGGER.error("Unable to gather display for " + cr.getName() + " on "
+                        plugin.getPluginLogger().error("Unable to gather display for " + cr.getName() + " on "
                                 + quest.getName(), ne);
                     }
                 }
@@ -1179,16 +1192,16 @@ public class FabricQuester implements Quester {
                                                       final boolean formatNames) {
         final LinkedList<Objective> objectives = new LinkedList<>();
         if (quest == null) {
-            plugin.getPluginLogger().severe("Quest was null when getting objectives for " + getLastKnownName());
+            plugin.getPluginLogger().error("Quest was null when getting objectives for " + getLastKnownName());
             return objectives;
         }
         if (getQuestProgressOrDefault(quest) == null) {
-            plugin.getPluginLogger().warning("Quest data was null when getting objectives for " + quest.getName());
+            plugin.getPluginLogger().warn("Quest data was null when getting objectives for " + quest.getName());
             return objectives;
         }
         final FabricStage stage = (FabricStage) getCurrentStage(quest);
         if (stage == null) {
-            //plugin.getLogger().warning("Current stage was null when getting objectives for " + quest.getName());
+            //plugin.getLogger().warn("Current stage was null when getting objectives for " + quest.getName());
             return objectives;
         }
         final FabricDependencies depends = plugin.getDependencies();
@@ -1328,12 +1341,11 @@ public class FabricQuester implements Quester {
             } else {
                 for (final Map.Entry<Holder<Enchantment>, Integer> e : ench.entrySet()) {
                     String enchName = e.getKey().getRegisteredName();
-                    if (enchName != null && enchName.indexOf(':') != -1) {
+                    if (enchName.indexOf(':') != -1) {
                         enchName = enchName.substring(enchName.indexOf(':') + 1);
                     }
                     objectives.add(new FabricObjective(ObjectiveType.ENCHANT_ITEM,
-                            message.replace("<enchantment>", enchName != null
-                                            ? FabricMiscUtil.snakeCaseToUpperCamelCase(enchName) : "")
+                            message.replace("<enchantment>", FabricMiscUtil.snakeCaseToUpperCamelCase(enchName))
                                     .replace("<level>", RomanNumeral.getNumeral(e.getValue())), progress, goal));
                 }
             }
@@ -1638,7 +1650,7 @@ public class FabricQuester implements Quester {
                         }
                     }
                 } catch (final NullPointerException ne) {
-                    plugin.getPluginLogger().severe("Unable to gather display for " + co.getName() + " on "
+                    plugin.getPluginLogger().error("Unable to gather display for " + co.getName() + " on "
                             + quest.getName());
                     ne.printStackTrace();
                 }
@@ -1679,202 +1691,6 @@ public class FabricQuester implements Quester {
             message = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), message);
         }
         return message;
-    }
-
-    /**
-     * Show current objectives for a quest, if applicable<p>
-     *
-     * Respects PlaceholderAPI and translations, when enabled.
-     *
-     * @param quest The quest to get current stage objectives of
-     * @param quester The player to show current stage objectives to
-     * @param ignoreOverrides Whether to ignore objective-overrides
-     */
-    public void showCurrentObjectives(final Quest quest, final Quester quester, final boolean ignoreOverrides) {
-        if (quest == null) {
-            plugin.getPluginLogger().severe("Quest was null when showing objectives for " + getLastKnownName());
-            return;
-        }
-        final Stage stage = quester.getCurrentStage(quest);
-        if (stage == null) {
-            plugin.getPluginLogger().warning("Current stage was null when showing objectives for " + quest.getName());
-            return;
-        }
-        final LinkedList<String> overrides = stage.getObjectiveOverrides();
-        int objIndex = -1;
-        for (final Objective obj : getCurrentObjectives(quest, false, false)) {
-            objIndex++;
-            if (!ignoreOverrides && objIndex < overrides.size()) {
-                final String s = overrides.get(objIndex);
-                String message = (!s.trim().isEmpty() ? "- " : "") + ChatFormatting.GREEN
-                        + FabricConfigUtil.parseString(s, quest, getPlayer());
-                message = message.replace("<count>", obj.getProgress() + "/" + obj.getGoal());
-                message = message.replace("%count%", obj.getProgress() + "/" + obj.getGoal());
-                if (plugin.getDependencies().getPlaceholderApi() != null) {
-                    message = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), message);
-                }
-                quester.sendMessage(message);
-                continue;
-            }
-            String message = "- " + FabricLang.convertString(obj.getMessage());
-            if (obj.getGoalObject() instanceof ItemStack) {
-                message = message.replace("<item>", FabricItemUtil.getName((ItemStack) obj.getGoalObject()));
-            } else if (obj.getGoalObject() instanceof FabricCountableMob) {
-                message = message.replace("<mob>", FabricMiscUtil.getPrettyMobName(
-                        ((FabricCountableMob) obj.getGoalObject()).getEntityType()));
-            }
-            if (obj.getType() == ObjectiveType.CUSTOM) {
-                message = message.trim().replaceAll("\\s{2,}", "");
-            }
-            quester.sendMessage(message);
-            if (!ignoreOverrides && !overrides.isEmpty()) {
-                for (int i = objIndex; i < overrides.size(); i++) {
-                    String msg = ChatFormatting.GREEN + FabricConfigUtil.parseString(overrides.get(i), quest, getPlayer());
-                    if (plugin.getDependencies().getPlaceholderApi() != null) {
-                        msg = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), msg);
-                    }
-                    quester.sendMessage(msg);
-                }
-            }
-        }
-    }
-
-    /**
-     * Check if player's current stage has the specified objective
-     *
-     * @param quest The quest to check objectives of
-     * @param type The type of objective to check for
-     * @return true if stage contains specified objective
-     */
-    public boolean hasObjective(final Quest quest, final ObjectiveType type) {
-        if (quest == null || getCurrentStage(quest) == null || type == null) {
-            return false;
-        }
-        return getCurrentStage(quest).containsObjective(type);
-    }
-
-    /**
-     * Check if player's current stage has the specified custom objective
-     *
-     * @param quest The quest to check custom objectives of
-     * @param name The exact name of custom objective to check for
-     * @return true if stage contains specified objective
-     */
-    public boolean hasCustomObjective(final Quest quest, final String name) {
-        if (quest == null || getCurrentStage(quest) == null || name == null) {
-            return false;
-        }
-        for (final CustomObjective co : getCurrentStage(quest).getCustomObjectives()) {
-            if (co.getName().equals(name)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Show all of a player's conditions for the current stage of a quest.<p>
-     *
-     * @param quest The quest to get current stage objectives of
-     * @param quester The player to show current stage objectives to
-     */
-    public void showCurrentConditions(final Quest quest, final Quester quester) {
-        if (quest == null) {
-            plugin.getPluginLogger().severe("Quest was null when getting conditions for " + quester.getLastKnownName());
-            return;
-        }
-        if (quester.getQuestProgressOrDefault(quest) == null) {
-            plugin.getPluginLogger().warning("Quest data was null when showing conditions for " + quest.getName());
-            return;
-        }
-        final Stage stage = quester.getCurrentStage(quest);
-        if (stage == null) {
-            plugin.getPluginLogger().warning("Current stage was null when showing conditions for " + quest.getName());
-            return;
-        }
-        final FabricCondition c = (FabricCondition) stage.getCondition();
-        if (c != null && stage.getObjectiveOverrides().isEmpty()) {
-            quester.sendMessage(ChatFormatting.LIGHT_PURPLE + FabricLang.get("stageEditorConditions"));
-            final StringBuilder msg = new StringBuilder("- " + ChatFormatting.YELLOW);
-            if (!c.getEntitiesWhileRiding().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorRideEntity"));
-                for (final String e : c.getEntitiesWhileRiding()) {
-                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(e);
-                }
-                quester.sendMessage(msg.toString());
-            } else if (!c.getNpcsWhileRiding().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorRideNPC"));
-                for (final UUID u : c.getNpcsWhileRiding()) {
-                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ");
-                    String name = u.toString();
-                    for (final FabricNpcDependency npcDependency : plugin.getDependencies().getNpcDependencies()) {
-                        final String npcName = npcDependency.getName(u);
-                        if (npcName != null) {
-                            name = npcName;
-                            break;
-                        }
-                    }
-                    msg.append(name);
-                }
-                quester.sendMessage(msg.toString());
-            } else if (!c.getPermissions().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorPermissions"));
-                for (final String e : c.getPermissions()) {
-                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(e);
-                }
-                quester.sendMessage(msg.toString());
-            } else if (!c.getItemsWhileHoldingMainHand().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorItemsInMainHand"));
-                for (final ItemStack is : c.getItemsWhileHoldingMainHand()) {
-                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(FabricItemUtil.getPrettyItemName(is
-                            .getItemName().toString()));
-                }
-                quester.sendMessage(msg.toString());
-            } else if (!c.getItemsWhileWearing().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorItemsWear"));
-                for (final ItemStack is : c.getItemsWhileWearing()) {
-                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(FabricItemUtil.getPrettyItemName(is
-                            .getItemName().toString()));
-                }
-                quester.sendMessage(msg.toString());
-            } else if (!c.getWorldsWhileStayingWithin().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorStayWithinWorld"));
-                for (final String w : c.getWorldsWhileStayingWithin()) {
-                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(w);
-                }
-                quester.sendMessage(msg.toString());
-            } else if (c.getTickStartWhileStayingWithin() > -1 && c.getTickEndWhileStayingWithin() > -1) {
-                msg.append(FabricLang.get("conditionEditorStayWithinTicks"));
-                msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(c.getTickStartWhileStayingWithin())
-                        .append(" - ").append(c.getTickEndWhileStayingWithin());
-                quester.sendMessage(msg.toString());
-            } else if (!c.getBiomesWhileStayingWithin().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorStayWithinBiome"));
-                for (final String b : c.getBiomesWhileStayingWithin()) {
-                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(FabricMiscUtil
-                            .snakeCaseToUpperCamelCase(b));
-                }
-                quester.sendMessage(msg.toString());
-            } else if (!c.getRegionsWhileStayingWithin().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorStayWithinRegion"));
-                for (final String r : c.getRegionsWhileStayingWithin()) {
-                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(r);
-                }
-                quester.sendMessage(msg.toString());
-            } else if (!c.getPlaceholdersCheckIdentifier().isEmpty()) {
-                msg.append(FabricLang.get("conditionEditorCheckPlaceholder"));
-                int index = 0;
-                for (final String r : c.getPlaceholdersCheckIdentifier()) {
-                    if (c.getPlaceholdersCheckValue().size() > index) {
-                        msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(r).append(ChatFormatting.GRAY)
-                                .append(" = ").append(ChatFormatting.AQUA).append(c.getPlaceholdersCheckValue()
-                                        .get(index));
-                    }
-                    index++;
-                }
-                quester.sendMessage(msg.toString());
-            }
-        }
     }
 
     /**
@@ -2086,11 +1902,11 @@ public class FabricQuester implements Quester {
         final FabricQuestProgress data = new FabricQuestProgress(this);
         data.setDoJournalUpdate(false);
         if (quest == null) {
-            FabricQuestsPlugin.LOGGER.warn("Unable to find quest for player " + lastKnownName);
+            plugin.getPluginLogger().warn("Unable to find quest for player " + lastKnownName);
             return;
         }
         if (quest.getStage(stage) == null) {
-            FabricQuestsPlugin.LOGGER.error("Unable to find Stage " + stage + " of quest ID " + quest.getId());
+            plugin.getPluginLogger().error("Unable to find Stage " + stage + " of quest ID " + quest.getId());
             return;
         }
         final FabricStage s = (FabricStage) quest.getStage(stage);
@@ -2155,7 +1971,7 @@ public class FabricQuester implements Quester {
             }
         }
         if (!s.getMobsToKill().isEmpty()) {
-            for (final EntityType ignored : s.getMobsToKill()) {
+            for (final EntityType<?> ignored : s.getMobsToKill()) {
                 data.mobNumKilled.add(0);
             }
         }
@@ -2168,7 +1984,7 @@ public class FabricQuester implements Quester {
             }
         }
         if (!s.getMobsToTame().isEmpty()) {
-            for (final EntityType ignored : s.getMobsToTame()) {
+            for (final EntityType<?> ignored : s.getMobsToTame()) {
                 data.mobsTamed.add(0);
             }
         }
@@ -2201,7 +2017,7 @@ public class FabricQuester implements Quester {
         try {
             plugin.getStorage().saveQuester(this).get();
         } catch (final Exception e) {
-            FabricQuestsPlugin.LOGGER.error("Failed to save quester data for " + id, e);
+            plugin.getPluginLogger().error("Failed to save quester data for " + id, e);
             return false;
         }
         return true;
@@ -2304,67 +2120,197 @@ public class FabricQuester implements Quester {
     }
 
     /**
-     * Mark location as reached if the Quester has such an objective
+     * Show current objectives for a quest, if applicable<p>
      *
-     * @param quest The quest for which the location is being reached
-     * @param location The location being reached
+     * Respects PlaceholderAPI and translations, when enabled.
+     *
+     * @param quest The quest to get current stage objectives of
+     * @param quester The player to show current stage objectives to
+     * @param ignoreOverrides Whether to ignore objective-overrides
      */
-    public void reachLocation(final Quest quest, final FabricLocation location) {
-        final QuestProgress progress = getQuestProgressOrDefault(quest);
-        final Stage stage = getCurrentStage(quest);
-        if (progress == null || progress.getLocationsReached() == null || stage == null
-                || stage.getLocationsToReach() == null) {
+    public void showCurrentObjectives(final Quest quest, final Quester quester, final boolean ignoreOverrides) {
+        if (quest == null) {
+            plugin.getPluginLogger().error("Quest was null when showing objectives for " + getLastKnownName());
             return;
         }
-
-        final int goal = stage.getLocationsToReach().size();
-        for (int i = 0; i < goal; i++) {
-            final Object locObj = stage.getLocationsToReach().get(i);
-            if (!(locObj instanceof FabricLocation)) continue;
-            final FabricLocation toReach = (FabricLocation) locObj;
-            if (location == null || location.getWorld() == null || toReach.getWorld() == null
-                    || !location.getWorld().dimension().identifier()
-                    .equals(toReach.getWorld().dimension().identifier())) {
+        final Stage stage = quester.getCurrentStage(quest);
+        if (stage == null) {
+            plugin.getPluginLogger().warn("Current stage was null when showing objectives for " + quest.getName());
+            return;
+        }
+        final LinkedList<String> overrides = stage.getObjectiveOverrides();
+        int objIndex = -1;
+        for (final Objective obj : getCurrentObjectives(quest, false, false)) {
+            objIndex++;
+            if (!ignoreOverrides && objIndex < overrides.size()) {
+                final String s = overrides.get(objIndex);
+                String message = (!s.trim().isEmpty() ? "- " : "") + ChatFormatting.GREEN
+                        + FabricConfigUtil.parseString(s, quest, getPlayer());
+                message = message.replace("<count>", obj.getProgress() + "/" + obj.getGoal());
+                message = message.replace("%count%", obj.getProgress() + "/" + obj.getGoal());
+                if (plugin.getDependencies().getPlaceholderApi() != null) {
+                    message = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), message);
+                }
+                quester.sendMessage(message);
                 continue;
             }
-            final double radius = stage.getRadiiToReachWithin() != null
-                    && stage.getRadiiToReachWithin().size() > i ? stage.getRadiiToReachWithin().get(i) : 0;
-            if (toReach.distanceSquared(location) <= radius * radius) {
-                if (progress.getLocationsReached().size() <= i) continue;
-                if (!progress.getLocationsReached().get(i)) {
-                    int currentProgress = 0;
-                    for (final Boolean b : progress.getLocationsReached()) {
-                        if (b) {
-                            currentProgress++;
+            String message = "- " + FabricLang.convertString(obj.getMessage());
+            if (obj.getGoalObject() instanceof ItemStack) {
+                message = message.replace("<item>", FabricItemUtil.getName((ItemStack) obj.getGoalObject()));
+            } else if (obj.getGoalObject() instanceof FabricCountableMob) {
+                message = message.replace("<mob>", FabricMiscUtil.getPrettyMobName(
+                        ((FabricCountableMob) obj.getGoalObject()).getEntityType()));
+            }
+            if (obj.getType() == ObjectiveType.CUSTOM) {
+                message = message.trim().replaceAll("\\s{2,}", "");
+            }
+            quester.sendMessage(message);
+            if (!ignoreOverrides && !overrides.isEmpty()) {
+                for (int i = objIndex; i < overrides.size(); i++) {
+                    String msg = ChatFormatting.GREEN + FabricConfigUtil.parseString(overrides.get(i), quest, getPlayer());
+                    if (plugin.getDependencies().getPlaceholderApi() != null) {
+                        msg = FabricPlaceholderAccessor.setPlaceholders(getPlayer(), msg);
+                    }
+                    quester.sendMessage(msg);
+                }
+            }
+        }
+    }
+
+    /**
+     * Check if player's current stage has the specified objective
+     *
+     * @param quest The quest to check objectives of
+     * @param type The type of objective to check for
+     * @return true if stage contains specified objective
+     */
+    public boolean hasObjective(final Quest quest, final ObjectiveType type) {
+        if (quest == null || getCurrentStage(quest) == null || type == null) {
+            return false;
+        }
+        return getCurrentStage(quest).containsObjective(type);
+    }
+
+    /**
+     * Check if player's current stage has the specified custom objective
+     *
+     * @param quest The quest to check custom objectives of
+     * @param name The exact name of custom objective to check for
+     * @return true if stage contains specified objective
+     */
+    public boolean hasCustomObjective(final Quest quest, final String name) {
+        if (quest == null || getCurrentStage(quest) == null || name == null) {
+            return false;
+        }
+        for (final CustomObjective co : getCurrentStage(quest).getCustomObjectives()) {
+            if (co.getName().equals(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Show all of a player's conditions for the current stage of a quest.<p>
+     *
+     * @param quest The quest to get current stage objectives of
+     * @param quester The player to show current stage objectives to
+     */
+    public void showCurrentConditions(final Quest quest, final Quester quester) {
+        if (quest == null) {
+            plugin.getPluginLogger().error("Quest was null when getting conditions for " + quester.getLastKnownName());
+            return;
+        }
+        if (quester.getQuestProgressOrDefault(quest) == null) {
+            plugin.getPluginLogger().warn("Quest data was null when showing conditions for " + quest.getName());
+            return;
+        }
+        final Stage stage = quester.getCurrentStage(quest);
+        if (stage == null) {
+            plugin.getPluginLogger().warn("Current stage was null when showing conditions for " + quest.getName());
+            return;
+        }
+        final FabricCondition c = (FabricCondition) stage.getCondition();
+        if (c != null && stage.getObjectiveOverrides().isEmpty()) {
+            quester.sendMessage(ChatFormatting.LIGHT_PURPLE + FabricLang.get("stageEditorConditions"));
+            final StringBuilder msg = new StringBuilder("- " + ChatFormatting.YELLOW);
+            if (!c.getEntitiesWhileRiding().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorRideEntity"));
+                for (final String e : c.getEntitiesWhileRiding()) {
+                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(e);
+                }
+                quester.sendMessage(msg.toString());
+            } else if (!c.getNpcsWhileRiding().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorRideNPC"));
+                for (final UUID u : c.getNpcsWhileRiding()) {
+                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ");
+                    String name = u.toString();
+                    for (final FabricNpcDependency npcDependency : plugin.getDependencies().getNpcDependencies()) {
+                        final String npcName = npcDependency.getName(u);
+                        if (npcName != null) {
+                            name = npcName;
+                            break;
                         }
                     }
-                    final ObjectiveType type = ObjectiveType.REACH_LOCATION;
-                    final Set<String> dispatchedQuestIDs = new HashSet<>();
-                    firePreUpdateObjective(quest, type, i);
-
-                    progress.getLocationsReached().set(i, true);
-                    finishObjective(quest, new FabricObjective(type, null, currentProgress, goal), i);
-
-                    final int finalIndex = i;
-                    dispatchedQuestIDs.addAll(dispatchMultiplayerEverything(quest, type,
-                            (q, cq) -> {
-                                if (!dispatchedQuestIDs.contains(cq.getId())) {
-                                    final FabricQuester fabricQuester = (FabricQuester) q;
-                                    final QuestProgress otherProgress = fabricQuester.getQuestProgressOrDefault(quest);
-                                    if (otherProgress != null && otherProgress.getLocationsReached() != null
-                                            && otherProgress.getLocationsReached().size() > finalIndex) {
-                                        otherProgress.getLocationsReached().set(finalIndex, true);
-                                    }
-                                    if (fabricQuester.testComplete(quest)) {
-                                        quest.nextStage(fabricQuester, false);
-                                    }
-                                }
-                                return null;
-                            }));
-
-                    firePostUpdateObjective(quest, type, i);
-                    break;
+                    msg.append(name);
                 }
+                quester.sendMessage(msg.toString());
+            } else if (!c.getPermissions().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorPermissions"));
+                for (final String e : c.getPermissions()) {
+                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(e);
+                }
+                quester.sendMessage(msg.toString());
+            } else if (!c.getItemsWhileHoldingMainHand().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorItemsInMainHand"));
+                for (final ItemStack is : c.getItemsWhileHoldingMainHand()) {
+                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(FabricItemUtil.getPrettyItemName(is
+                            .getItemName().toString()));
+                }
+                quester.sendMessage(msg.toString());
+            } else if (!c.getItemsWhileWearing().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorItemsWear"));
+                for (final ItemStack is : c.getItemsWhileWearing()) {
+                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(FabricItemUtil.getPrettyItemName(is
+                            .getItemName().toString()));
+                }
+                quester.sendMessage(msg.toString());
+            } else if (!c.getWorldsWhileStayingWithin().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorStayWithinWorld"));
+                for (final String w : c.getWorldsWhileStayingWithin()) {
+                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(w);
+                }
+                quester.sendMessage(msg.toString());
+            } else if (c.getTickStartWhileStayingWithin() > -1 && c.getTickEndWhileStayingWithin() > -1) {
+                msg.append(FabricLang.get("conditionEditorStayWithinTicks"));
+                msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(c.getTickStartWhileStayingWithin())
+                        .append(" - ").append(c.getTickEndWhileStayingWithin());
+                quester.sendMessage(msg.toString());
+            } else if (!c.getBiomesWhileStayingWithin().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorStayWithinBiome"));
+                for (final String b : c.getBiomesWhileStayingWithin()) {
+                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(FabricMiscUtil
+                            .snakeCaseToUpperCamelCase(b));
+                }
+                quester.sendMessage(msg.toString());
+            } else if (!c.getRegionsWhileStayingWithin().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorStayWithinRegion"));
+                for (final String r : c.getRegionsWhileStayingWithin()) {
+                    msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(r);
+                }
+                quester.sendMessage(msg.toString());
+            } else if (!c.getPlaceholdersCheckIdentifier().isEmpty()) {
+                msg.append(FabricLang.get("conditionEditorCheckPlaceholder"));
+                int index = 0;
+                for (final String r : c.getPlaceholdersCheckIdentifier()) {
+                    if (c.getPlaceholdersCheckValue().size() > index) {
+                        msg.append(ChatFormatting.AQUA).append("\n   \u2515 ").append(r).append(ChatFormatting.GRAY)
+                                .append(" = ").append(ChatFormatting.AQUA).append(c.getPlaceholdersCheckValue()
+                                        .get(index));
+                    }
+                    index++;
+                }
+                quester.sendMessage(msg.toString());
             }
         }
     }
@@ -2584,54 +2530,12 @@ public class FabricQuester implements Quester {
                 getQuestProgressOrDefault(quest).getItemsConsumed());
     }
 
-    private void applyItemProgress(final Quest quest, final ItemStack item, final ObjectiveType type,
-            final LinkedList<?> goals, final LinkedList<Integer> progress) {
-        if (goals == null || progress == null) return;
-        for (int i = 0; i < goals.size(); i++) {
-            final Object goal = goals.get(i);
-            if (!(goal instanceof ItemStack) || !FabricItemUtil.matches(item, (ItemStack) goal)) continue;
-            final int goalAmount = Math.max(1, ((ItemStack) goal).getCount());
-            firePreUpdateObjective(quest, type, i);
-            final int before = progress.get(i);
-            final int after = Math.min(item.getCount() + before, goalAmount);
-            progress.set(i, after);
-            firePostUpdateObjective(quest, type, i);
-            if (before < goalAmount && after >= goalAmount) {
-                finishObjective(quest, new FabricObjective(type, null, after, (ItemStack) goal), i);
-            }
-            checkQuest(quest);
-        }
+    public void deliverToNPC() {
+
     }
 
-    /**
-     * Marks mob as killed if Quester has such an objective
-     *
-     * @param quest The quest for which the mob is being killed
-     * @param killedLocation The location of the killed mob
-     * @param entityType The type of the killed mob
-     */
-    public void killMob(final Quest quest, final FabricLocation killedLocation, final EntityType<?> entityType) {
-        if (entityType == null) return;
-        final Stage stage = getCurrentStage(quest);
-        if (stage == null || stage.getMobsToKill().isEmpty()) return;
-        boolean matched = false;
-        final QuestProgress progress = getQuestProgressOrDefault(quest);
-        for (int i = 0; i < stage.getMobsToKill().size(); i++) {
-            if (!matchesEntityType(stage.getMobsToKill().get(i), entityType)) continue;
-            if (!isWithinKillLocation(stage, i, killedLocation)) continue;
-            final int goal = (stage.getMobNumToKill() != null && stage.getMobNumToKill().size() > i)
-                    ? stage.getMobNumToKill().get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
-            final int before = progress.getMobNumKilled().get(i);
-            progress.getMobNumKilled().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
-            if (before < goal && progress.getMobNumKilled().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.KILL_MOB, null,
-                        progress.getMobNumKilled().get(i).intValue(), goal), i);
-            }
-            matched = true;
-        }
-        if (matched) checkQuest(quest);
+    public void interactwithNPC() {
+
     }
 
     /**
@@ -2660,26 +2564,6 @@ public class FabricQuester implements Quester {
             matched = true;
         }
         if (matched) checkQuest(quest);
-    }
-
-    /**
-     * Marks player as killed if Quester has such an objective
-     *
-     * @param quest The quest for which the player is being killed
-     */
-    public void killPlayer(final Quest quest) {
-        final Stage stage = getCurrentStage(quest);
-        if (stage == null || stage.getPlayersToKill() == null || stage.getPlayersToKill() <= 0) return;
-        final QuestProgress progress = getQuestProgressOrDefault(quest);
-        firePreUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
-        final int before = progress.getPlayersKilled();
-        progress.setPlayersKilled(before + 1);
-        firePostUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
-        if (before < stage.getPlayersToKill() && progress.getPlayersKilled() >= stage.getPlayersToKill()) {
-            finishObjective(quest, new FabricObjective(ObjectiveType.KILL_PLAYER, null,
-                    progress.getPlayersKilled(), stage.getPlayersToKill().intValue()), 0);
-        }
-        checkQuest(quest);
     }
 
     /**
@@ -2720,6 +2604,123 @@ public class FabricQuester implements Quester {
                     progress.getFishCaught(), stage.getFishToCatch().intValue()), 0);
         }
         checkQuest(quest);
+    }
+
+    /**
+     * Marks mob as killed if Quester has such an objective
+     *
+     * @param quest The quest for which the mob is being killed
+     * @param killedLocation The location of the killed mob
+     * @param entityType The type of the killed mob
+     */
+    public void killMob(final Quest quest, final FabricLocation killedLocation, final EntityType<?> entityType) {
+        if (entityType == null) return;
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getMobsToKill().isEmpty()) return;
+        boolean matched = false;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        for (int i = 0; i < stage.getMobsToKill().size(); i++) {
+            if (!matchesEntityType(stage.getMobsToKill().get(i), entityType)) continue;
+            if (!isWithinKillLocation(stage, i, killedLocation)) continue;
+            final int goal = (stage.getMobNumToKill() != null && stage.getMobNumToKill().size() > i)
+                    ? stage.getMobNumToKill().get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
+            final int before = progress.getMobNumKilled().get(i);
+            progress.getMobNumKilled().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
+            if (before < goal && progress.getMobNumKilled().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.KILL_MOB, null,
+                        progress.getMobNumKilled().get(i).intValue(), goal), i);
+            }
+            matched = true;
+        }
+        if (matched) checkQuest(quest);
+    }
+
+    /**
+     * Marks player as killed if Quester has such an objective
+     *
+     * @param quest The quest for which the player is being killed
+     */
+    public void killPlayer(final Quest quest) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getPlayersToKill() == null || stage.getPlayersToKill() <= 0) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        firePreUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
+        final int before = progress.getPlayersKilled();
+        progress.setPlayersKilled(before + 1);
+        firePostUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
+        if (before < stage.getPlayersToKill() && progress.getPlayersKilled() >= stage.getPlayersToKill()) {
+            finishObjective(quest, new FabricObjective(ObjectiveType.KILL_PLAYER, null,
+                    progress.getPlayersKilled(), stage.getPlayersToKill().intValue()), 0);
+        }
+        checkQuest(quest);
+    }
+
+    /**
+     * Mark location as reached if the Quester has such an objective
+     *
+     * @param quest The quest for which the location is being reached
+     * @param location The location being reached
+     */
+    public void reachLocation(final Quest quest, final FabricLocation location) {
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        final Stage stage = getCurrentStage(quest);
+        if (progress == null || progress.getLocationsReached() == null || stage == null
+                || stage.getLocationsToReach() == null) {
+            return;
+        }
+
+        final int goal = stage.getLocationsToReach().size();
+        for (int i = 0; i < goal; i++) {
+            final Object locObj = stage.getLocationsToReach().get(i);
+            if (!(locObj instanceof FabricLocation)) continue;
+            final FabricLocation toReach = (FabricLocation) locObj;
+            if (location == null || location.getWorld() == null || toReach.getWorld() == null
+                    || !location.getWorld().dimension().identifier()
+                    .equals(toReach.getWorld().dimension().identifier())) {
+                continue;
+            }
+            final double radius = stage.getRadiiToReachWithin() != null
+                    && stage.getRadiiToReachWithin().size() > i ? stage.getRadiiToReachWithin().get(i) : 0;
+            if (toReach.distanceSquared(location) <= radius * radius) {
+                if (progress.getLocationsReached().size() <= i) continue;
+                if (!progress.getLocationsReached().get(i)) {
+                    int currentProgress = 0;
+                    for (final Boolean b : progress.getLocationsReached()) {
+                        if (b) {
+                            currentProgress++;
+                        }
+                    }
+                    final ObjectiveType type = ObjectiveType.REACH_LOCATION;
+                    final Set<String> dispatchedQuestIDs = new HashSet<>();
+                    firePreUpdateObjective(quest, type, i);
+
+                    progress.getLocationsReached().set(i, true);
+                    finishObjective(quest, new FabricObjective(type, null, currentProgress, goal), i);
+
+                    final int finalIndex = i;
+                    dispatchedQuestIDs.addAll(dispatchMultiplayerEverything(quest, type,
+                            (q, cq) -> {
+                                if (!dispatchedQuestIDs.contains(cq.getId())) {
+                                    final FabricQuester fabricQuester = (FabricQuester) q;
+                                    final QuestProgress otherProgress = fabricQuester.getQuestProgressOrDefault(quest);
+                                    if (otherProgress != null && otherProgress.getLocationsReached() != null
+                                            && otherProgress.getLocationsReached().size() > finalIndex) {
+                                        otherProgress.getLocationsReached().set(finalIndex, true);
+                                    }
+                                    if (fabricQuester.testComplete(quest)) {
+                                        quest.nextStage(fabricQuester, false);
+                                    }
+                                }
+                                return null;
+                            }));
+
+                    firePostUpdateObjective(quest, type, i);
+                    break;
+                }
+            }
+        }
     }
 
     /**
@@ -2777,6 +2778,29 @@ public class FabricQuester implements Quester {
             matched = true;
         }
         if (matched) checkQuest(quest);
+    }
+
+    public void sayPassword() {
+
+    }
+
+    private void applyItemProgress(final Quest quest, final ItemStack item, final ObjectiveType type,
+                                   final LinkedList<?> goals, final LinkedList<Integer> progress) {
+        if (goals == null || progress == null) return;
+        for (int i = 0; i < goals.size(); i++) {
+            final Object goal = goals.get(i);
+            if (!(goal instanceof ItemStack) || !FabricItemUtil.matches(item, (ItemStack) goal)) continue;
+            final int goalAmount = Math.max(1, ((ItemStack) goal).getCount());
+            firePreUpdateObjective(quest, type, i);
+            final int before = progress.get(i);
+            final int after = Math.min(item.getCount() + before, goalAmount);
+            progress.set(i, after);
+            firePostUpdateObjective(quest, type, i);
+            if (before < goalAmount && after >= goalAmount) {
+                finishObjective(quest, new FabricObjective(type, null, after, (ItemStack) goal), i);
+            }
+            checkQuest(quest);
+        }
     }
 
     private boolean matchesBlock(final BlockState state, final Object goal, final short durability) {
@@ -3194,8 +3218,8 @@ public class FabricQuester implements Quester {
                     }
                 }
             } catch (final Exception e) {
-                plugin.getPluginLogger().severe("Error occurred while dispatching " + type.name() + " for quest ID "
-                        + quest.getId());
+                plugin.getPluginLogger().error("Error occurred while dispatching {} for quest ID {}", 
+                        type.name(), quest.getId());
                 e.printStackTrace();
             }
         }
@@ -3253,23 +3277,28 @@ public class FabricQuester implements Quester {
                     final ServerPlayer player = getPlayer();
                     if (player != null) {
                         for (final ServerPlayer other : plugin.getDependencies().getOnlinePartyMembers(getUUID())) {
+                            final FabricQuester otherQuester = plugin.getQuester(other.getUUID());
+                            if (otherQuester == null) {
+                                continue;
+                            }
                             if (distanceSquared > 0) {
-                                if (player.level() == other.level() && player.distanceToSqr(other) <= distanceSquared) {
-                                    mq.add(plugin.getQuester(other.getUUID()));
+                                if (player.level().dimension().identifier()
+                                        .equals(other.level().dimension().identifier())
+                                        && player.distanceToSqr(other) <= distanceSquared) {
+                                    mq.add(otherQuester);
                                 }
                             } else {
-                                mq.add(plugin.getQuester(other.getUUID()));
+                                mq.add(otherQuester);
                             }
                         }
                     }
                 }
                 if (plugin.getConfigSettings().getConsoleLogging() > 3) {
-                    FabricQuestsPlugin.LOGGER.info("Found {} party members for quest ID {}",
-                            mq.size(), quest.getId());
+                    plugin.getPluginLogger().info("Found {} party members for quest ID {}", mq.size(), quest.getId());
                 }
                 return mq;
             } catch (final Exception e) {
-                FabricQuestsPlugin.LOGGER.warn("Failed to resolve party members for quest ID {}", quest.getId(), e);
+                plugin.getPluginLogger().warn("Failed to resolve party members for quest ID {}", quest.getId(), e);
             }
         }
         return mq;
@@ -3296,8 +3325,7 @@ public class FabricQuester implements Quester {
                 }
             }
             if (!mq.isEmpty() && plugin.getConfigSettings().getConsoleLogging() > 3) {
-                plugin.getPluginLogger().info("Found " + mq.size() + " global members for quest ID "
-                        + quest.getId());
+                plugin.getPluginLogger().info("Found {} global members for quest ID {}", mq.size(), quest.getId());
             }
         }
         return mq;

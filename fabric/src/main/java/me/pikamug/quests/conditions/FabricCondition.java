@@ -18,6 +18,7 @@ import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricMiscUtil;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -255,8 +256,8 @@ public class FabricCondition implements Condition {
                 if (!plugin.getDependencies().hasPermission(quester.getUUID(), p)) {
                     failed = true;
                     if (plugin.getConfigSettings().getConsoleLogging() > 3) {
-                        plugin.getPluginLogger().info("DEBUG: Condition permission mismatch for " + player.getName().getString()
-                                + ": " + p);
+                        plugin.getPluginLogger().info("DEBUG: Condition permission mismatch for {}: {}",
+                                player.getName().getString(), p);
                     }
                     break;
                 }
@@ -310,7 +311,7 @@ public class FabricCondition implements Condition {
         } else if (!biomesWhileStayingWithin.isEmpty()) {
             boolean atLeastOne = false;
             final Identifier currentBiome = player.level().getBiome(player.blockPosition())
-                    .unwrapKey().map(resourceKey -> resourceKey.identifier()).orElse(null);
+                    .unwrapKey().map(ResourceKey::identifier).orElse(null);
             if (currentBiome != null) {
                 for (final String b : biomesWhileStayingWithin) {
                     final Identifier requestedBiome = Identifier.tryParse(b);
@@ -330,8 +331,8 @@ public class FabricCondition implements Condition {
                 if (!quester.isInRegion(r)) {
                     failed = true;
                     if (plugin.getConfigSettings().getConsoleLogging() > 3) {
-                        plugin.getPluginLogger().info("DEBUG: Condition region mismatch for " + player.getName().getString()
-                                + ": " + r);
+                        plugin.getPluginLogger().info("DEBUG: Condition region mismatch for {}: {}",
+                                player.getName().getString(), r);
                     }
                     break;
                 }
@@ -339,28 +340,28 @@ public class FabricCondition implements Condition {
         } else if (!placeholdersCheckIdentifier.isEmpty()) {
             // Must have ALL listed placeholders equal the checked value
             if (!FabricLoader.getInstance().isModLoaded("placeholder-api")) {
-                plugin.getPluginLogger().warn("Placeholder API must be installed for placeholder checks: "
-                        + placeholdersCheckIdentifier.get(0));
+                plugin.getPluginLogger().warn("Placeholder API must be installed for placeholder checks: {}",
+                        placeholdersCheckIdentifier.get(0));
                 return false;
             }
             int index = 0;
             for (final String i : placeholdersCheckIdentifier) {
                 if (placeholdersCheckValue.size() <= index) {
-                    plugin.getPluginLogger().warn("Condition placeholder values outweigh identifiers: " + i);
+                    plugin.getPluginLogger().warn("Condition placeholder values outweigh identifiers: {}", i);
                     return false;
                 }
                 final String value;
                 try {
                     value = FabricPlaceholderAccessor.setPlaceholders(player, i);
                 } catch (final Throwable t) {
-                    plugin.getPluginLogger().warn("Failed to resolve placeholder '" + i + "'");
+                    plugin.getPluginLogger().warn("Failed to resolve placeholder '{}'", i);
                     return false;
                 }
                 if (!placeholdersCheckValue.get(index).equals(value)) {
                     failed = true;
                     if (plugin.getConfigSettings().getConsoleLogging() > 3) {
-                        plugin.getPluginLogger().info("DEBUG: Condition placeholder mismatch for "
-                                + player.getName().getString() + ": " + i);
+                        plugin.getPluginLogger().info("DEBUG: Condition placeholder mismatch for {}: {}",
+                                player.getName().getString(), i);
                     }
                     break;
                 }

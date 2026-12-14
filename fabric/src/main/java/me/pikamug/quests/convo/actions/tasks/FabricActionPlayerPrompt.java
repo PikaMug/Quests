@@ -259,7 +259,6 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
             break;
         case 7:
             if (sender instanceof ServerPlayer) {
-                ServerPlayer player = (ServerPlayer) sender;
                 final MinecraftServer server = plugin.getServer();
                 if (server == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("unknownError")));
@@ -267,7 +266,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                     break;
                 }
                 plugin.getActionFactory().getSelectedTeleportLocations()
-                        .put(uuid, new FabricLocation(player.level(), BlockPos.ZERO));
+                        .put(uuid, new FabricLocation(sender.level(), BlockPos.ZERO));
                 new ActionPlayerTeleportPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));

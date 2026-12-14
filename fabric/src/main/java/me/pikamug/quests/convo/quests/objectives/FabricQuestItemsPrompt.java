@@ -27,6 +27,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
+import org.jspecify.annotations.NonNull;
 
 public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
 
@@ -35,7 +36,7 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
     private final int stageNum;
     private final String pref;
 
-    public FabricQuestItemsPrompt(final int stageNum, final UUID uuid) {
+    public FabricQuestItemsPrompt(final int stageNum, final @NonNull UUID uuid) {
         super(uuid);
         this.uuid = uuid;
         this.plugin = FabricQuestsPlugin.getInstance();

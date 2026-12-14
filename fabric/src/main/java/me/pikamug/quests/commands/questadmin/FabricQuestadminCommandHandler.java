@@ -15,80 +15,52 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.commands.FabricQuestsSubCommand;
 import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminFinishCommand;
 import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminGiveCommand;
-import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminGivePointsCommand;
-import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminNextStageCommand;
+import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminGivepointsCommand;
+import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminNextstageCommand;
 import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminPointsCommand;
 import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminQuitCommand;
 import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminReloadCommand;
 import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminRemoveCommand;
 import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminResetCommand;
-import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminSetStageCommand;
+import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminSetstageCommand;
 import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminStatsCommand;
-import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminTakePointsCommand;
+import me.pikamug.quests.commands.questadmin.subcommands.FabricQuestadminTakepointsCommand;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-import static me.pikamug.quests.commands.FabricQuestsSubCommand.hasCommandPermission;
-import static me.pikamug.quests.commands.FabricQuestsSubCommand.lang;
-import static me.pikamug.quests.commands.FabricQuestsSubCommand.reply;
+import static me.pikamug.quests.commands.FabricQuestsSubCommand.*;
 
 public class FabricQuestadminCommandHandler {
 
     private static final String ADMIN = "quests.admin";
 
     private final FabricQuestsPlugin plugin;
-
-    private final FabricQuestsSubCommand stats;
-    private final FabricQuestsSubCommand give;
-    private final FabricQuestsSubCommand quit;
-    private final FabricQuestsSubCommand points;
-    private final FabricQuestsSubCommand takepoints;
-    private final FabricQuestsSubCommand givepoints;
-    private final FabricQuestsSubCommand finish;
-    private final FabricQuestsSubCommand nextstage;
-    private final FabricQuestsSubCommand setstage;
-    private final FabricQuestsSubCommand reset;
-    private final FabricQuestsSubCommand remove;
-    private final FabricQuestsSubCommand reload;
-
-    private final Map<String, FabricQuestsSubCommand> subCommands = new HashMap<>();
+    private final Map<String, FabricQuestsSubCommand> subCommands;
 
     public FabricQuestadminCommandHandler(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
-        stats = new FabricQuestadminStatsCommand(plugin);
-        give = new FabricQuestadminGiveCommand(plugin);
-        quit = new FabricQuestadminQuitCommand(plugin);
-        points = new FabricQuestadminPointsCommand(plugin);
-        takepoints = new FabricQuestadminTakePointsCommand(plugin);
-        givepoints = new FabricQuestadminGivePointsCommand(plugin);
-        finish = new FabricQuestadminFinishCommand(plugin);
-        nextstage = new FabricQuestadminNextStageCommand(plugin);
-        setstage = new FabricQuestadminSetStageCommand(plugin);
-        reset = new FabricQuestadminResetCommand(plugin);
-        remove = new FabricQuestadminRemoveCommand(plugin);
-        reload = new FabricQuestadminReloadCommand(plugin);
-        subCommands.put("stats", stats);
-        subCommands.put("give", give);
-        subCommands.put("quit", quit);
-        subCommands.put("points", points);
-        subCommands.put("takepoints", takepoints);
-        subCommands.put("givepoints", givepoints);
-        subCommands.put("finish", finish);
-        subCommands.put("nextstage", nextstage);
-        subCommands.put("setstage", setstage);
-        subCommands.put("reset", reset);
-        subCommands.put("remove", remove);
-        subCommands.put("reload", reload);
+        subCommands = Stream.of(new FabricQuestadminStatsCommand(plugin),
+                        new FabricQuestadminGiveCommand(plugin),
+                        new FabricQuestadminQuitCommand(plugin),
+                        new FabricQuestadminPointsCommand(plugin),
+                        new FabricQuestadminTakepointsCommand(plugin),
+                        new FabricQuestadminGivepointsCommand(plugin),
+                        new FabricQuestadminFinishCommand(plugin),
+                        new FabricQuestadminNextstageCommand(plugin),
+                        new FabricQuestadminSetstageCommand(plugin),
+                        new FabricQuestadminResetCommand(plugin),
+                        new FabricQuestadminRemoveCommand(plugin),
+                        new FabricQuestadminReloadCommand(plugin))
+                .collect(Collectors.toMap(FabricQuestsSubCommand::getName, Function.identity()));
     }
 
     public int check(final CommandSourceStack source, final String[] args) {
@@ -97,7 +69,7 @@ public class FabricQuestadminCommandHandler {
         }
         final FabricQuestsSubCommand sub = subCommands.get(args[0].toLowerCase());
         if (sub == null) {
-            return printQuestAdminUnknownCommand(args[0], source);
+            return printQuestAdminUnknownCommand(source);
         } else if (!hasAdminNode(source, sub.getName())) {
             reply(source,() -> Component.literal(ChatFormatting.RED + lang(source, "noPermission")));
             return 0;
@@ -142,7 +114,7 @@ public class FabricQuestadminCommandHandler {
                 + lang(source, key + "_HELP").replace("<command>", name)));
     }
 
-    private int printQuestAdminUnknownCommand(final String sub, final CommandSourceStack source) {
+    private int printQuestAdminUnknownCommand(final CommandSourceStack source) {
         reply(source,() -> Component.literal(ChatFormatting.RED + lang(source, "questsUnknownAdminCommand")));
         return Command.SINGLE_SUCCESS;
     }

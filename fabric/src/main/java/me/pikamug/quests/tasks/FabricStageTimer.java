@@ -52,8 +52,8 @@ public class FabricStageTimer implements Runnable {
             try {
                 quest.setStage(quester, stageNum);
             } catch (final IndexOutOfBoundsException e) {
-                plugin.getPluginLogger().severe("Unable to set stage of quest " + quest.getName() + " to Stage "
-                        + stageNum + " after delay");
+                plugin.getPluginLogger().error("Unable to set stage of quest {} to Stage {} after delay",
+                        quest.getName(), stageNum);
             }
         }
         quester.updateJournal();

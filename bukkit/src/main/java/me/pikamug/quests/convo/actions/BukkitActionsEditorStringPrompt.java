@@ -26,11 +26,6 @@ public abstract class BukkitActionsEditorStringPrompt extends BukkitQuestsString
         this.uuid = uuid;
         this.factory = BukkitQuestsPlugin.getInstance().getActionFactory();
     }
-    
-    @Override
-    public String getName() {
-        return getClass().getSimpleName();
-    }
 
     public UUID getUniqueId() {
         return uuid;

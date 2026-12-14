@@ -14,6 +14,8 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorIntegerPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorStringPrompt;
 import me.pikamug.quests.convo.quests.stages.FabricQuestStageMainPrompt;
+import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
+import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenStringPromptEvent;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
@@ -23,12 +25,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
-import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenStringPromptEvent;
-import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
 
 public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
 
@@ -37,7 +38,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
     private final int stageNum;
     private final String pref;
 
-    public FabricQuestBlocksPrompt(final int stageNum, final UUID uuid) {
+    public FabricQuestBlocksPrompt(final int stageNum, final @NonNull UUID uuid) {
         super(uuid);
         this.uuid = uuid;
         this.plugin = FabricQuestsPlugin.getInstance();

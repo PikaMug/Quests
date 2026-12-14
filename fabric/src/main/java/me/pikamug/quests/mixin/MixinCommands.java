@@ -25,11 +25,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinCommands {
 
     @Inject(method = "<init>(Lnet/minecraft/commands/Commands$CommandSelection;Lnet/minecraft/commands/CommandBuildContext;)V", at = @At("TAIL"))
-    private void quests$onCommandRegister(Commands.CommandSelection commandSelection, CommandBuildContext buildContext, CallbackInfo ci) {
+    private void quests$onCommandRegister(final Commands.CommandSelection commandSelection,
+            final CommandBuildContext buildContext, final CallbackInfo ci) {
         final CommandDispatcher<CommandSourceStack> dispatcher = ((Commands) (Object) this).getDispatcher();
         FabricMixinEvents.invokeCommandRegister(dispatcher);
         final boolean hasQuest = dispatcher.getRoot().getChildren().stream()
                 .anyMatch(node -> node.getName().equals("quests"));
-        FabricQuestsPlugin.LOGGER.info("Quests command registration: dispatcher has 'quests' node: {}", hasQuest);
+        FabricQuestsPlugin.LOGGER.info("Quests command registration: dispatcher has 'quests' node: " + hasQuest);
     }
 }

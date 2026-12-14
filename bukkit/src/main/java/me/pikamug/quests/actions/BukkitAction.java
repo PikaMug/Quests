@@ -305,6 +305,9 @@ public class BukkitAction implements Action {
     }
 
     public void fire(final Quester quester, final Quest quest) {
+        if (quester == null || quest == null) {
+            return;
+        }
         final BukkitQuester bukkitQuester = (BukkitQuester)quester;
         final Player player = bukkitQuester.getPlayer();
         if (player == null) return;

@@ -14,47 +14,49 @@ import com.mojang.brigadier.Command;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.commands.FabricQuestsSubCommand;
 import me.pikamug.quests.player.FabricQuester;
+import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public class FabricQuestadminTakePointsCommand extends FabricQuestsSubCommand {
+public class FabricQuestadminNextstageCommand extends FabricQuestsSubCommand {
 
     private final FabricQuestsPlugin plugin;
 
-    public FabricQuestadminTakePointsCommand(final FabricQuestsPlugin plugin) {
+    public FabricQuestadminNextstageCommand(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
     }
 
     @Override
     public String getName() {
-        return "takepoints";
+        return "nextstage";
     }
 
     @Override
     public String getNameI18N() {
-        return FabricLang.get("COMMAND_QUESTADMIN_TAKEPOINTS");
+        return FabricLang.get("COMMAND_QUESTADMIN_NEXTSTAGE");
     }
 
     @Override
     public String getDescription() {
-        return FabricLang.get("COMMAND_QUESTADMIN_TAKEPOINTS_HELP");
+        return FabricLang.get("COMMAND_QUESTADMIN_NEXTSTAGE_HELP");
     }
 
     @Override
     public String getPermission() {
-        return "quests.admin.takepoints";
+        return "quests.admin.nextstage";
     }
 
     @Override
     public String getSyntax() {
-        return "/questadmin takepoints";
+        return "/questadmin nextstage";
     }
 
     @Override
@@ -72,27 +74,31 @@ public class FabricQuestadminTakePointsCommand extends FabricQuestsSubCommand {
             reply(source,() -> Component.literal(ChatFormatting.YELLOW + lang(source, "playerNotFound")));
             return 0;
         }
-        final int amount;
-        try {
-            amount = Integer.parseInt(args[2]);
-        } catch (final NumberFormatException e) {
-            reply(source,() -> Component.literal(ChatFormatting.YELLOW + lang(source, "inputNum")));
+        if (quester.getCurrentQuests().isEmpty()) {
+            final String msg = lang(source, "noCurrentQuest")
+                    .replace("<player>", quester.getLastKnownName());
+            reply(source,() -> Component.literal(ChatFormatting.YELLOW + msg));
             return 0;
         }
-        quester.setQuestPoints(Math.max(0, quester.getQuestPoints() - amount));
-        final String msg1 = lang(source, "takeQuestPoints")
-                .replace("<points>", lang(source, "questPoints"))
+        final String questName = concatArgArray(args, 2, args.length - 1, ' ');
+        final Quest quest = findQuest(plugin, questName);
+        if (quest == null) {
+            reply(source,() -> Component.literal(ChatFormatting.RED + lang(source, "questNotFound")
+                    .replace("<input>", questName != null ? questName : "")));
+            return 0;
+        }
+        final String msg1 = lang(source, "questForceNextStage")
                 .replace("<player>", quester.getLastKnownName())
-                .replace("<number>", String.valueOf(amount));
+                .replace("<quest>", quest.getName());
         reply(source,() -> Component.literal(ChatFormatting.GOLD + msg1));
         final ServerPlayer onlineTarget = source.getServer().getPlayerList().getPlayer(quester.getUUID());
         if (onlineTarget != null) {
-            final String msg2 = lang(onlineTarget, "questPointsTaken")
-                    .replace("<points>", lang(onlineTarget, "questPoints"))
+            final String msg2 = lang(onlineTarget, "questForcedNextStage")
                     .replace("<player>", source.isPlayer() ? Objects.requireNonNull(source.getPlayer())
-                            .getName().getString() : "Console").replace("<number>", String.valueOf(amount));
+                            .getName().getString() : "Console").replace("<quest>", quest.getName());
             onlineTarget.sendSystemMessage(Component.literal(ChatFormatting.GREEN + msg2));
         }
+        quest.nextStage(quester, false);
         quester.saveData();
         return Command.SINGLE_SUCCESS;
     }
@@ -101,6 +107,24 @@ public class FabricQuestadminTakePointsCommand extends FabricQuestsSubCommand {
     public List<String> tabComplete(final CommandSourceStack source, final String[] args) {
         if (args.length == 2) {
             return null;
+        }
+        if (args.length == 3) {
+            final List<String> results = new ArrayList<>();
+            final FabricQuester quester = resolveTarget(plugin, source, args[1]);
+            if (quester != null && !quester.getCurrentQuests().isEmpty()) {
+                for (final Quest quest : quester.getCurrentQuests().keySet()) {
+                    if (quest.getName().toLowerCase().startsWith(args[2].toLowerCase())) {
+                        results.add(ChatFormatting.stripFormatting(quest.getName()));
+                    }
+                }
+            } else {
+                for (final Quest quest : plugin.getLoadedQuests()) {
+                    if (quest.getName().toLowerCase().startsWith(args[2].toLowerCase())) {
+                        results.add(ChatFormatting.stripFormatting(quest.getName()));
+                    }
+                }
+            }
+            return results;
         }
         return Collections.emptyList();
     }

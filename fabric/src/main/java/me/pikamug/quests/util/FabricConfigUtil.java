@@ -11,6 +11,8 @@
 package me.pikamug.quests.util;
 
 import me.pikamug.quests.FabricQuestsPlugin;
+import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
+import me.pikamug.quests.dependencies.npc.FabricNpcDependency;
 import me.pikamug.quests.quests.Quest;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.MinecraftServer;
@@ -18,13 +20,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Locale;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class FabricConfigUtil {
 
-    //private static final Pattern HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
     private static final Pattern hexPattern = Pattern.compile("(?i)%#([0-9A-F]{6})%");
+    private static final FabricQuestsPlugin plugin = FabricQuestsPlugin.getInstance();
 
     public static FabricLocation getLocation(final String arg) {
         if (arg == null) {
@@ -54,11 +57,11 @@ public class FabricConfigUtil {
             y = Double.parseDouble(info[yIndex]);
             z = Double.parseDouble(info[zIndex]);
         } catch (final Exception e) {
-            FabricQuestsPlugin.LOGGER.severe("Please inform Quests developer location was wrong for "
-                    + world + " " + info[xIndex] + " " + info[yIndex] + " " + info[zIndex] + " ");
+            plugin.getPluginLogger().error("Please inform Quests developer location was wrong for {} {} {} {} ",
+                    world, info[xIndex], info[yIndex], info[zIndex]);
             return null;
         }
-        final MinecraftServer server = FabricQuestsPlugin.getInstance().getServer();
+        final MinecraftServer server = plugin.getServer();
         if (server == null) {
             return null;
         }
@@ -69,7 +72,7 @@ public class FabricConfigUtil {
                 return new FabricLocation(level, x, y, z);
             }
         }
-        FabricQuestsPlugin.LOGGER.severe("Quests could not locate world " + world + ", is it loaded?");
+        plugin.getPluginLogger().error("Quests could not locate world {}, is it loaded?", world);
         return null;
     }
 
@@ -86,12 +89,12 @@ public class FabricConfigUtil {
             if (quest.getNpcStart() != null) {
                 parsed = parsed.replace("<npc>", quest.getNpcStartName());
             } else {
-                FabricQuestsPlugin.LOGGER.warn(quest.getName() + " quest uses <npc> tag but doesn't have an NPC start set");
+                plugin.getPluginLogger().warn("{} quest uses <npc> tag but doesn't have an NPC start set", quest.getName());
             }
         }
-        /*if (FabricDependencies.placeholder != null && player != null) {
-            parsed = PlaceholderAPI.setPlaceholders(player, parsed);
-        }*/
+        if (plugin.getDependencies().getPlaceholderApi() != null && player != null) {
+            parsed = FabricPlaceholderAccessor.setPlaceholders(player, parsed);
+        }
         return parsed.split("\n");
     }
 
@@ -101,19 +104,19 @@ public class FabricConfigUtil {
             if (quest.getNpcStart() != null) {
                 parsed = parsed.replace("<npc>", quest.getNpcStartName());
             } else {
-                FabricQuestsPlugin.LOGGER.warn(quest.getName() + " quest uses <npc> tag but doesn't have an NPC start set");
+                plugin.getPluginLogger().warn("{} quest uses <npc> tag but doesn't have an NPC start set", quest.getName());
             }
         }
         return parsed.split("\n");
     }
 
-    /*public static String[] parseStringWithPossibleLineBreaks(final String s, final UUID npc, int amount, final FabricQuestsPlugin plugin) {
+    public static String[] parseStringWithPossibleLineBreaks(final String s, final UUID npc, int amount, final FabricQuestsPlugin plugin) {
         String parsed = parseString(s, npc, plugin);
         if (parsed.contains("<amount>")) {
             parsed = parsed.replace("<amount>", String.valueOf(amount));
         }
         return parsed.split("\n");
-    }*/
+    }
 
     public static String parseString(final String s, final Quest quest) {
         String parsed = parseString(s);
@@ -123,7 +126,7 @@ public class FabricConfigUtil {
                 if (quest.getNpcStart() != null) {
                     parsed = parsed.replace("<npc>", quest.getNpcStartName());
                 } else {
-                    FabricQuestsPlugin.LOGGER.warn(quest.getName() + " quest uses <npc> tag but doesn't have an NPC start set");
+                    plugin.getPluginLogger().warn("{} quest uses <npc> tag but doesn't have an NPC start set", quest.getName());
                 }
             }
         }
@@ -132,13 +135,13 @@ public class FabricConfigUtil {
 
     public static String parseString(final String s, final Quest quest, final ServerPlayer player) {
         String parsed = parseString(s, quest);
-        /*if (FabricDependencies.placeholder != null && player != null) {
-            parsed = PlaceholderAPI.setPlaceholders(player, parsed);
-        }*/
+        if (plugin.getDependencies().getPlaceholderApi() != null && player != null) {
+            parsed = FabricPlaceholderAccessor.setPlaceholders(player, parsed);
+        }
         return parsed;
     }
 
-    /*public static String parseString(final String s, final UUID npc, final FabricQuestsPlugin plugin) {
+    public static String parseString(final String s, final UUID npc, final FabricQuestsPlugin plugin) {
         String parsed = parseString(s);
         if (parsed.contains("<npc>")) {
             String name = "null";
@@ -152,7 +155,7 @@ public class FabricConfigUtil {
             parsed = parsed.replace("<npc>", name);
         }
         return parsed;
-    }*/
+    }
 
     public static String parseString(final String input) {
         if (input == null) return "";

@@ -28,14 +28,14 @@ import java.util.regex.Pattern;
 public class FabricLang {
 
     private static FabricQuestsPlugin plugin;
-    private static LinkedHashMap<String, String> defaultLang = new LinkedHashMap<>();
-    private static LinkedHashMap<String, LinkedHashMap<String, String>> otherLang = new LinkedHashMap<>();
+    private static final LinkedHashMap<String, String> defaultLang = new LinkedHashMap<>();
+    private static final LinkedHashMap<String, LinkedHashMap<String, String>> otherLang = new LinkedHashMap<>();
     private static final Pattern hexPattern = Pattern.compile("%#([A-Fa-f0-9]{6})%");
 
     public static void init(FabricQuestsPlugin pluginInstance) throws IOException {
         plugin = pluginInstance;
         extractLangFiles();
-        load(plugin, ((me.pikamug.quests.config.FabricConfigSettings) plugin.getConfigSettings()).getLanguage());
+        load(plugin, plugin.getConfigSettings().getLanguage());
     }
 
     private static void extractLangFiles() throws IOException {

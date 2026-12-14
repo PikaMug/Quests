@@ -47,10 +47,11 @@ import me.pikamug.quests.util.ConsoleVt;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
-import me.pikamug.quests.util.FabricQuestsLogger;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -72,7 +73,7 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
 
     public static final String MOD_ID = "quests";
     public static final String VERSION = "${version}";
-    public static final FabricQuestsLogger LOGGER = new FabricQuestsLogger();
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private boolean loading = true;
     private static FabricQuestsPlugin instance;
@@ -116,9 +117,7 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
             onEnable();
         });
 
-        FabricMixinEvents.registerServerStopping(server -> {
-            onDisable();
-        });
+        FabricMixinEvents.registerServerStopping(server -> onDisable());
     }
 
     private void onEnable() {
@@ -201,7 +200,7 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
 
     private void onTick(MinecraftServer server) {
         // Tick scheduled tasks
-        FabricScheduler.tick(server);
+        FabricScheduler.tick();
 
         // Tick player move thread
         if (configSettings != null && configSettings.getStrictPlayerMovement() > 0 && moveThread != null) {
@@ -221,6 +220,10 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
         return server;
     }
 
+    public Logger getPluginLogger() {
+        return LOGGER;
+    }
+
     @Override
     public File getPluginDataFolder() {
         final Path path = FabricLoader.getInstance().getConfigDir().resolve("Quests");
@@ -229,11 +232,6 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
             dir.mkdirs();
         }
         return dir;
-    }
-
-    @Override
-    public FabricQuestsLogger getPluginLogger() {
-        return LOGGER;
     }
 
     @Override
@@ -478,17 +476,23 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     }
 
     /**
-     * Checks if user is non-op player in Trial Mode
+     * Checks if user is a player with the trial mode permission.
      *
      * @param uuid the editor user to be checked
-     * @return {@code true} if user is an online non-operator, {@code false} otherwise
+     * @return {@code true} if user is limited by trial mode, {@code false} otherwise
      */
     public boolean hasLimitedAccess(final UUID uuid) {
         final net.minecraft.server.level.ServerPlayer player = FabricMiscUtil.getPlayer(uuid, this);
         if (player == null) {
             return false;
         }
-        return !me.pikamug.quests.util.FabricMiscUtil.hasPermission(player, net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS);
+        if (FabricMiscUtil.hasPermission(player, net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS)) {
+            return false;
+        }
+        if (getDependencies().hasPermission(uuid, "*")) {
+            return false;
+        }
+        return getDependencies().hasPermission(uuid, "quests.mode.trial");
     }
 
     /**

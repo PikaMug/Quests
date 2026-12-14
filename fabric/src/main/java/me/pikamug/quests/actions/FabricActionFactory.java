@@ -212,7 +212,7 @@ public class FabricActionFactory implements ActionFactory {
             plugin.getActionFactory().getNamesOfActionsBeingEdited().remove(actionName);
             clearData(uuid);
         } catch (final Exception e) {
-            plugin.getPluginLogger().error("Failed to delete action: {}", actionName, e);
+            plugin.getPluginLogger().error("Failed to delete action: " + actionName, e);
         }
     }
 
@@ -370,7 +370,7 @@ public class FabricActionFactory implements ActionFactory {
             plugin.reload();
             clearData(uuid);
         } catch (final Exception e) {
-            FabricQuestsPlugin.LOGGER.error("Failed to save action: {}", actionName, e);
+            FabricQuestsPlugin.LOGGER.error("Failed to save action: " + actionName, e);
         }
     }
 }

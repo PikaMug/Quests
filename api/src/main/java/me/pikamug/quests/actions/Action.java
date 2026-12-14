@@ -69,9 +69,5 @@ public interface Action extends Comparable<Action> {
 
     void setHealth(final float health);
 
-    String getBook();
-
-    void setBook(final String book);
-
     void fire(final Quester quester, final Quest quest);
 }

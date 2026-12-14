@@ -34,7 +34,7 @@ public class FabricStorageFactory {
     public QuesterStorage getInstance() {
         final StorageType type = StorageType.parse(getString("storage-method.player-data", "json"),
                 StorageType.JSON);
-        plugin.getPluginLogger().info("Loading storage implementation: " + type.name());
+        plugin.getPluginLogger().info("Loading storage implementation: {}", type.name());
         final QuesterStorage storage = new QuesterStorage(plugin, createNewImplementation(type));
         storage.init();
         return storage;

@@ -46,7 +46,7 @@ public abstract class MixinServerGamePacketListener {
     public ServerPlayer player;
 
     @Inject(method = "handleChat", at = @At("HEAD"), cancellable = true)
-    private void quests$onChat(ServerboundChatPacket packet, CallbackInfo ci) {
+    private void quests$onChat(final ServerboundChatPacket packet, final CallbackInfo ci) {
         final String content = packet.message();
         final boolean allowed = FabricMixinEvents.invokeChatAllow(player, content);
         FabricMixinEvents.invokeChatMessage(player, content);
@@ -56,18 +56,16 @@ public abstract class MixinServerGamePacketListener {
     }
 
     @Inject(method = "handleChatCommand", at = @At("HEAD"))
-    private void quests$onChatCommand(ServerboundChatCommandPacket packet, CallbackInfo ci) {
+    private void quests$onChatCommand(final ServerboundChatCommandPacket packet, final CallbackInfo ci) {
         FabricMixinEvents.invokeCommandMessage(player, packet.command());
     }
 
     @Inject(method = "handlePlayerAction", at = @At("HEAD"), cancellable = true)
-    private void quests$onPlayerAction(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
+    private void quests$onPlayerAction(final ServerboundPlayerActionPacket packet, final CallbackInfo ci) {
         if (player == null) return;
         if (packet.getAction() == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK) {
             final BlockPos pos = packet.getPos();
-            if (pos != null) {
-                FabricMixinEvents.invokeAttackBlock(player, pos);
-            }
+            FabricMixinEvents.invokeAttackBlock(player, pos);
         } else if (packet.getAction() == ServerboundPlayerActionPacket.Action.DROP_ITEM
                 || packet.getAction() == ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS) {
             final FabricQuestsPlugin plugin = FabricQuestsPlugin.getInstance();
@@ -81,47 +79,45 @@ public abstract class MixinServerGamePacketListener {
     }
 
     @Inject(method = "handleAnimate", at = @At("HEAD"))
-    private void quests$onSwingAir(ServerboundSwingPacket packet, CallbackInfo ci) {
+    private void quests$onSwingAir(final ServerboundSwingPacket packet, final CallbackInfo ci) {
         if (player != null) {
             FabricMixinEvents.invokeSwingAir(player);
         }
     }
 
     @Inject(method = "handleUseItem", at = @At("HEAD"))
-    private void quests$onUseItem(ServerboundUseItemPacket packet, CallbackInfo ci) {
-        if (player != null && packet.getHand() != null) {
+    private void quests$onUseItem(final ServerboundUseItemPacket packet, final CallbackInfo ci) {
+        if (player != null) {
             FabricMixinEvents.invokeUseItem(player, packet.getHand());
         }
     }
 
     @Inject(method = "handleUseItemOn", at = @At("HEAD"), cancellable = true)
-    private void quests$onUseBlock(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
-        if (player != null && packet.getHand() != null && packet.getHitResult() != null) {
+    private void quests$onUseBlock(final ServerboundUseItemOnPacket packet, final CallbackInfo ci) {
+        if (player != null) {
             final BlockPos pos = packet.getHitResult().getBlockPos();
-            if (pos != null) {
-                if (FabricItemUtil.isJournal(player.getMainHandItem())) {
-                    final Identifier id = BuiltInRegistries.BLOCK.getKey(
-                            player.level().getBlockState(pos).getBlock());
-                    if (id != null && (id.getPath().equals("lectern") || id.getPath().endsWith("bookshelf"))) {
-                        player.sendSystemMessage(Component.literal(ChatFormatting.RED
-                                + FabricLang.get(player, "journalDenied")
-                                .replace("<journal>", FabricLang.get(player, "journalTitle"))));
-                        ci.cancel();
-                        return;
-                    }
+            if (FabricItemUtil.isJournal(player.getMainHandItem())) {
+                final Identifier id = BuiltInRegistries.BLOCK.getKey(
+                        player.level().getBlockState(pos).getBlock());
+                if (id.getPath().equals("lectern") || id.getPath().endsWith("bookshelf")) {
+                    player.sendSystemMessage(Component.literal(ChatFormatting.RED
+                            + FabricLang.get(player, "journalDenied")
+                            .replace("<journal>", FabricLang.get(player, "journalTitle"))));
+                    ci.cancel();
+                    return;
                 }
-                FabricMixinEvents.invokeUseBlock(player, pos, packet.getHand());
             }
+            FabricMixinEvents.invokeUseBlock(player, pos, packet.getHand());
         }
     }
 
     @Inject(method = "handleInteract", at = @At("HEAD"), cancellable = true)
-    private void quests$onUseEntity(ServerboundInteractPacket packet, CallbackInfo ci) {
+    private void quests$onUseEntity(final ServerboundInteractPacket packet, final CallbackInfo ci) {
         if (player != null && packet.hand() == InteractionHand.MAIN_HAND) {
             final Entity entity = player.level().getEntity(packet.entityId());
             if (entity != null) {
                 if (entity instanceof ItemFrame && FabricItemUtil.isJournal(player.getMainHandItem())) {
-                    ItemFrame itemFrame = (ItemFrame) entity;
+                    final ItemFrame itemFrame = (ItemFrame) entity;
                     player.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get(player, "journalDenied")
                             .replace("<journal>", FabricLang.get(player, "journalTitle"))));

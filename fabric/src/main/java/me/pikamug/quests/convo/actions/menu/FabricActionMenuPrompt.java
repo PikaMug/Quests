@@ -115,7 +115,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
         }
         switch (input.intValue()) {
         case 1:
-            if (me.pikamug.quests.util.FabricMiscUtil.hasPermission(sender, net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS)) {
+            if (plugin.getDependencies().hasPermission(sender.getUUID(), "quests.actions.create")) {
                 SessionData.set(uuid, Key.A_OLD_ACTION, "");
                 new ActionSelectCreatePrompt(uuid).start();
             } else {
@@ -124,7 +124,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
             }
             break;
         case 2:
-            if (me.pikamug.quests.util.FabricMiscUtil.hasPermission(sender, net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS)) {
+            if (plugin.getDependencies().hasPermission(sender.getUUID(), "quests.actions.edit")) {
                 if (plugin.getLoadedActions().isEmpty()) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW
                             + FabricLang.get("eventEditorNoneToEdit")));
@@ -138,7 +138,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
             }
             break;
         case 3:
-            if (me.pikamug.quests.util.FabricMiscUtil.hasPermission(sender, net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS)) {
+            if (plugin.getDependencies().hasPermission(sender.getUUID(), "quests.actions.delete")) {
                 if (plugin.getLoadedActions().isEmpty()) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW
                             + FabricLang.get("eventEditorNoneToDelete")));

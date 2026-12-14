@@ -11,7 +11,7 @@
 package me.pikamug.quests.util;
 
 import me.clip.placeholderapi.PlaceholderAPI;
-import me.pikamug.quests.Quests;
+import me.pikamug.quests.BukkitQuestsPlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
 
 public class BukkitLang {
 
-    private static Quests plugin;
+    private static BukkitQuestsPlugin plugin;
     private static final LinkedHashMap<String, String> defaultLang = new LinkedHashMap<>();
     private static final LinkedHashMap<String, LinkedHashMap<String, String>> otherLang = new LinkedHashMap<>();
     private static final Pattern hexPattern = Pattern.compile("(?i)%#([0-9a-fA-F]{6})%");
@@ -76,7 +76,7 @@ public class BukkitLang {
                 m.setAccessible(true);
                 locale = (String) m.invoke(player.spigot());
             } catch (final Exception e2) {
-                plugin.getPluginLogger().severe("Legacy player locale reflection failed, defaulting to en_US");
+                plugin.getLogger().severe("Legacy player locale reflection failed, defaulting to en_US");
                 e2.printStackTrace();
                 locale = "en_US";
             }
@@ -197,7 +197,7 @@ public class BukkitLang {
     /**
      * Transfer language files from jar to disk, then load default setting
      */
-    public static void init(final Quests plugin) throws IOException, URISyntaxException {
+    public static void init(final BukkitQuestsPlugin plugin) throws IOException, URISyntaxException {
         BukkitLang.plugin = plugin;
         final String path = "lang";
         final File jarFile = new File(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
@@ -232,7 +232,7 @@ public class BukkitLang {
      * @throws InvalidConfigurationException invalid language file
      * @throws IOException file issue
      */
-    public static void load(final Quests plugin, String iso) throws InvalidConfigurationException, IOException {
+    public static void load(final BukkitQuestsPlugin plugin, String iso) throws InvalidConfigurationException, IOException {
         BukkitLang.plugin = plugin;
         final File langFile = new File(plugin.getPluginDataFolder(), File.separator + "lang" + File.separator + iso
                 + File.separator + "strings.yml");
@@ -242,17 +242,17 @@ public class BukkitLang {
         final LinkedHashMap<String, String> allStrings = new LinkedHashMap<>();
         if (!(langFile.exists() && iso.split("-").length > 1)) {
             if (defaultLang.isEmpty()) {
-                plugin.getPluginLogger().severe("Failed loading lang files for " + iso
+                plugin.getLogger().severe("Failed loading lang files for " + iso
                         + " because they were not found. Using default en-US instead");
-                plugin.getPluginLogger()
+                plugin.getLogger()
                         .info("If the plugin has not generated language files, ensure Quests has write permissions");
-                plugin.getPluginLogger()
+                plugin.getLogger()
                         .info("For help, visit https://pikamug.gitbook.io/quests/casual/translations");
                 plugin.getConfigSettings().setLanguage("en-US");
                 if (plugin.getConfigSettings().getConsoleLogging() > 3) {
-                    plugin.getPluginLogger().info("CodeSource: " + plugin.getClass().getProtectionDomain().getCodeSource()
+                    plugin.getLogger().info("CodeSource: " + plugin.getClass().getProtectionDomain().getCodeSource()
                             .toString());
-                    plugin.getPluginLogger().info("LocationPath: " + plugin.getClass().getProtectionDomain().getCodeSource()
+                    plugin.getLogger().info("LocationPath: " + plugin.getClass().getProtectionDomain().getCodeSource()
                             .getLocation().getPath());
                 }
             }
@@ -292,7 +292,7 @@ public class BukkitLang {
                 final String value = config_new.getString(key);
                 if (value != null) {
                     allStrings.put(key, value);
-                    plugin.getPluginLogger().warning("There are new language phrases in /lang/" + iso
+                    plugin.getLogger().warning("There are new language phrases in /lang/" + iso
                             + "/strings_new.yml for the current version!"
                             + " You must transfer them to, or regenerate, strings.yml to remove this warning!");
                 }
@@ -347,9 +347,9 @@ public class BukkitLang {
             otherLang.put(iso, allStrings);
         }
         if (langFile.length() > 4) {
-            plugin.getPluginLogger().info("Loaded language " + iso + ". Translations via Crowdin");
+            plugin.getLogger().info("Loaded language " + iso + ". Translations via Crowdin");
         } else {
-            plugin.getPluginLogger().info("Failed to load language " + iso + " due to lack of translations");
+            plugin.getLogger().info("Failed to load language " + iso + " due to lack of translations");
         }
     }
 

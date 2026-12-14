@@ -57,17 +57,14 @@ public class BukkitConfigUtil {
     
     public static Location getLocation(final String arg) {
         final String[] info = arg.split(" ");
-        
         if (info.length < 4) {
             return null;
         }
-        
         final StringBuilder sb = new StringBuilder();
         int index = 0;
         final int xIndex = info.length -3;
         final int yIndex = info.length -2;
         final int zIndex = info.length -1;
-        
         while (index < xIndex) {
             final String s = info[index];
             if (index == 0) {
@@ -77,9 +74,7 @@ public class BukkitConfigUtil {
             }
             index++;
         }
-        
         final String world = sb.toString();
-        
         final double x;
         final double y;
         final double z;

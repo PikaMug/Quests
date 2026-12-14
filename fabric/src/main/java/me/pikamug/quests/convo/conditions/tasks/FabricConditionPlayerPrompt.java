@@ -15,6 +15,8 @@ import me.pikamug.quests.convo.conditions.FabricConditionsEditorIntegerPrompt;
 import me.pikamug.quests.convo.conditions.FabricConditionsEditorStringPrompt;
 import me.pikamug.quests.convo.conditions.main.FabricConditionMainPrompt;
 import me.pikamug.quests.convo.generic.FabricItemStackPrompt;
+import me.pikamug.quests.events.editor.conditions.FabricConditionsEditorPostOpenNumericPromptEvent;
+import me.pikamug.quests.events.editor.conditions.FabricConditionsEditorPostOpenStringPromptEvent;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricMiscUtil;
@@ -25,12 +27,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
-import me.pikamug.quests.events.editor.conditions.FabricConditionsEditorPostOpenNumericPromptEvent;
-import me.pikamug.quests.events.editor.conditions.FabricConditionsEditorPostOpenStringPromptEvent;
 
 public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPrompt {
 
@@ -316,7 +317,7 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
 
         @Override
         @SuppressWarnings("unchecked")
-        public String getPromptText() {
+        public @NonNull String getPromptText() {
             final FabricConditionsEditorPostOpenNumericPromptEvent event
                     = new FabricConditionsEditorPostOpenNumericPromptEvent(uuid, this);
             FabricConditionsEditorPostOpenNumericPromptEvent.EVENT.invoker().onEvent(event);
@@ -447,7 +448,7 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
 
         @Override
         @SuppressWarnings("unchecked")
-        public String getPromptText() {
+        public @NonNull String getPromptText() {
             final FabricConditionsEditorPostOpenNumericPromptEvent event
                     = new FabricConditionsEditorPostOpenNumericPromptEvent(uuid, this);
             FabricConditionsEditorPostOpenNumericPromptEvent.EVENT.invoker().onEvent(event);

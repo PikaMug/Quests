@@ -42,7 +42,7 @@ public class FabricItemUtil {
 
     public static String serializeItemStack(ItemStack item) {
         if (item == null || item.isEmpty()) return "AIR";
-        return item.getItem().toString() + (item.getCount() > 1 ? " x" + item.getCount() : "");
+        return item.getItem() + (item.getCount() > 1 ? " x" + item.getCount() : "");
     }
 
     public static ItemStack readItemStack(String str) {
@@ -60,7 +60,7 @@ public class FabricItemUtil {
         // Try to find the item by registry name
         final net.minecraft.core.Registry<net.minecraft.world.item.Item> registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
         final Identifier id = Identifier.tryParse(materialName.toLowerCase());
-        final java.util.Optional<net.minecraft.world.item.Item> optional = id == null ? Optional.<net.minecraft.world.item.Item>empty() : registry.getOptional(id);
+        final java.util.Optional<net.minecraft.world.item.Item> optional = id == null ? Optional.empty() : registry.getOptional(id);
         if (optional.isPresent()) {
             return new ItemStack(optional.get(), count);
         }
@@ -83,7 +83,7 @@ public class FabricItemUtil {
             return result.result().get();
         }
         FabricQuestsPlugin.LOGGER.warn("Could not serialize item (upgrade format?) {}",
-                result.error().map(error -> error.message()).orElse(stack.toString()));
+                result.error().map(DataResult.Error::message).orElse(stack.toString()));
         return JsonNull.INSTANCE;
     }
 
@@ -111,7 +111,9 @@ public class FabricItemUtil {
                         return legacy;
                     }
                 }
-            } catch (Exception ex) {}
+            } catch (final Exception ex) {
+                // Do nothing
+            }
         }
         final net.minecraft.server.MinecraftServer server = FabricQuestsPlugin.getInstance().getServer();
         final com.mojang.serialization.DynamicOps<JsonElement> ops = server == null ? JsonOps.INSTANCE : net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, server.registryAccess());
@@ -120,7 +122,9 @@ public class FabricItemUtil {
             if (result.result().isPresent()) {
                 return result.result().get();
             }
-        } catch (final Exception e) {}
+        } catch (final Exception e) {
+            // Do nothing
+        }
         return ItemStack.EMPTY;
     }
     /**
@@ -178,6 +182,9 @@ public class FabricItemUtil {
             text = "" + ChatFormatting.DARK_AQUA + ChatFormatting.ITALIC + is.getDisplayName();
         } else if (is.getItem() == Items.WRITTEN_BOOK) {
             WrittenBookContent bookMeta = is.get(DataComponents.WRITTEN_BOOK_CONTENT);
+            if (bookMeta == null) {
+                return "";
+            }
             text = "" + ChatFormatting.DARK_AQUA + ChatFormatting.LIGHT_PURPLE + bookMeta.title();
         } else {
             text = ChatFormatting.AQUA + getPrettyItemName(is.getItemName().toString());
@@ -249,11 +256,7 @@ public class FabricItemUtil {
         if (potion.isEmpty()) {
             return prettyString;
         }
-        final String registeredName = potion.get().getRegisteredName();
-        if (registeredName == null) {
-            return prettyString;
-        }
-        String name = registeredName;
+        String name = potion.get().getRegisteredName();
         if (name.indexOf(':') != -1) {
             name = name.substring(name.indexOf(':') + 1);
         }

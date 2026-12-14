@@ -60,9 +60,7 @@ public class FabricOpenPartiesAccessor {
         final List<String> names = new LinkedList<>();
         if (server == null || player == null) return names;
         final OpenPACServerAPI api = OpenPACServerAPI.get(server);
-        if (api == null) return names;
         final IServerClaimsManagerAPI claimsManager = api.getServerClaimsManager();
-        if (claimsManager == null) return names;
         final Identifier dimension = player.level().dimension().identifier();
         final IPlayerChunkClaimAPI claim = claimsManager.get(dimension, player.blockPosition());
         if (claim == null) return names;
@@ -90,9 +88,7 @@ public class FabricOpenPartiesAccessor {
         final List<String> names = new LinkedList<>();
         if (server == null) return names;
         final OpenPACServerAPI api = OpenPACServerAPI.get(server);
-        if (api == null) return names;
         final IServerClaimsManagerAPI claimsManager = api.getServerClaimsManager();
-        if (claimsManager == null) return names;
         claimsManager.getPlayerInfoStream().forEach(info -> {
             if (info == null) return;
             addName(names, info.getPlayerUsername());
@@ -127,16 +123,14 @@ public class FabricOpenPartiesAccessor {
             names.add(name);
         }
         final String stripped = ChatFormatting.stripFormatting(name);
-        if (stripped != null && !stripped.isEmpty() && !names.contains(stripped)) {
+        if (!stripped.isEmpty() && !names.contains(stripped)) {
             names.add(stripped);
         }
     }
 
     private IServerPartyAPI getParty(final MinecraftServer server, final UUID memberId) {
         final OpenPACServerAPI api = OpenPACServerAPI.get(server);
-        if (api == null) return null;
         final IPartyManagerAPI partyManager = api.getPartyManager();
-        if (partyManager == null) return null;
         return partyManager.getPartyByMember(memberId);
     }
 }

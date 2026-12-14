@@ -14,6 +14,7 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.FabricQuestsIntegerPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorIntegerPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorStringPrompt;
+import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricMiscUtil;
@@ -31,11 +32,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
-import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Stores ItemStack in "tempStack" session data<p>
@@ -307,7 +314,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                     final ItemLore loreData = is.get(DataComponents.LORE);
                     if (loreData != null) {
                         final java.util.List<Component> loreLines = loreData.lines();
-                        if (loreLines != null && !loreLines.isEmpty()) {
+                        if (!loreLines.isEmpty()) {
                             final LinkedList<String> lore = new LinkedList<>();
                             for (final Component line : loreLines) {
                                 lore.add(line.getString());

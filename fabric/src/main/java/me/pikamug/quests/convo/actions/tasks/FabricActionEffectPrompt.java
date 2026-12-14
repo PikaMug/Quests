@@ -14,6 +14,8 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.actions.FabricActionsEditorIntegerPrompt;
 import me.pikamug.quests.convo.actions.FabricActionsEditorStringPrompt;
 import me.pikamug.quests.convo.actions.main.FabricActionMainPrompt;
+import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenNumericPromptEvent;
+import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenStringPromptEvent;
 import me.pikamug.quests.util.FabricConfigUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
@@ -23,11 +25,11 @@ import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
@@ -35,8 +37,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenStringPromptEvent;
-import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenNumericPromptEvent;
 
 public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
 
@@ -310,8 +310,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorMustAddEffects")));
                     new ActionEffectSoundListPrompt(uuid).start();
                 } else {
-            if (sender instanceof ServerPlayer) {
-                ServerPlayer player = (ServerPlayer) sender;
+                    if (sender instanceof ServerPlayer) {
                         final MinecraftServer server = plugin.getServer();
                         if (server == null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("unknownError")));
@@ -319,7 +318,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                             break;
                         }
                         plugin.getActionFactory().getSelectedEffectLocations()
-                                .put(uuid, new FabricLocation(player.level(), BlockPos.ZERO));
+                                .put(uuid, new FabricLocation(sender.level(), BlockPos.ZERO));
                         new ActionEffectSoundLocationPrompt(uuid).start();
                     } else {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));

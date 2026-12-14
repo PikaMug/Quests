@@ -75,7 +75,7 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
                 }
             }
         } else if (!f.mkdir()) {
-            plugin.getPluginLogger().warning("Unable to create module directory");
+            plugin.getPluginLogger().warn("Unable to create module directory");
         }
         // Apply custom sections from quest index entries now that modules are registered
         final FabricQuestJsonStorage questLoader = plugin.getQuestLoader();
@@ -87,7 +87,7 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
             } catch (final QuestFormatException | StageFormatException ex) {
                 plugin.getPluginLogger().error("Unable to load custom sections", ex);
             } catch (final Exception ex) {
-                plugin.getPluginLogger().error("Unable to load module data for quest {}", quest.getId(), ex);
+                plugin.getPluginLogger().error("Unable to load module data for quest " + quest.getId(), ex);
             }
         }
     }
@@ -151,7 +151,7 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
                             final String author = requirement.getAuthor() == null ? "[Unknown]"
                                     : requirement.getAuthor();
                             count++;
-                            plugin.getPluginLogger().info("Loaded \"{}\" by {}", name, author);
+                            plugin.getPluginLogger().info("Loaded \"" + name + "\" by " + author);
                         } catch (final Exception e) {
                             plugin.getPluginLogger().error("Unable to instantiate requirement " + className, e);
                         }
@@ -168,7 +168,7 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
                                     : reward.getName();
                             final String author = reward.getAuthor() == null ? "[Unknown]" : reward.getAuthor();
                             count++;
-                            plugin.getPluginLogger().info("Loaded \"{}\" by {}", name, author);
+                            plugin.getPluginLogger().info("Loaded \"" + name + "\" by " + author);
                         } catch (final Exception e) {
                             plugin.getPluginLogger().error("Unable to instantiate reward " + className, e);
                         }
@@ -187,7 +187,7 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
                             final String author = objective.getAuthor() == null ? "[Unknown]"
                                     : objective.getAuthor();
                             count++;
-                            plugin.getPluginLogger().info("Loaded \"{}\" by {}", name, author);
+                            plugin.getPluginLogger().info("Loaded \"" + name + "\" by " + author);
                         } catch (final Exception e) {
                             plugin.getPluginLogger().error("Unable to instantiate objective " + className, e);
                         }
@@ -195,12 +195,12 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
                 }
             }
             if (count == 0) {
-                plugin.getPluginLogger().error("Unable to load module from file {} (not a valid module)!",
-                        jar.getName());
+                plugin.getPluginLogger().error("Unable to load module from file " + jar.getName()
+                        + " (not a valid module)!");
             }
         } catch (final IOException e) {
-            plugin.getPluginLogger().error("Unable to load module from file {} (contact module developer)!",
-                    jar.getName());
+            plugin.getPluginLogger().error("Unable to load module from file " + jar.getName()
+                    + " (contact module developer)!");
         }
     }
 
@@ -210,13 +210,13 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
             final JsonArray stagesArray = json.getAsJsonArray("stages");
             for (int stageNum = 0; stageNum < stagesArray.size(); stageNum++) {
                 if (quest == null) {
-                    plugin.getPluginLogger().warn("Unable to consider custom objectives because quest for {} was null",
-                            questKey);
+                    plugin.getPluginLogger().warn("Unable to consider custom objectives because quest for "
+                            + questKey + " was null");
                     return;
                 }
                 if (quest.getStage(stageNum) == null) {
-                    plugin.getPluginLogger().error("Unable to load custom objectives because stage {} for {} was null",
-                            stageNum, quest.getName());
+                    plugin.getPluginLogger().error("Unable to load custom objectives because stage " + stageNum
+                            + " for " + quest.getName() + " was null");
                     return;
                 }
                 final FabricStage oStage = (FabricStage) quest.getStage(stageNum);

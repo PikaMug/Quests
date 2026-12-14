@@ -10,6 +10,7 @@
 
 package me.pikamug.quests;
 
+import com.tcoded.folialib.FoliaLib;
 import me.pikamug.localelib.LocaleManager;
 import me.pikamug.quests.actions.Action;
 import me.pikamug.quests.actions.BukkitActionFactory;
@@ -49,7 +50,6 @@ import me.pikamug.quests.util.BukkitLang;
 import me.pikamug.quests.util.BukkitMiscUtil;
 import me.pikamug.quests.util.BukkitUpdateChecker;
 import me.pikamug.quests.util.stack.BlockItemStacks;
-import com.tcoded.folialib.FoliaLib;
 import org.apache.logging.log4j.LogManager;
 import org.browsit.conversations.api.Conversations;
 import org.browsit.conversations.bukkit.BukkitConversations;
@@ -70,10 +70,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URISyntaxException;
-import java.util.*;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
 
@@ -259,10 +266,6 @@ public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
         return getDataFolder();
     }
 
-    public Logger getPluginLogger() {
-        return getLogger();
-    }
-
     public InputStream getPluginResource(String filename) {
         return getResource(filename);
     }
@@ -283,7 +286,6 @@ public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
         return (BukkitConfigSettings) configSettings;
     }
 
-    @Override
     public List<CustomObjective> getCustomObjectives() {
         return customObjectives;
     }
@@ -301,7 +303,6 @@ public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
         this.customObjectives = customObjectives;
     }
 
-    @Override
     public List<CustomRequirement> getCustomRequirements() {
         return customRequirements;
     }
@@ -319,7 +320,6 @@ public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
         this.customRequirements = customRequirements;
     }
 
-    @Override
     public List<CustomReward> getCustomRewards() {
         return customRewards;
     }
@@ -579,7 +579,6 @@ public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
      * @param outputPath file destination starting from Quests folder, i.e. "lang/el-GR/strings.yml"
      * @param replace whether to replace the destination file
      */
-    @Override
     public void saveResourceAs(String resourcePath, final String outputPath, final boolean replace) {
         if (resourcePath == null || resourcePath.isEmpty()) {
             throw new IllegalArgumentException("ResourcePath cannot be null or empty");

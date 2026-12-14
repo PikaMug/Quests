@@ -25,19 +25,19 @@ public abstract class MixinMinecraftServer {
     private boolean quests$started = false;
 
     @Inject(method = "createLevels", at = @At("RETURN"))
-    private void quests$onServerStarted(CallbackInfo ci) {
+    private void quests$onServerStarted(final CallbackInfo ci) {
         if (quests$started) return;
         quests$started = true;
         FabricMixinEvents.invokeServerStarted((MinecraftServer) (Object) this);
     }
 
     @Inject(method = "stopServer", at = @At("HEAD"))
-    private void quests$onServerStopping(CallbackInfo ci) {
+    private void quests$onServerStopping(final CallbackInfo ci) {
         FabricMixinEvents.invokeServerStopping((MinecraftServer) (Object) this);
     }
 
     @Inject(method = "tickServer", at = @At("TAIL"))
-    private void quests$onServerTick(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
+    private void quests$onServerTick(final BooleanSupplier hasTimeLeft, final CallbackInfo ci) {
         FabricMixinEvents.invokeServerTick((MinecraftServer) (Object) this);
     }
 }

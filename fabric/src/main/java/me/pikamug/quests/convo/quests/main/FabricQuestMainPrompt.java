@@ -19,6 +19,8 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.generic.FabricItemStackPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorIntegerPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorStringPrompt;
+import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
+import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenStringPromptEvent;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
@@ -32,12 +34,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
-import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenStringPromptEvent;
-import me.pikamug.quests.events.editor.quests.FabricQuestsEditorPostOpenNumericPromptEvent;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.UUID;
 
 public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
 
@@ -246,7 +253,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
                         .append(ChatFormatting.RESET).append(" - ").append(getSelectionText(i)).append(" ")
                         .append(getAdditionalText(i));
             }
-        } catch (Exception e) {
+        } catch (final Exception e) {
             e.printStackTrace();
         }
         return sendClickableSelection(text.toString(), plugin.getQuester(uuid));
@@ -788,7 +795,6 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
                 return;
             default:
                 new FabricQuestGuiDisplayPrompt(uuid).start();
-                return;
             }
         }
     }

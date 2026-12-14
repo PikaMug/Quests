@@ -217,7 +217,7 @@ public class FabricQuesterSqlStorage implements QuesterStorageImpl {
 
     @Override
     public Quester loadQuester(final UUID uniqueId) throws Exception {
-        final FabricQuester quester = (FabricQuester) plugin.getQuester(uniqueId);
+        final FabricQuester quester = plugin.getQuester(uniqueId);
         try (final Connection c = connectionFactory.getConnection()) {
             try (final PreparedStatement ps = c.prepareStatement(statementProcessor.apply(PLAYER_SELECT))) {
                 ps.setString(1, uniqueId.toString());
@@ -322,7 +322,7 @@ public class FabricQuesterSqlStorage implements QuesterStorageImpl {
             } else {
                 for (final Entry<Quest, Long> entry : fabricQuester.getCompletedTimes().entrySet()) {
                     if (entry.getKey() == null) {
-                        plugin.getPluginLogger().warn("Quest was null for completed times of quester " + fabricQuester.getUUID());
+                        plugin.getPluginLogger().warn("Quest was null for completed times of quester {}", fabricQuester.getUUID());
                         return;
                     }
                     if (!fabricQuester.getAmountsCompleted().containsKey(entry.getKey())

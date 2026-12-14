@@ -17,72 +17,45 @@ import me.pikamug.quests.commands.quests.subcommands.FabricQuestsActionsCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsChoiceCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsConditionsCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsEditorCommand;
-import me.pikamug.quests.commands.quests.subcommands.FabricQuestsInfoCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsJournalCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsListCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsQuitCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsStatsCommand;
-import me.pikamug.quests.commands.quests.subcommands.FabricQuestsTakeCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsTopCommand;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-import static me.pikamug.quests.commands.FabricQuestsSubCommand.hasCommandPermission;
-import static me.pikamug.quests.commands.FabricQuestsSubCommand.lang;
-import static me.pikamug.quests.commands.FabricQuestsSubCommand.reply;
+import static me.pikamug.quests.commands.FabricQuestsSubCommand.*;
 
 public class FabricQuestsCommandHandler {
 
     private final FabricQuestsPlugin plugin;
-
-    private final FabricQuestsSubCommand list;
-    private final FabricQuestsSubCommand take;
-    private final FabricQuestsSubCommand quit;
-    private final FabricQuestsSubCommand stats;
-    private final FabricQuestsSubCommand journal;
-    private final FabricQuestsSubCommand top;
-    private final FabricQuestsSubCommand editor;
-    private final FabricQuestsSubCommand actions;
-    private final FabricQuestsSubCommand conditions;
-    private final FabricQuestsSubCommand info;
-    private final FabricQuestsSubCommand choice;
-
-    private final Map<String, FabricQuestsSubCommand> subCommands = new HashMap<>();
+    private final Map<String, FabricQuestsSubCommand> subCommands;
 
     public FabricQuestsCommandHandler(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
-        list = new FabricQuestsListCommand(plugin);
-        take = new FabricQuestsTakeCommand(plugin);
-        quit = new FabricQuestsQuitCommand(plugin);
-        stats = new FabricQuestsStatsCommand(plugin);
-        journal = new FabricQuestsJournalCommand(plugin);
-        top = new FabricQuestsTopCommand(plugin);
-        editor = new FabricQuestsEditorCommand(plugin);
-        actions = new FabricQuestsActionsCommand(plugin);
-        conditions = new FabricQuestsConditionsCommand(plugin);
-        info = new FabricQuestsInfoCommand(plugin);
-        choice = new FabricQuestsChoiceCommand(plugin);
-        subCommands.put("list", list);
-        subCommands.put("take", take);
-        subCommands.put("quit", quit);
-        subCommands.put("stats", stats);
-        subCommands.put("journal", journal);
-        subCommands.put("top", top);
-        subCommands.put("editor", editor);
-        subCommands.put("actions", actions);
-        subCommands.put("conditions", conditions);
-        subCommands.put("info", info);
-        subCommands.put("choice", choice);
+        subCommands = Stream.of(new FabricQuestsListCommand(plugin),
+                        new FabricQuestsListCommand(plugin),
+                        new FabricQuestsQuitCommand(plugin),
+                        new FabricQuestsStatsCommand(plugin),
+                        new FabricQuestsJournalCommand(plugin),
+                        new FabricQuestsTopCommand(plugin),
+                        new FabricQuestsEditorCommand(plugin),
+                        new FabricQuestsActionsCommand(plugin),
+                        new FabricQuestsConditionsCommand(plugin),
+                        new FabricQuestsListCommand(plugin),
+                        new FabricQuestsChoiceCommand(plugin))
+                .collect(Collectors.toMap(FabricQuestsSubCommand::getName, Function.identity()));
     }
 
     public int check(final CommandSourceStack source, final String[] args) {
@@ -91,13 +64,13 @@ public class FabricQuestsCommandHandler {
         }
         final FabricQuestsSubCommand sub = subCommands.get(args[0].toLowerCase());
         if (sub == null) {
-            return printQuestUnknownCommand(args[0], source);
+            return printQuestUnknownCommand(source);
         } else if (!canExecute(source, sub)) {
             reply(source,() -> Component.literal(ChatFormatting.RED + lang(source, "noPermission")));
             return 0;
         } else if (args.length < sub.getMaxArguments()) {
             return getCommandUsage(source, sub.getName());
-        } else if (args.length > sub.getMaxArguments() + 1 && !args[0].toLowerCase().equals("editor")) {
+        } else if (args.length > sub.getMaxArguments() + 1 && !args[0].equalsIgnoreCase("editor")) {
             return getCommandUsage(source, sub.getName());
         } else {
             return sub.execute(source, args);
@@ -145,7 +118,7 @@ public class FabricQuestsCommandHandler {
                 + lang(source, key + "_HELP").replace("<command>", name)));
     }
 
-    private int printQuestUnknownCommand(final String sub, final CommandSourceStack source) {
+    private int printQuestUnknownCommand(final CommandSourceStack source) {
         reply(source,() -> Component.literal(ChatFormatting.RED + lang(source, "questsUnknownCommand")));
         return Command.SINGLE_SUCCESS;
     }
@@ -190,16 +163,12 @@ public class FabricQuestsCommandHandler {
 
     public boolean canEditor(final CommandSourceStack source, final String sub) {
         if (!source.isPlayer()) return true;
-        final ServerPlayer player = source.getPlayer();
-        if (FabricMiscUtil.hasPermission(player, PermissionLevel.GAMEMASTERS)) return true;
         return hasCommandPermission(source, "quests." + sub + ".editor")
                 || hasCommandPermission(source, "quests.mode.trial");
     }
 
     private boolean hasAdminRoot(final CommandSourceStack source) {
         if (!source.isPlayer()) return true;
-        final ServerPlayer player = source.getPlayer();
-        if (FabricMiscUtil.hasPermission(player, PermissionLevel.GAMEMASTERS)) return true;
         return hasCommandPermission(source, "quests.admin")
                 || hasCommandPermission(source, "quests.admin.*");
     }

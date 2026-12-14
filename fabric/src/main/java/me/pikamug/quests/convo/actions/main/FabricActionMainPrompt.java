@@ -21,6 +21,8 @@ import me.pikamug.quests.convo.actions.tasks.FabricActionWeatherPrompt;
 import me.pikamug.quests.convo.generic.FabricItemStackPrompt;
 import me.pikamug.quests.entity.FabricQuestMob;
 import me.pikamug.quests.entity.QuestMob;
+import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenNumericPromptEvent;
+import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenStringPromptEvent;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.util.FabricItemUtil;
@@ -37,12 +39,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
+
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
-import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenStringPromptEvent;
-import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenNumericPromptEvent;
 
 
 public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
@@ -476,18 +477,9 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                         + FabricLang.get("noneSet") : ChatFormatting.AQUA + "" + questMob.getSpawnLocation().getX() + " "
                         + questMob.getSpawnLocation().getY() + " " + questMob.getSpawnLocation().getZ()) + ChatFormatting.GRAY + ")";
             case 5:
-                final StringBuilder equipment = new StringBuilder();
-                final ItemStack[] inventory = questMob.getInventory();
-                for (int i = 0; i < inventory.length; i++) {
-                    if (inventory[i] != null && !inventory[i].isEmpty()) {
-                        equipment.append("\n").append(ChatFormatting.GRAY).append("     - ")
-                                .append(ChatFormatting.AQUA).append(FabricItemUtil.getDisplayString(inventory[i]));
-                    }
-                }
-                if (equipment.length() == 0) {
-                    return ChatFormatting.GRAY + "(" + FabricLang.get("noneSet") + ")";
-                }
-                return equipment.toString();
+                return ChatFormatting.GRAY + "(" + (questMob.getInventory()[0] == null ? ChatFormatting.GRAY
+                        + FabricLang.get("noneSet") : ChatFormatting.AQUA + FabricItemUtil.getDisplayString(questMob.getInventory()[0]))
+                        + ChatFormatting.GRAY + ")";
             case 6:
             case 7:
                 return "";
@@ -534,7 +526,6 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                 break;
             case 4:
                 if (sender instanceof ServerPlayer) {
-                    ServerPlayer player = (ServerPlayer) sender;
                     final MinecraftServer server = plugin.getServer();
                     if (server == null) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("unknownError")));
@@ -542,7 +533,7 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                         break;
                     }
                     plugin.getActionFactory().getSelectedMobLocations()
-                            .put(uuid, new FabricLocation(player.level(), BlockPos.ZERO));
+                            .put(uuid, new FabricLocation(sender.level(), BlockPos.ZERO));
                     new ActionMobLocationPrompt(uuid, questMob).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));

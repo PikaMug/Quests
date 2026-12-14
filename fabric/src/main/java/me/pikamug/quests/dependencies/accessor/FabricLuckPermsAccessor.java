@@ -13,6 +13,7 @@ package me.pikamug.quests.dependencies.accessor;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.Node;
+import net.luckperms.api.util.Tristate;
 
 import java.util.UUID;
 
@@ -23,9 +24,22 @@ import java.util.UUID;
 public class FabricLuckPermsAccessor {
 
     public boolean hasPermission(final UUID uuid, final String permission) {
+        final Boolean result = checkPermission(uuid, permission);
+        return result != null && result;
+    }
+
+    /**
+     * Returns the explicit LuckPerms result for a permission, or {@code null}
+     * when LuckPerms has no defined value. Callers use the null case to apply
+     * the plugin.yml default (and operator status) instead.
+     */
+    public Boolean checkPermission(final UUID uuid, final String permission) {
         final User user = LuckPermsProvider.get().getUserManager().getUser(uuid);
-        return user != null && user.getCachedData().getPermissionData()
-                .checkPermission(permission).asBoolean();
+        if (user == null) {
+            return null;
+        }
+        final Tristate result = user.getCachedData().getPermissionData().checkPermission(permission);
+        return result == Tristate.UNDEFINED ? null : result.asBoolean();
     }
 
     public void grantPermission(final UUID uuid, final String permission) {

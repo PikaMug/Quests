@@ -39,16 +39,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinAbstractContainerMenu {
 
     @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
-    private void quests$onMenuClicked(int slot, int button, ContainerInput input, Player player,
-            CallbackInfo ci) {
+    private void quests$onMenuClicked(final int slot, final int button, final ContainerInput input,
+            final Player player, final CallbackInfo ci) {
         if (!(player instanceof ServerPlayer)) return;
-        ServerPlayer serverPlayer = (ServerPlayer) player;
+        final ServerPlayer serverPlayer = (ServerPlayer) player;
         final Object self = this;
         if (!(self instanceof AbstractContainerMenu)) return;
-        AbstractContainerMenu menu = (AbstractContainerMenu) self;
+        final AbstractContainerMenu menu = (AbstractContainerMenu) self;
 
         if (menu instanceof ChestMenu) {
-            ChestMenu chestMenu = (ChestMenu) menu;
+            final ChestMenu chestMenu = (ChestMenu) menu;
             final Container container = chestMenu.getContainer();
             if (container instanceof FabricQuester.QuestMenuContainer) {
                 ci.cancel();
@@ -98,12 +98,9 @@ public abstract class MixinAbstractContainerMenu {
             if (input == ContainerInput.SWAP && button >= 0 && button < 9
                     && FabricItemUtil.isJournal(serverPlayer.getInventory().getItem(button))) {
                 ci.cancel();
-                return;
-            }
-            if (journalInvolved && slot >= 0 && slot < menu.slots.size()
+            } else if (journalInvolved && slot >= 0 && slot < menu.slots.size()
                     && menu.getSlot(slot).container != serverPlayer.getInventory()) {
                 ci.cancel();
-                return;
             }
         } else if (input == ContainerInput.QUICK_MOVE || input == ContainerInput.THROW) {
             if (journalInvolved) {

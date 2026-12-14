@@ -36,9 +36,9 @@ public abstract class MixinBrewingStandSlot {
     public Container container;
 
     @Inject(method = "onTake", at = @At("TAIL"))
-    private void quests$onItemBrewed(Player player, ItemStack stack, CallbackInfo ci) {
+    private void quests$onItemBrewed(final Player player, final ItemStack stack, final CallbackInfo ci) {
         if (container instanceof BrewingStandBlockEntity && player instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer) player;
+            final ServerPlayer serverPlayer = (ServerPlayer) player;
             FabricMixinEvents.invokeItemBrewed(serverPlayer, stack.copy());
         }
     }

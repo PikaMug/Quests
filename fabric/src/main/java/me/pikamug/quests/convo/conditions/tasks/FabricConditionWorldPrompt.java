@@ -243,7 +243,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
                 worldArr.add(level);
             }
             for (int i = 0; i < worldArr.size(); i++) {
-                worlds.append(ChatFormatting.AQUA).append(worldArr.get(i).dimension().identifier().toString());
+                worlds.append(ChatFormatting.AQUA).append(worldArr.get(i).dimension().identifier());
                 if (i < (worldArr.size() - 1)) {
                     worlds.append(ChatFormatting.GRAY).append(", ");
                 }

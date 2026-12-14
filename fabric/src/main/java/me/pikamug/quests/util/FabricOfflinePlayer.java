@@ -170,10 +170,9 @@ public final class FabricOfflinePlayer {
      * or implement a separate, version-aware NBT file writer.
      */
     @Deprecated
-    public void saveData(final CompoundTag tag) {
+    public void saveData() {
         throw new UnsupportedOperationException(
-                "Saving arbitrary offline player NBT is not "
-                        + "supported by PlayerDataStorage's public API."
+                "Saving arbitrary offline player NBT is not supported by PlayerDataStorage's public API."
         );
     }
 }

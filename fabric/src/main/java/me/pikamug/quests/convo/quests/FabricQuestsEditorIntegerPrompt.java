@@ -12,18 +12,13 @@ import java.util.UUID;
 
 public abstract class FabricQuestsEditorIntegerPrompt extends FabricQuestsIntegerPrompt {
     private final UUID uuid;
-    private QuestFactory factory;
+    private final QuestFactory factory;
     
     public FabricQuestsEditorIntegerPrompt(final @NotNull UUID uuid) {
         this.uuid = uuid;
         this.factory = FabricQuestsPlugin.getInstance().getQuestFactory();
     }
-    
-    @Override
-    public String getName() {
-        return getClass().getSimpleName();
-    }
-    
+
     public UUID getUniqueId() {
         return uuid;
     }

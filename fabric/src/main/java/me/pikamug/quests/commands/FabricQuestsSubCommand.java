@@ -11,23 +11,18 @@
 package me.pikamug.quests.commands;
 
 import me.pikamug.quests.FabricQuestsPlugin;
-import me.pikamug.quests.dependencies.FabricDependencies;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.AnsiUtil;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -70,7 +65,7 @@ public abstract class FabricQuestsSubCommand {
             source.sendSuccess(message, false);
         } else {
             FabricQuestsPlugin.getInstance().getPluginLogger()
-                    .info("{}", AnsiUtil.toAnsi(message.get().getString()));
+                    .info(AnsiUtil.toAnsi(message.get().getString()));
         }
     }
 
@@ -79,32 +74,7 @@ public abstract class FabricQuestsSubCommand {
         if (player == null) {
             return true;
         }
-        final FabricDependencies dependencies = FabricQuestsPlugin.getInstance().getDependencies();
-        if (dependencies.hasLuckPerms()) {
-            return dependencies.hasPermission(player.getUUID(), permission);
-        }
-        if (FabricMiscUtil.hasPermission(player, PermissionLevel.GAMEMASTERS)) {
-            return true;
-        }
-        return isDefaultPermission(permission);
-    }
-
-    /**
-     * Resolves the bukkit plugin.yml permission default when no permission provider is present.
-     * Player-facing nodes default to true while admin, editor and mode nodes default to op.
-     */
-    private static boolean isDefaultPermission(final String permission) {
-        if (permission == null) {
-            return false;
-        }
-        if (permission.equals("quests.mode.trial")) {
-            return false;
-        }
-        return !permission.startsWith("quests.admin")
-                && !permission.startsWith("quests.editor")
-                && !permission.startsWith("quests.actions")
-                && !permission.startsWith("quests.conditions")
-                && !permission.startsWith("quests.events");
+        return FabricQuestsPlugin.getInstance().getDependencies().hasPermission(player.getUUID(), permission);
     }
 
     /**
@@ -154,20 +124,6 @@ public abstract class FabricQuestsSubCommand {
         }
         s = new StringBuilder(s.substring(0, s.length()));
         return s.toString().trim().isEmpty() ? null : s.toString().trim();
-    }
-
-    public static Map<String, Integer> sort(final Map<String, Integer> unsortedMap) {
-        final List<Map.Entry<String, Integer>> list = new LinkedList<>(unsortedMap.entrySet());
-        list.sort((o1, o2) -> {
-            final int i = o1.getValue();
-            final int i2 = o2.getValue();
-            return Integer.compare(i2, i);
-        });
-        final Map<String, Integer> sortedMap = new LinkedHashMap<>();
-        for (final Map.Entry<String, Integer> entry : list) {
-            sortedMap.put(entry.getKey(), entry.getValue());
-        }
-        return sortedMap;
     }
 
     public static void displayStats(final CommandSourceStack source, final FabricQuester quester) {

@@ -27,11 +27,6 @@ public abstract class BukkitConditionsEditorIntegerPrompt extends BukkitQuestsIn
         this.uuid = uuid;
         this.factory = BukkitQuestsPlugin.getInstance().getConditionFactory();
     }
-    
-    @Override
-    public String getName() {
-        return getClass().getSimpleName();
-    }
 
     public UUID getUniqueId() {
         return uuid;

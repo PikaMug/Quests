@@ -182,7 +182,7 @@ public class FabricCommandManager {
 
             final LiteralCommandNode<CommandSourceStack> qaNode = dispatcher.register(
                     Commands.literal("questadmin")
-                            .requires(s -> questadminHandler.hasAdminRoot(s))
+                            .requires(questadminHandler::hasAdminRoot)
                             .executes(ctx -> questadminHandler.check(ctx.getSource(), rawArgs(ctx.getInput())))
                             .then(Commands.literal("stats")
                                     .requires(s -> questadminHandler.hasAdminNode(s, "stats"))
@@ -321,7 +321,7 @@ public class FabricCommandManager {
             );
             dispatcher.register(
                     Commands.literal("qa")
-                            .requires(s -> questadminHandler.hasAdminRoot(s))
+                            .requires(questadminHandler::hasAdminRoot)
                             .executes(ctx -> questadminHandler.check(ctx.getSource(), rawArgs(ctx.getInput())))
                             .redirect(qaNode)
             );

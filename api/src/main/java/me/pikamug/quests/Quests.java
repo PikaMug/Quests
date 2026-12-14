@@ -40,8 +40,6 @@ public interface Quests {
 
     File getPluginDataFolder();
 
-    Logger getPluginLogger();
-
     InputStream getPluginResource(final String filename);
 
     Dependencies getDependencies();
