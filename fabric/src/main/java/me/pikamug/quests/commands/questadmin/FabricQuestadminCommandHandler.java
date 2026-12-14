@@ -179,16 +179,12 @@ public class FabricQuestadminCommandHandler {
 
     public boolean hasAdminRoot(final CommandSourceStack source) {
         if (!source.isPlayer()) return true;
-        final ServerPlayer player = source.getPlayer();
-        if (FabricMiscUtil.hasPermission(player, PermissionLevel.GAMEMASTERS)) return true;
         return hasCommandPermission(source, ADMIN)
                 || hasCommandPermission(source, ADMIN + ".*");
     }
 
     public boolean hasAdminNode(final CommandSourceStack source, final String sub) {
         if (!source.isPlayer()) return true;
-        final ServerPlayer player = source.getPlayer();
-        if (FabricMiscUtil.hasPermission(player, PermissionLevel.GAMEMASTERS)) return true;
         return hasCommandPermission(source, ADMIN + ".*")
                 || hasCommandPermission(source, ADMIN + "." + sub);
     }

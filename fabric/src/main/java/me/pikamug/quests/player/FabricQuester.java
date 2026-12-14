@@ -10,6 +10,8 @@
 
 package me.pikamug.quests.player;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.Quests;
 import me.pikamug.quests.conditions.Condition;
@@ -54,6 +56,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -71,6 +75,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.LevelData;
 import org.browsit.conversations.api.Conversations;
 import org.jetbrains.annotations.NotNull;
@@ -85,6 +95,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -1891,159 +1902,144 @@ public class FabricQuester implements Quester {
                 message = message.replace("%count%", objective.getProgress() + "/" + objective.getGoal());
                 sendMessage(message);
             }
-            return;
-        }
-
-        switch (type) {
-            case BREAK_BLOCK:
-                sendMessage(formatCompletedObjectiveMessage("break", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal)));
-                break;
-            case PLACE_BLOCK:
-                sendMessage(formatCompletedObjectiveMessage("place", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal)));
-                break;
-            case DAMAGE_BLOCK:
-                sendMessage(formatCompletedObjectiveMessage("damage", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal)));
-                break;
-            case USE_BLOCK:
-                sendMessage(formatCompletedObjectiveMessage("use", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal)));
-                break;
-            case CRAFT_ITEM:
-                sendMessage(formatCompletedObjectiveMessage("craftItem", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal)));
-                break;
-            case SMELT_ITEM:
-                sendMessage(formatCompletedObjectiveMessage("smeltItem", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal)));
-                break;
-            case ENCHANT_ITEM:
-                String enchMsg = formatCompletedObjectiveMessage("enchItem", objective.getGoal());
-                final ItemEnchantments ench = goal.get(DataComponents.ENCHANTMENTS);
-                if (ench != null && !ench.isEmpty()) {
-                    final java.util.Map.Entry<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>, Integer> first = ench.entrySet().iterator().next();
-                    final Holder<Enchantment> holder = first.getKey();
-                    String enchName = holder.getRegisteredName();
-                    if (enchName != null && enchName.indexOf(':') != -1) {
-                        enchName = enchName.substring(enchName.indexOf(':') + 1);
-                    }
-                    enchMsg = enchMsg.replace("<enchantment>", FabricMiscUtil.snakeCaseToUpperCamelCase(enchName))
+        } else if (type.equals(ObjectiveType.BREAK_BLOCK)) {
+            sendMessage(formatCompletedObjectiveMessage("break", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal)));
+        } else if (type.equals(ObjectiveType.PLACE_BLOCK)) {
+            sendMessage(formatCompletedObjectiveMessage("place", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal)));
+        } else if (type.equals(ObjectiveType.DAMAGE_BLOCK)) {
+            sendMessage(formatCompletedObjectiveMessage("damage", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal)));
+        } else if (type.equals(ObjectiveType.USE_BLOCK)) {
+            sendMessage(formatCompletedObjectiveMessage("use", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal)));
+        } else if (type.equals(ObjectiveType.CRAFT_ITEM)) {
+            sendMessage(formatCompletedObjectiveMessage("craftItem", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal)));
+        } else if (type.equals(ObjectiveType.SMELT_ITEM)) {
+            sendMessage(formatCompletedObjectiveMessage("smeltItem", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal)));
+        } else if (type.equals(ObjectiveType.ENCHANT_ITEM)) {
+            String enchMsg = formatCompletedObjectiveMessage("enchItem", objective.getGoal());
+            final ItemEnchantments ench = goal.get(DataComponents.ENCHANTMENTS);
+            if (ench != null && !ench.isEmpty()) {
+                final java.util.Map.Entry<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>, Integer> first = ench.entrySet().iterator().next();
+                final Holder<Enchantment> holder = first.getKey();
+                String enchName = holder.getRegisteredName();
+                if (enchName != null && enchName.indexOf(':') != -1) {
+                    enchName = enchName.substring(enchName.indexOf(':') + 1);
+                }
+                enchMsg = enchMsg.replace("<enchantment>", FabricMiscUtil.snakeCaseToUpperCamelCase(enchName))
                         .replace("<level>", RomanNumeral.getNumeral(first.getValue()));
-                } else {
-                    enchMsg = enchMsg.replace("<enchantment>", "").replace("<level>", "");
-                }
-                sendMessage(enchMsg.replace("<item>", FabricItemUtil.getName(goal))
-                        .replaceAll("\\s{2,}", " ").trim());
-                break;
-            case BREW_ITEM:
-                String brewMsg = formatCompletedObjectiveMessage("brewItem", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal));
-                final String brewLevel = FabricItemUtil.getPrettyPotionLevel(goal);
-                if (brewLevel.isEmpty()) {
-                    brewMsg = brewMsg.replace(" <level>", brewLevel);
-                } else {
-                    brewMsg = brewMsg.replace("<level>", brewLevel);
-                }
-                sendMessage(brewMsg.replaceAll("\\s{2,}", " ").trim());
-                break;
-            case CONSUME_ITEM:
-                String consumeMsg = formatCompletedObjectiveMessage("consumeItem", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal));
-                final String consumeLevel = FabricItemUtil.getPrettyPotionLevel(goal);
-                if (consumeLevel.isEmpty()) {
-                    consumeMsg = consumeMsg.replace(" <level>", consumeLevel);
-                } else {
-                    consumeMsg = consumeMsg.replace("<level>", consumeLevel);
-                }
-                sendMessage(consumeMsg.replaceAll("\\s{2,}", " ").trim());
-                break;
-            case DELIVER_ITEM:
-                final UUID npcUuid = (stage.getItemDeliveryTargets().size() > index)
-                        ? stage.getItemDeliveryTargets().get(index) : null;
-                sendMessage(formatCompletedObjectiveMessage("deliver", objective.getGoal())
-                        .replace("<item>", FabricItemUtil.getName(goal))
-                        .replace("<npc>", npcUuid != null ? plugin.getDependencies().getNpcName(npcUuid) : "?"));
-                break;
-            case KILL_MOB:
-                sendMessage(formatCompletedObjectiveMessage("kill", objective.getGoal())
-                        .replace("<mob>", FabricMiscUtil.getPrettyMobName(
-                                (EntityType<?>) stage.getMobsToKill().get(index))));
-                break;
-            case KILL_NPC:
-                final UUID npcKillUuid = stage.getNpcsToKill().get(index);
-                sendMessage(formatCompletedObjectiveMessage("kill", objective.getGoal())
-                        .replace("<mob>", npcKillUuid != null
-                                ? plugin.getDependencies().getNpcName(npcKillUuid) : "?"));
-                break;
-            case KILL_PLAYER:
-                sendMessage(formatCompletedObjectiveMessage("killPlayer", objective.getGoal()));
-                break;
-            case TALK_TO_NPC:
-                if (index >= stage.getNpcsToInteract().size()) return;
+            } else {
+                enchMsg = enchMsg.replace("<enchantment>", "").replace("<level>", "");
+            }
+            sendMessage(enchMsg.replace("<item>", FabricItemUtil.getName(goal))
+                    .replaceAll("\\s{2,}", " ").trim());
+        } else if (type.equals(ObjectiveType.BREW_ITEM)) {
+            String brewMsg = formatCompletedObjectiveMessage("brewItem", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal));
+            final String brewLevel = FabricItemUtil.getPrettyPotionLevel(goal);
+            if (brewLevel.isEmpty()) {
+                brewMsg = brewMsg.replace(" <level>", brewLevel);
+            } else {
+                brewMsg = brewMsg.replace("<level>", brewLevel);
+            }
+            sendMessage(brewMsg.replaceAll("\\s{2,}", " ").trim());
+        } else if (type.equals(ObjectiveType.CONSUME_ITEM)) {
+            String consumeMsg = formatCompletedObjectiveMessage("consumeItem", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal));
+            final String consumeLevel = FabricItemUtil.getPrettyPotionLevel(goal);
+            if (consumeLevel.isEmpty()) {
+                consumeMsg = consumeMsg.replace(" <level>", consumeLevel);
+            } else {
+                consumeMsg = consumeMsg.replace("<level>", consumeLevel);
+            }
+            sendMessage(consumeMsg.replaceAll("\\s{2,}", " ").trim());
+        } else if (type.equals(ObjectiveType.DELIVER_ITEM)) {
+            final UUID npcUuid = (stage.getItemDeliveryTargets().size() > index)
+                    ? stage.getItemDeliveryTargets().get(index) : null;
+            sendMessage(formatCompletedObjectiveMessage("deliver", objective.getGoal())
+                    .replace("<item>", FabricItemUtil.getName(goal))
+                    .replace("<npc>", npcUuid != null ? plugin.getDependencies().getNpcName(npcUuid) : "?"));
+        } else if (type.equals(ObjectiveType.KILL_MOB)) {
+            sendMessage(formatCompletedObjectiveMessage("kill", objective.getGoal())
+                    .replace("<mob>", FabricMiscUtil.getPrettyMobName(
+                            (EntityType<?>) stage.getMobsToKill().get(index))));
+        } else if (type.equals(ObjectiveType.KILL_NPC)) {
+            final UUID npcKillUuid = stage.getNpcsToKill().get(index);
+            sendMessage(formatCompletedObjectiveMessage("kill", objective.getGoal())
+                    .replace("<mob>", npcKillUuid != null
+                            ? plugin.getDependencies().getNpcName(npcKillUuid) : "?"));
+        } else if (type.equals(ObjectiveType.KILL_PLAYER)) {
+            sendMessage(formatCompletedObjectiveMessage("killPlayer", objective.getGoal()));
+        } else if (type.equals(ObjectiveType.TALK_TO_NPC)) {
+            if (index < stage.getNpcsToInteract().size()) {
                 final UUID npcInteractUuid = stage.getNpcsToInteract().get(index);
                 sendMessage(formatCompletedObjectiveMessage("talkTo", objective.getGoal())
                         .replace("<npc>", npcInteractUuid != null
                                 ? plugin.getDependencies().getNpcName(npcInteractUuid) : "?"));
-                break;
-            case TAME_MOB:
-                if (index >= stage.getMobsToTame().size()) return;
+            }
+        } else if (type.equals(ObjectiveType.TAME_MOB)) {
+            if (index < stage.getMobsToTame().size()) {
                 sendMessage(formatCompletedObjectiveMessage("tame", objective.getGoal())
                         .replace("<mob>", FabricMiscUtil.getPrettyMobName(
                                 (EntityType<?>) stage.getMobsToTame().get(index))));
-                break;
-            case CATCH_FISH:
-                sendMessage(formatCompletedObjectiveMessage("catchFish", objective.getGoal()));
-                break;
-            case MILK_COW:
-                sendMessage(formatCompletedObjectiveMessage("milkCow", objective.getGoal()));
-                break;
-            case SHEAR_SHEEP:
-                if (index >= stage.getSheepToShear().size()) return;
+            }
+        } else if (type.equals(ObjectiveType.CATCH_FISH)) {
+            sendMessage(formatCompletedObjectiveMessage("catchFish", objective.getGoal()));
+        } else if (type.equals(ObjectiveType.MILK_COW)) {
+            sendMessage(formatCompletedObjectiveMessage("milkCow", objective.getGoal()));
+        } else if (type.equals(ObjectiveType.SHEAR_SHEEP)) {
+            if (index < stage.getSheepToShear().size()) {
                 sendMessage(formatCompletedObjectiveMessage("shearSheep", objective.getGoal())
                         .replace("<color>", FabricMiscUtil.getPrettyDyeColorName(
                                 (DyeColor) stage.getSheepToShear().get(index))));
-                break;
-            case REACH_LOCATION:
-                if (index >= stage.getLocationsToReach().size()) return;
-                final String locationName = (stage.getLocationNames() != null && stage.getLocationNames().size() > index
-                        && stage.getLocationNames().get(index) != null) ? stage.getLocationNames().get(index) : "?";
+            }
+        } else if (type.equals(ObjectiveType.REACH_LOCATION)) {
+            if (index < stage.getLocationsToReach().size()) {
+                final String locationName = (stage.getLocationNames() != null
+                        && stage.getLocationNames().size() > index
+                        && stage.getLocationNames().get(index) != null)
+                        ? stage.getLocationNames().get(index) : "?";
                 sendMessage(formatCompletedObjectiveMessage("goTo", objective.getGoal())
                         .replace("<location>", locationName));
-                break;
-            case PASSWORD:
-                if (index >= stage.getPasswordDisplays().size()) return;
+            }
+        } else if (type.equals(ObjectiveType.PASSWORD)) {
+            if (index < stage.getPasswordDisplays().size()) {
                 sendMessage(ChatFormatting.GREEN + "(" + FabricLang.get(p, "completed") + ") "
                         + (stage.getPasswordDisplays().get(index) != null
                                 ? stage.getPasswordDisplays().get(index) : ""));
-                break;
-            case CUSTOM:
-                if (index >= stage.getCustomObjectives().size()) return;
+            }
+        } else if (type.equals(ObjectiveType.CUSTOM)) {
+            if (index < stage.getCustomObjectives().size()) {
                 final CustomObjective co = stage.getCustomObjectives().get(index);
-                if (co == null) return;
-                String custom = co.getDisplay() != null ? co.getDisplay() : "";
-            if (co instanceof FabricCustomObjective) {
-                FabricCustomObjective fab = (FabricCustomObjective) co;
-                    for (final Map.Entry<String, Object> prompt : fab.getData()) {
-                        final String replacement = "%" + prompt.getKey() + "%";
-                        if (custom.contains(replacement)) {
-                            for (final Map.Entry<String, Object> e : stage.getCustomObjectiveData()) {
-                                if (e.getKey().equals(prompt.getKey())) {
-                                    custom = custom.replace(replacement, String.valueOf(e.getValue()));
+                if (co != null) {
+                    String custom = co.getDisplay() != null ? co.getDisplay() : "";
+                    if (co instanceof FabricCustomObjective) {
+                        final FabricCustomObjective fab = (FabricCustomObjective) co;
+                        for (final Map.Entry<String, Object> prompt : fab.getData()) {
+                            final String replacement = "%" + prompt.getKey() + "%";
+                            if (custom.contains(replacement)) {
+                                for (final Map.Entry<String, Object> e : stage.getCustomObjectiveData()) {
+                                    if (e.getKey().equals(prompt.getKey())) {
+                                        custom = custom.replace(replacement, String.valueOf(e.getValue()));
+                                    }
                                 }
                             }
                         }
                     }
+                    if (co.canShowCount()) {
+                        custom = custom.replace("%count%", objective.getProgress() + "/" + objective.getGoal());
+                    }
+                    sendMessage(FabricConfigUtil.parseString(ChatFormatting.GREEN + "("
+                            + FabricLang.get(p, "completed") + ") " + custom.trim()));
                 }
-                if (co.canShowCount()) {
-                    custom = custom.replace("%count%", objective.getProgress() + "/" + objective.getGoal());
-                }
-                sendMessage(FabricConfigUtil.parseString(ChatFormatting.GREEN + "("
-                        + FabricLang.get(p, "completed") + ") " + custom.trim()));
-                break;
-            default:
-                break;
+            }
+        }
+        if (testComplete(quest)) {
+            quest.nextStage(this, true);
         }
     }
 
@@ -2371,6 +2367,498 @@ public class FabricQuester implements Quester {
                 }
             }
         }
+    }
+
+    /**
+     * Marks block as broken if Quester has such an objective
+     *
+     * @param quest The quest for which the block is being broken
+     * @param broken The block being broken
+     */
+    public void breakBlock(final Quest quest, final BlockState broken) {
+        final FabricStage stage = (FabricStage) getCurrentStage(quest);
+        if (stage == null || stage.getBlocksToBreak().isEmpty()) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        final LinkedList<Short> durability = stage.getBlocksToBreakDurability();
+        for (int i = 0; i < stage.getBlocksToBreak().size(); i++) {
+            if (!matchesBlock(broken, stage.getBlocksToBreak().get(i), getBlockDurability(durability, i))) continue;
+            final LinkedList<Integer> amounts = stage.getBlocksToBreakAmounts();
+            final int goal = (amounts != null && !amounts.isEmpty() && amounts.size() > i) ? amounts.get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.BREAK_BLOCK, i);
+            final int before = progress.getBlocksBroken().get(i);
+            progress.getBlocksBroken().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.BREAK_BLOCK, i);
+            if (before < goal && progress.getBlocksBroken().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.BREAK_BLOCK, null,
+                        progress.getBlocksBroken().get(i), stage.getBlocksToBreak().get(i)), i);
+            }
+            checkQuest(quest);
+        }
+    }
+
+    /**
+     * Marks block as damaged if Quester has such an objective
+     *
+     * @param quest The quest for which the block is being damaged
+     * @param damaged The block being damaged
+     */
+    public void damageBlock(final Quest quest, final BlockState damaged) {
+        final FabricStage stage = (FabricStage) getCurrentStage(quest);
+        if (stage == null || stage.getBlocksToDamage().isEmpty()) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        final LinkedList<Short> durability = stage.getBlocksToDamageDurability();
+        for (int i = 0; i < stage.getBlocksToDamage().size(); i++) {
+            if (!matchesBlock(damaged, stage.getBlocksToDamage().get(i), getBlockDurability(durability, i))) continue;
+            final LinkedList<Integer> amounts = stage.getBlocksToDamageAmounts();
+            final int goal = (amounts != null && !amounts.isEmpty() && amounts.size() > i) ? amounts.get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.DAMAGE_BLOCK, i);
+            final int before = progress.getBlocksDamaged().get(i);
+            progress.getBlocksDamaged().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.DAMAGE_BLOCK, i);
+            if (before < goal && progress.getBlocksDamaged().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.DAMAGE_BLOCK, null,
+                        progress.getBlocksDamaged().get(i), stage.getBlocksToDamage().get(i)), i);
+            }
+            checkQuest(quest);
+        }
+    }
+
+    /**
+     * Marks block as placed if Quester has such an objective
+     *
+     * @param quest The quest for which the block is being placed
+     * @param placed The block being placed
+     */
+    public void placeBlock(final Quest quest, final BlockState placed) {
+        final FabricStage stage = (FabricStage) getCurrentStage(quest);
+        if (stage == null || stage.getBlocksToPlace().isEmpty()) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        final LinkedList<Short> durability = stage.getBlocksToPlaceDurability();
+        for (int i = 0; i < stage.getBlocksToPlace().size(); i++) {
+            if (!matchesBlock(placed, stage.getBlocksToPlace().get(i), getBlockDurability(durability, i))) continue;
+            final LinkedList<Integer> amounts = stage.getBlocksToPlaceAmounts();
+            final int goal = (amounts != null && !amounts.isEmpty() && amounts.size() > i) ? amounts.get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.PLACE_BLOCK, i);
+            final int before = progress.getBlocksPlaced().get(i);
+            progress.getBlocksPlaced().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.PLACE_BLOCK, i);
+            if (before < goal && progress.getBlocksPlaced().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.PLACE_BLOCK, null,
+                        progress.getBlocksPlaced().get(i), stage.getBlocksToPlace().get(i)), i);
+            }
+            checkQuest(quest);
+        }
+    }
+
+    /**
+     * Marks block as used if Quester has such an objective
+     *
+     * @param quest The quest for which the block is being used
+     * @param used The block being used
+     */
+    public void useBlock(final Quest quest, final BlockState used) {
+        final FabricStage stage = (FabricStage) getCurrentStage(quest);
+        if (stage == null || stage.getBlocksToUse().isEmpty()) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        final LinkedList<Short> durability = stage.getBlocksToUseDurability();
+        for (int i = 0; i < stage.getBlocksToUse().size(); i++) {
+            if (!matchesBlock(used, stage.getBlocksToUse().get(i), getBlockDurability(durability, i))) continue;
+            final LinkedList<Integer> amounts = stage.getBlocksToUseAmounts();
+            final int goal = (amounts != null && !amounts.isEmpty() && amounts.size() > i) ? amounts.get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.USE_BLOCK, i);
+            final int before = progress.getBlocksUsed().get(i);
+            progress.getBlocksUsed().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.USE_BLOCK, i);
+            if (before < goal && progress.getBlocksUsed().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.USE_BLOCK, null,
+                        progress.getBlocksUsed().get(i), stage.getBlocksToUse().get(i)), i);
+            }
+            checkQuest(quest);
+        }
+    }
+
+    /**
+     * Rolls back progress for a block that was placed and then replaced
+     *
+     * @param quest The quest to roll back
+     * @param broken The block being broken
+     */
+    public void rollbackPlacedBlock(final Quest quest, final BlockState broken) {
+        final FabricStage stage = (FabricStage) getCurrentStage(quest);
+        if (stage == null || !quest.getOptions().canIgnoreBlockReplace()
+                || stage.getBlocksToPlace().isEmpty()) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        final LinkedList<Short> durability = stage.getBlocksToPlaceDurability();
+        for (int i = 0; i < stage.getBlocksToPlace().size(); i++) {
+            final int placed = progress.getBlocksPlaced().get(i);
+            if (matchesBlock(broken, stage.getBlocksToPlace().get(i), getBlockDurability(durability, i))
+                    && placed > 0) {
+                progress.getBlocksPlaced().set(i, placed - 1);
+            }
+        }
+    }
+
+    /**
+     * Rolls back progress for a block that was broken and then replaced
+     *
+     * @param quest The quest to roll back
+     * @param placed The block being placed
+     */
+    public void rollbackBrokenBlock(final Quest quest, final BlockState placed) {
+        final FabricStage stage = (FabricStage) getCurrentStage(quest);
+        if (stage == null || !quest.getOptions().canIgnoreBlockReplace()
+                || stage.getBlocksToBreak().isEmpty()) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        final LinkedList<Short> durability = stage.getBlocksToBreakDurability();
+        for (int i = 0; i < stage.getBlocksToBreak().size(); i++) {
+            final int broken = progress.getBlocksBroken().get(i);
+            if (matchesBlock(placed, stage.getBlocksToBreak().get(i), getBlockDurability(durability, i))
+                    && broken > 0) {
+                progress.getBlocksBroken().set(i, broken - 1);
+            }
+        }
+    }
+
+    /**
+     * Marks item as crafted if Quester has such an objective
+     *
+     * @param quest The quest for which the item is being crafted
+     * @param crafted The item being crafted
+     */
+    public void craftItem(final Quest quest, final ItemStack crafted) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || !stage.containsObjective(ObjectiveType.CRAFT_ITEM)) return;
+        applyItemProgress(quest, crafted, ObjectiveType.CRAFT_ITEM, stage.getItemsToCraft(),
+                getQuestProgressOrDefault(quest).getItemsCrafted());
+    }
+
+    /**
+     * Marks item as smelted if Quester has such an objective
+     *
+     * @param quest The quest for which the item is being smelted
+     * @param smelted The item being smelted
+     */
+    public void smeltItem(final Quest quest, final ItemStack smelted) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || !stage.containsObjective(ObjectiveType.SMELT_ITEM)) return;
+        applyItemProgress(quest, smelted, ObjectiveType.SMELT_ITEM, stage.getItemsToSmelt(),
+                getQuestProgressOrDefault(quest).getItemsSmelted());
+    }
+
+    /**
+     * Marks item as enchanted if Quester has such an objective
+     *
+     * @param quest The quest for which the item is being enchanted
+     * @param enchanted The item being enchanted
+     */
+    public void enchantItem(final Quest quest, final ItemStack enchanted) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || !stage.containsObjective(ObjectiveType.ENCHANT_ITEM)) return;
+        applyItemProgress(quest, enchanted, ObjectiveType.ENCHANT_ITEM, stage.getItemsToEnchant(),
+                getQuestProgressOrDefault(quest).getItemsEnchanted());
+    }
+
+    /**
+     * Marks item as brewed if Quester has such an objective
+     *
+     * @param quest The quest for which the item is being brewed
+     * @param brewed The item being brewed
+     */
+    public void brewItem(final Quest quest, final ItemStack brewed) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || !stage.containsObjective(ObjectiveType.BREW_ITEM)) return;
+        applyItemProgress(quest, brewed, ObjectiveType.BREW_ITEM, stage.getItemsToBrew(),
+                getQuestProgressOrDefault(quest).getItemsBrewed());
+    }
+
+    /**
+     * Marks item as consumed if Quester has such an objective
+     *
+     * @param quest The quest for which the item is being consumed
+     * @param consumed The item being consumed
+     */
+    public void consumeItem(final Quest quest, final ItemStack consumed) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || !stage.containsObjective(ObjectiveType.CONSUME_ITEM)) return;
+        applyItemProgress(quest, consumed, ObjectiveType.CONSUME_ITEM, stage.getItemsToConsume(),
+                getQuestProgressOrDefault(quest).getItemsConsumed());
+    }
+
+    private void applyItemProgress(final Quest quest, final ItemStack item, final ObjectiveType type,
+            final LinkedList<?> goals, final LinkedList<Integer> progress) {
+        if (goals == null || progress == null) return;
+        for (int i = 0; i < goals.size(); i++) {
+            final Object goal = goals.get(i);
+            if (!(goal instanceof ItemStack) || !FabricItemUtil.matches(item, (ItemStack) goal)) continue;
+            final int goalAmount = Math.max(1, ((ItemStack) goal).getCount());
+            firePreUpdateObjective(quest, type, i);
+            final int before = progress.get(i);
+            final int after = Math.min(item.getCount() + before, goalAmount);
+            progress.set(i, after);
+            firePostUpdateObjective(quest, type, i);
+            if (before < goalAmount && after >= goalAmount) {
+                finishObjective(quest, new FabricObjective(type, null, after, (ItemStack) goal), i);
+            }
+            checkQuest(quest);
+        }
+    }
+
+    /**
+     * Marks mob as killed if Quester has such an objective
+     *
+     * @param quest The quest for which the mob is being killed
+     * @param killedLocation The location of the killed mob
+     * @param entityType The type of the killed mob
+     */
+    public void killMob(final Quest quest, final FabricLocation killedLocation, final EntityType<?> entityType) {
+        if (entityType == null) return;
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getMobsToKill().isEmpty()) return;
+        boolean matched = false;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        for (int i = 0; i < stage.getMobsToKill().size(); i++) {
+            if (!matchesEntityType(stage.getMobsToKill().get(i), entityType)) continue;
+            if (!isWithinKillLocation(stage, i, killedLocation)) continue;
+            final int goal = (stage.getMobNumToKill() != null && stage.getMobNumToKill().size() > i)
+                    ? stage.getMobNumToKill().get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
+            final int before = progress.getMobNumKilled().get(i);
+            progress.getMobNumKilled().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
+            if (before < goal && progress.getMobNumKilled().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.KILL_MOB, null,
+                        progress.getMobNumKilled().get(i).intValue(), goal), i);
+            }
+            matched = true;
+        }
+        if (matched) checkQuest(quest);
+    }
+
+    /**
+     * Marks NPC as killed if Quester has such an objective
+     *
+     * @param quest The quest for which the NPC is being killed
+     * @param npc UUID of the killed NPC
+     */
+    public void killNPC(final Quest quest, final UUID npc) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getNpcsToKill().isEmpty()) return;
+        boolean matched = false;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        for (int i = 0; i < stage.getNpcsToKill().size(); i++) {
+            if (!stage.getNpcsToKill().get(i).equals(npc)) continue;
+            final int goal = (stage.getNpcNumToKill() != null && stage.getNpcNumToKill().size() > i)
+                    ? stage.getNpcNumToKill().get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.KILL_NPC, i);
+            final int before = progress.getNpcsNumKilled().get(i);
+            progress.getNpcsNumKilled().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.KILL_NPC, i);
+            if (before < goal && progress.getNpcsNumKilled().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.KILL_NPC, null,
+                        progress.getNpcsNumKilled().get(i).intValue(), goal), i);
+            }
+            matched = true;
+        }
+        if (matched) checkQuest(quest);
+    }
+
+    /**
+     * Marks player as killed if Quester has such an objective
+     *
+     * @param quest The quest for which the player is being killed
+     */
+    public void killPlayer(final Quest quest) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getPlayersToKill() == null || stage.getPlayersToKill() <= 0) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        firePreUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
+        final int before = progress.getPlayersKilled();
+        progress.setPlayersKilled(before + 1);
+        firePostUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
+        if (before < stage.getPlayersToKill() && progress.getPlayersKilled() >= stage.getPlayersToKill()) {
+            finishObjective(quest, new FabricObjective(ObjectiveType.KILL_PLAYER, null,
+                    progress.getPlayersKilled(), stage.getPlayersToKill().intValue()), 0);
+        }
+        checkQuest(quest);
+    }
+
+    /**
+     * Marks cow as milked if Quester has such an objective
+     *
+     * @param quest The quest for which the cow is being milked
+     */
+    public void milkCow(final Quest quest) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getCowsToMilk() == null || stage.getCowsToMilk() <= 0) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        firePreUpdateObjective(quest, ObjectiveType.MILK_COW, 0);
+        final int before = progress.getCowsMilked();
+        progress.setCowsMilked(before + 1);
+        firePostUpdateObjective(quest, ObjectiveType.MILK_COW, 0);
+        if (before < stage.getCowsToMilk() && progress.getCowsMilked() >= stage.getCowsToMilk()) {
+            finishObjective(quest, new FabricObjective(ObjectiveType.MILK_COW, null,
+                    progress.getCowsMilked(), stage.getCowsToMilk().intValue()), 0);
+        }
+        checkQuest(quest);
+    }
+
+    /**
+     * Marks fish as caught if Quester has such an objective
+     *
+     * @param quest The quest for which the fish is being caught
+     */
+    public void catchFish(final Quest quest) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getFishToCatch() == null || stage.getFishToCatch() <= 0) return;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        firePreUpdateObjective(quest, ObjectiveType.CATCH_FISH, 0);
+        final int before = progress.getFishCaught();
+        progress.setFishCaught(before + 1);
+        firePostUpdateObjective(quest, ObjectiveType.CATCH_FISH, 0);
+        if (before < stage.getFishToCatch() && progress.getFishCaught() >= stage.getFishToCatch()) {
+            finishObjective(quest, new FabricObjective(ObjectiveType.CATCH_FISH, null,
+                    progress.getFishCaught(), stage.getFishToCatch().intValue()), 0);
+        }
+        checkQuest(quest);
+    }
+
+    /**
+     * Marks mob as tamed if Quester has such an objective
+     *
+     * @param quest The quest for which the mob is being tamed
+     * @param entityType The type of the tamed mob
+     */
+    public void tameMob(final Quest quest, final EntityType<?> entityType) {
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getMobsToTame().isEmpty()) return;
+        boolean matched = false;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        for (int i = 0; i < stage.getMobsToTame().size(); i++) {
+            if (!matchesEntityType(stage.getMobsToTame().get(i), entityType)) continue;
+            final int goal = (stage.getMobNumToTame() != null && stage.getMobNumToTame().size() > i)
+                    ? stage.getMobNumToTame().get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.TAME_MOB, i);
+            final int before = progress.getMobsTamed().get(i);
+            progress.getMobsTamed().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.TAME_MOB, i);
+            if (before < goal && progress.getMobsTamed().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.TAME_MOB, null,
+                        progress.getMobsTamed().get(i).intValue(), goal), i);
+            }
+            matched = true;
+        }
+        if (matched) checkQuest(quest);
+    }
+
+    /**
+     * Marks sheep as sheared if Quester has such an objective
+     *
+     * @param quest The quest for which the sheep is being sheared
+     * @param color The color of the sheared sheep
+     */
+    public void shearSheep(final Quest quest, final DyeColor color) {
+        if (color == null) return;
+        final Stage stage = getCurrentStage(quest);
+        if (stage == null || stage.getSheepToShear().isEmpty()) return;
+        boolean matched = false;
+        final QuestProgress progress = getQuestProgressOrDefault(quest);
+        for (int i = 0; i < stage.getSheepToShear().size(); i++) {
+            if (stage.getSheepToShear().get(i) != color) continue;
+            final int goal = (stage.getSheepNumToShear() != null && stage.getSheepNumToShear().size() > i)
+                    ? stage.getSheepNumToShear().get(i) : 1;
+            firePreUpdateObjective(quest, ObjectiveType.SHEAR_SHEEP, i);
+            final int before = progress.getSheepSheared().get(i);
+            progress.getSheepSheared().set(i, before + 1);
+            firePostUpdateObjective(quest, ObjectiveType.SHEAR_SHEEP, i);
+            if (before < goal && progress.getSheepSheared().get(i) >= goal) {
+                finishObjective(quest, new FabricObjective(ObjectiveType.SHEAR_SHEEP, null,
+                        progress.getSheepSheared().get(i).intValue(), goal), i);
+            }
+            matched = true;
+        }
+        if (matched) checkQuest(quest);
+    }
+
+    private boolean matchesBlock(final BlockState state, final Object goal, final short durability) {
+        if (state == null || goal == null) return false;
+        final Block block = resolveGoalBlock(goal);
+        return block != null && state.getBlock() == block && getBlockDurability(state) == durability;
+    }
+
+    private Block resolveGoalBlock(final Object goal) {
+        final String name = goal.toString();
+        Block block = blockById(name);
+        if (block != null) return block;
+        if (name.startsWith("{")) {
+            try {
+                final JsonObject json = JsonParser.parseString(name).getAsJsonObject();
+                if (json.has("id") && json.get("id").isJsonPrimitive()) {
+                    block = blockById(json.get("id").getAsString());
+                    if (block != null) return block;
+                }
+            } catch (final Exception ignored) {
+            }
+        }
+        final ItemStack goalStack = FabricItemUtil.readItemStack(name);
+        if (goalStack.isEmpty()) return null;
+        final Block itemBlock = Block.byItem(goalStack.getItem());
+        return itemBlock == Blocks.AIR ? null : itemBlock;
+    }
+
+    private Block blockById(final String name) {
+        final Identifier id = Identifier.tryParse(name.toLowerCase(Locale.ROOT));
+        if (id == null) return null;
+        final Block block = BuiltInRegistries.BLOCK.getValue(id);
+        return block == Blocks.AIR ? null : block;
+    }
+
+    private short getBlockDurability(final BlockState state) {
+        for (final Property<?> property : state.getProperties()) {
+            if (property instanceof IntegerProperty && property.getName().equals("age")) {
+                return (short) (int) state.getValue((IntegerProperty) property);
+            }
+        }
+        for (final Property<?> property : state.getProperties()) {
+            if (property instanceof BooleanProperty && property.getName().equals("powered")) {
+                return (short) (state.getValue((BooleanProperty) property) ? 1 : 0);
+            }
+        }
+        return 0;
+    }
+
+    private short getBlockDurability(final LinkedList<Short> durability, final int index) {
+        if (durability == null || index >= durability.size() || durability.get(index) == null) {
+            return 0;
+        }
+        final short value = durability.get(index);
+        return value < 0 ? 0 : value;
+    }
+
+    private boolean matchesEntityType(final Object goal, final EntityType<?> type) {
+        if (goal == null || type == null) return false;
+        if (goal instanceof EntityType<?>) return goal == type;
+        if (goal instanceof String) {
+            return FabricMiscUtil.getProperMobType((String) goal) == type;
+        }
+        return false;
+    }
+
+    private boolean isWithinKillLocation(final Stage stage, final int index, final FabricLocation killedLocation) {
+        if (stage.getLocationsToKillWithin() == null || stage.getLocationsToKillWithin().isEmpty()) return true;
+        if (stage.getLocationsToKillWithin().size() <= index) return true;
+        final FabricLocation goal = ((FabricStage) stage).getLocationsToKillWithin().get(index);
+        if (goal == null || goal.getWorld() == null || killedLocation == null || killedLocation.getWorld() == null) {
+            return true;
+        }
+        if (!goal.getWorld().dimension().identifier()
+                .equals(killedLocation.getWorld().dimension().identifier())) {
+            return false;
+        }
+        final int radius = (stage.getRadiiToKillWithin() != null && stage.getRadiiToKillWithin().size() > index)
+                ? stage.getRadiiToKillWithin().get(index) : 0;
+        return killedLocation.getX() < goal.getX() + radius && killedLocation.getX() > goal.getX() - radius
+                && killedLocation.getZ() < goal.getZ() + radius && killedLocation.getZ() > goal.getZ() - radius
+                && killedLocation.getY() < goal.getY() + radius && killedLocation.getY() > goal.getY() - radius;
     }
 
     /**

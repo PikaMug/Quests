@@ -17,10 +17,12 @@ import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.AnsiUtil;
 import me.pikamug.quests.util.FabricLang;
+import me.pikamug.quests.util.FabricMiscUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -78,10 +80,31 @@ public abstract class FabricQuestsSubCommand {
             return true;
         }
         final FabricDependencies dependencies = FabricQuestsPlugin.getInstance().getDependencies();
-        if (!dependencies.hasLuckPerms()) {
+        if (dependencies.hasLuckPerms()) {
+            return dependencies.hasPermission(player.getUUID(), permission);
+        }
+        if (FabricMiscUtil.hasPermission(player, PermissionLevel.GAMEMASTERS)) {
             return true;
         }
-        return dependencies.hasPermission(player.getUUID(), permission);
+        return isDefaultPermission(permission);
+    }
+
+    /**
+     * Resolves the bukkit plugin.yml permission default when no permission provider is present.
+     * Player-facing nodes default to true while admin, editor and mode nodes default to op.
+     */
+    private static boolean isDefaultPermission(final String permission) {
+        if (permission == null) {
+            return false;
+        }
+        if (permission.equals("quests.mode.trial")) {
+            return false;
+        }
+        return !permission.startsWith("quests.admin")
+                && !permission.startsWith("quests.editor")
+                && !permission.startsWith("quests.actions")
+                && !permission.startsWith("quests.conditions")
+                && !permission.startsWith("quests.events");
     }
 
     /**

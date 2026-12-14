@@ -83,16 +83,8 @@ public abstract class FabricNpcListener {
             final Stage stage = quester.getCurrentStage(quest);
             if (stage == null) continue;
 
-            if (!stage.getNpcsToKill().isEmpty()) {
-                boolean matched = false;
-                for (int i = 0; i < stage.getNpcsToKill().size(); i++) {
-                    if (npcUuid.equals(stage.getNpcsToKill().get(i))) {
-                        quester.getQuestProgressOrDefault(quest).getNpcsNumKilled().set(i,
-                                quester.getQuestProgressOrDefault(quest).getNpcsNumKilled().get(i) + 1);
-                        matched = true;
-                    }
-                }
-                if (matched) quester.checkQuest(quest);
+            if (stage.getNpcsToKill().contains(npcUuid)) {
+                quester.killNPC(quest, npcUuid);
             }
         }
     }

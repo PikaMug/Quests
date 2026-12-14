@@ -14,7 +14,6 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.actions.Action;
 import me.pikamug.quests.actions.FabricAction;
 import me.pikamug.quests.dependencies.FabricDependencies;
-import me.pikamug.quests.dependencies.accessor.FabricEconomyCraftAccessor;
 import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
 import me.pikamug.quests.events.quest.FabricQuestUpdateCompassEvent;
 import me.pikamug.quests.events.quester.FabricQuesterPostChangeStageEvent;
@@ -54,6 +53,7 @@ import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.sheep.Sheep;
@@ -592,10 +592,9 @@ public class FabricQuest implements Quest {
             return false;
         }
         final Quester quester = plugin.getQuester(player.getUniqueId());
-        if (requirements.getMoney() != 0) {
-            final FabricEconomyCraftAccessor economy = FabricQuestsPlugin.getInstance().getDependencies()
-                    .getEconomyCraftEconomy();
-            if (economy != null && economy.getBalance(quester.getUUID()) < requirements.getMoney()) {
+        if (requirements.getMoney() != 0 && plugin.getDependencies().getEconomyCraftEconomy() != null) {
+            if (plugin.getDependencies().getEconomyCraftEconomy().getBalance(quester.getUUID())
+                    < requirements.getMoney()) {
                 return false;
             }
         }
@@ -622,20 +621,25 @@ public class FabricQuest implements Quest {
         }
         if (player.isOnline()) {
             final ServerPlayer p = plugin.getServer().getPlayerList().getPlayer(quester.getUUID());
+            if (p == null) {
+                plugin.getPluginLogger().severe("Online player was false. UUID: " + quester.getUUID());
+                return false;
+            }
             if (p.totalExperience < requirements.getExp()) {
                 return false;
             }
             if (requirements.getItems() != null && !requirements.getItems().isEmpty()) {
+                final SimpleContainer fakeInv = FabricInventoryUtil.cloneInventory(p);
                 for (final ItemStack is : requirements.getItems()) {
-                    if (FabricInventoryUtil.canRemoveItem(p, is)) {
-                        FabricInventoryUtil.removeItem(p, is);
+                    if (FabricInventoryUtil.canRemoveItem(fakeInv, is)) {
+                        FabricInventoryUtil.removeItem(fakeInv, is);
                     } else {
                         return false;
                     }
                 }
             }
-            for (final String perm : requirements.getPermissions()) {
-                if (!FabricQuestsPlugin.getInstance().getDependencies().hasPermission(quester.getUUID(), perm)) {
+            for (final String s : requirements.getPermissions()) {
+                if (!FabricQuestsPlugin.getInstance().getDependencies().hasPermission(quester.getUUID(), s)) {
                     return false;
                 }
             }

@@ -15,11 +15,10 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.enums.ObjectiveType;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.Quest;
-import me.pikamug.quests.quests.components.FabricObjective;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.tasks.FabricScheduler;
+import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -79,6 +78,7 @@ public class FabricEntityListener {
         final ServerPlayer player = resolveKillerPlayer(level, killer);
         if (player == null || victim.getUUID().equals(player.getUUID())) return;
         final FabricQuester quester = plugin.getQuester(player.getUUID());
+        final FabricLocation killedLocation = new FabricLocation(level, victim.getX(), victim.getY(), victim.getZ());
         final Set<String> dispatchedNpcQuestIDs = new HashSet<>();
         final Set<String> dispatchedPlayerQuestIDs = new HashSet<>();
         final Set<String> dispatchedMobQuestIDs = new HashSet<>();
@@ -91,165 +91,54 @@ public class FabricEntityListener {
 
             if (stage.getNpcsToKill().contains(victim.getUUID())
                     || plugin.getDependencies().isNpc(victim.getUUID())) {
-                boolean matched = false;
-                for (int i = 0; i < stage.getNpcsToKill().size(); i++) {
-                    if (stage.getNpcsToKill().get(i).equals(victim.getUUID())) {
-                        final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-                        final int goal = (stage.getNpcNumToKill() != null && stage.getNpcNumToKill().size() > i)
-                                ? stage.getNpcNumToKill().get(i) : 1;
-                        quester.firePreUpdateObjective(quest, ObjectiveType.KILL_NPC, i);
-                        final int before = progress.getNpcsNumKilled().get(i);
-                        progress.getNpcsNumKilled().set(i, before + 1);
-                        quester.firePostUpdateObjective(quest, ObjectiveType.KILL_NPC, i);
-                        if (before < goal && progress.getNpcsNumKilled().get(i) >= goal) {
-                            quester.finishObjective(quest, new FabricObjective(ObjectiveType.KILL_NPC, null,
-                                    progress.getNpcsNumKilled().get(i).intValue(), goal), i);
-                        }
-                        matched = true;
-                    }
+                if (stage.getNpcsToKill().contains(victim.getUUID())) {
+                    quester.killNPC(quest, victim.getUUID());
                 }
-                if (matched) quester.checkQuest(quest);
                 dispatchNpcKill(quester, quest, victim, dispatchedNpcQuestIDs);
                 continue;
             }
 
             if (victim instanceof ServerPlayer && stage.getPlayersToKill() != null
                     && stage.getPlayersToKill() > 0) {
-                final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-                quester.firePreUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
-                final int beforeKill = progress.getPlayersKilled();
-                progress.setPlayersKilled(beforeKill + 1);
-                quester.firePostUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
-                if (beforeKill < stage.getPlayersToKill()
-                        && progress.getPlayersKilled() >= stage.getPlayersToKill()) {
-                    quester.finishObjective(quest, new FabricObjective(ObjectiveType.KILL_PLAYER, null,
-                            progress.getPlayersKilled(), stage.getPlayersToKill().intValue()), 0);
-                }
-                quester.checkQuest(quest);
+                quester.killPlayer(quest);
                 dispatchPlayerKill(quester, quest, dispatchedPlayerQuestIDs);
                 continue;
             }
 
             if (!stage.getMobsToKill().isEmpty()) {
-                boolean matched = false;
-                for (int i = 0; i < stage.getMobsToKill().size(); i++) {
-                    if (matchesEntityType(stage.getMobsToKill().get(i), victim.getType())
-                            && isWithinKillLocation(stage, i, victim.getX(), victim.getY(), victim.getZ(), level)) {
-                        final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-                        final int goal = (stage.getMobNumToKill() != null && stage.getMobNumToKill().size() > i)
-                                ? stage.getMobNumToKill().get(i) : 1;
-                        quester.firePreUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
-                        final int before = progress.getMobNumKilled().get(i);
-                        progress.getMobNumKilled().set(i, before + 1);
-                        quester.firePostUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
-                        if (before < goal && progress.getMobNumKilled().get(i) >= goal) {
-                            quester.finishObjective(quest, new FabricObjective(ObjectiveType.KILL_MOB, null,
-                                    progress.getMobNumKilled().get(i).intValue(), goal), i);
-                        }
-                        matched = true;
-                    }
-                }
-                if (matched) quester.checkQuest(quest);
-                dispatchMobKill(quester, quest, victim, level, dispatchedMobQuestIDs);
+                quester.killMob(quest, killedLocation, victim.getType());
+                dispatchMobKill(quester, quest, victim, killedLocation, dispatchedMobQuestIDs);
             }
         }
     }
 
-    private void dispatchMobKill(FabricQuester quester, Quest quest, LivingEntity victim, ServerLevel level,
-            Set<String> dispatchedQuestIDs) {
-        dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, ObjectiveType.KILL_MOB, (q, cq) -> {
+    private void dispatchMobKill(FabricQuester quester, Quest quest, LivingEntity victim,
+            FabricLocation killedLocation, Set<String> dispatchedQuestIDs) {
+        dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, ObjectiveType.KILL_MOB,
+                (q, cq) -> {
             if (dispatchedQuestIDs.contains(cq.getId())) return null;
-            final Stage qStage = q.getCurrentStage(cq);
-            if (qStage == null || qStage.getMobsToKill().isEmpty()) return null;
-            final me.pikamug.quests.player.QuestProgress qProgress = q.getQuestProgressOrDefault(cq);
-            for (int i = 0; i < qStage.getMobsToKill().size(); i++) {
-                if (!matchesEntityType(qStage.getMobsToKill().get(i), victim.getType())) continue;
-                if (!isWithinKillLocation(qStage, i, victim.getX(), victim.getY(), victim.getZ(), level)) continue;
-                if (qProgress.getMobNumKilled().size() <= i) continue;
-                final int qGoal = (qStage.getMobNumToKill() != null && qStage.getMobNumToKill().size() > i)
-                        ? qStage.getMobNumToKill().get(i) : 1;
-                ((FabricQuester) q).firePreUpdateObjective(cq, ObjectiveType.KILL_MOB, i);
-                final int qBefore = qProgress.getMobNumKilled().get(i);
-                qProgress.getMobNumKilled().set(i, Math.min(qBefore + 1, qGoal));
-                ((FabricQuester) q).firePostUpdateObjective(cq, ObjectiveType.KILL_MOB, i);
-                if (qBefore < qGoal && qProgress.getMobNumKilled().get(i) >= qGoal) {
-                    ((FabricQuester) q).finishObjective(cq, new FabricObjective(ObjectiveType.KILL_MOB, null,
-                            qProgress.getMobNumKilled().get(i).intValue(), qGoal), i);
-                }
-                if (q.testComplete(cq)) q.checkQuest(cq);
-            }
+            ((FabricQuester) q).killMob(cq, killedLocation, victim.getType());
             return null;
         }));
     }
 
     private void dispatchNpcKill(FabricQuester quester, Quest quest, LivingEntity victim,
             Set<String> dispatchedQuestIDs) {
-        dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, ObjectiveType.KILL_NPC, (q, cq) -> {
+        dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, ObjectiveType.KILL_NPC,
+                (q, cq) -> {
             if (dispatchedQuestIDs.contains(cq.getId())) return null;
-            final Stage qStage = q.getCurrentStage(cq);
-            if (qStage == null || qStage.getNpcsToKill().isEmpty()) return null;
-            final me.pikamug.quests.player.QuestProgress qProgress = q.getQuestProgressOrDefault(cq);
-            for (int i = 0; i < qStage.getNpcsToKill().size(); i++) {
-                if (!qStage.getNpcsToKill().get(i).equals(victim.getUUID())) continue;
-                if (qProgress.getNpcsNumKilled().size() <= i) continue;
-                final int qGoal = (qStage.getNpcNumToKill() != null && qStage.getNpcNumToKill().size() > i)
-                        ? qStage.getNpcNumToKill().get(i) : 1;
-                ((FabricQuester) q).firePreUpdateObjective(cq, ObjectiveType.KILL_NPC, i);
-                final int qBefore = qProgress.getNpcsNumKilled().get(i);
-                qProgress.getNpcsNumKilled().set(i, Math.min(qBefore + 1, qGoal));
-                ((FabricQuester) q).firePostUpdateObjective(cq, ObjectiveType.KILL_NPC, i);
-                if (qBefore < qGoal && qProgress.getNpcsNumKilled().get(i) >= qGoal) {
-                    ((FabricQuester) q).finishObjective(cq, new FabricObjective(ObjectiveType.KILL_NPC, null,
-                            qProgress.getNpcsNumKilled().get(i).intValue(), qGoal), i);
-                }
-                if (q.testComplete(cq)) q.checkQuest(cq);
-            }
+            ((FabricQuester) q).killNPC(cq, victim.getUUID());
             return null;
         }));
     }
 
     private void dispatchPlayerKill(FabricQuester quester, Quest quest, Set<String> dispatchedQuestIDs) {
-        dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, ObjectiveType.KILL_PLAYER, (q, cq) -> {
+        dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, ObjectiveType.KILL_PLAYER,
+                (q, cq) -> {
             if (dispatchedQuestIDs.contains(cq.getId())) return null;
-            final Stage qStage = q.getCurrentStage(cq);
-            if (qStage == null || qStage.getPlayersToKill() == null || qStage.getPlayersToKill() <= 0) return null;
-            final me.pikamug.quests.player.QuestProgress qProgress = q.getQuestProgressOrDefault(cq);
-            ((FabricQuester) q).firePreUpdateObjective(cq, ObjectiveType.KILL_PLAYER, 0);
-            final int qBefore = qProgress.getPlayersKilled();
-            qProgress.setPlayersKilled(Math.min(qBefore + 1, qStage.getPlayersToKill()));
-            ((FabricQuester) q).firePostUpdateObjective(cq, ObjectiveType.KILL_PLAYER, 0);
-            if (qBefore < qStage.getPlayersToKill() && qProgress.getPlayersKilled() >= qStage.getPlayersToKill()) {
-                ((FabricQuester) q).finishObjective(cq, new FabricObjective(ObjectiveType.KILL_PLAYER, null,
-                        qProgress.getPlayersKilled(), qStage.getPlayersToKill().intValue()), 0);
-            }
-            if (q.testComplete(cq)) q.checkQuest(cq);
+            ((FabricQuester) q).killPlayer(cq);
             return null;
         }));
-    }
-
-    private boolean isWithinKillLocation(Stage stage, int index, double x, double y, double z, ServerLevel level) {
-        if (stage.getLocationsToKillWithin() == null || stage.getLocationsToKillWithin().isEmpty()) return true;
-        if (stage.getLocationsToKillWithin().size() <= index) return true;
-        final Object locObj = stage.getLocationsToKillWithin().get(index);
-        if (locObj == null) return true;
-        // Parse "world:x,y,z" format (same as reach-location objectives)
-        final String[] loc = locObj.toString().split(":");
-        if (loc.length < 2) return true;
-        final String[] coords = loc[1].split(",");
-        if (coords.length < 3) return true;
-        final int radius = (stage.getRadiiToKillWithin() != null && stage.getRadiiToKillWithin().size() > index)
-                ? stage.getRadiiToKillWithin().get(index) : 0;
-        try {
-            final double lx = Double.parseDouble(coords[0]);
-            final double ly = Double.parseDouble(coords[1]);
-            final double lz = Double.parseDouble(coords[2]);
-            if (!level.dimension().identifier().getPath().equalsIgnoreCase(loc[0])) return false;
-            return x < lx + radius && x > lx - radius
-                    && z < lz + radius && z > lz - radius
-                    && y < ly + radius && y > ly - radius;
-        } catch (final NumberFormatException e) {
-            return true;
-        }
     }
 
     private ServerPlayer resolveKillerPlayer(ServerLevel level, Entity killer) {
@@ -277,15 +166,6 @@ public class FabricEntityListener {
         return null;
     }
 
-    private boolean matchesEntityType(final Object goal, final EntityType<?> type) {
-        if (goal == null || type == null) return false;
-        if (goal instanceof EntityType<?>) return goal == type;
-        if (goal instanceof String) {
-            return FabricMiscUtil.getProperMobType((String) goal) == type;
-        }
-        return false;
-    }
-
     private void deferredMilkCheck(ServerPlayer player, Level level, Entity entity) {
         final UUID playerId = player.getUUID();
         FabricScheduler.runLater(() -> {
@@ -308,31 +188,16 @@ public class FabricEntityListener {
             if (quester.getCurrentQuests().containsKey(quest)
                     && quester.getCurrentStage(quest) != null
                     && quester.getCurrentStage(quest).containsObjective(type)) {
-                applyMilkProgress(quester, quest);
+                quester.milkCow(quest);
             }
 
             dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, type, (q, cq) -> {
                 if (!dispatchedQuestIDs.contains(cq.getId())) {
-                    applyMilkProgress((FabricQuester) q, cq);
+                    ((FabricQuester) q).milkCow(cq);
                 }
                 return null;
             }));
         }
-    }
-
-    private void applyMilkProgress(FabricQuester quester, Quest quest) {
-        final Stage stage = quester.getCurrentStage(quest);
-        if (stage == null || stage.getCowsToMilk() == null || stage.getCowsToMilk() <= 0) return;
-        final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-        quester.firePreUpdateObjective(quest, ObjectiveType.MILK_COW, 0);
-        final int beforeMilk = progress.getCowsMilked();
-        progress.setCowsMilked(beforeMilk + 1);
-        quester.firePostUpdateObjective(quest, ObjectiveType.MILK_COW, 0);
-        if (beforeMilk < stage.getCowsToMilk() && progress.getCowsMilked() >= stage.getCowsToMilk()) {
-            quester.finishObjective(quest, new FabricObjective(ObjectiveType.MILK_COW, null,
-                    progress.getCowsMilked(), stage.getCowsToMilk().intValue()), 0);
-        }
-        quester.checkQuest(quest);
     }
 
     private void onFishingCatch(ServerPlayer player) {
@@ -345,31 +210,16 @@ public class FabricEntityListener {
             if (quester.getCurrentQuests().containsKey(quest)
                     && quester.getCurrentStage(quest) != null
                     && quester.getCurrentStage(quest).containsObjective(type)) {
-                applyFishingProgress(quester, quest);
+                quester.catchFish(quest);
             }
 
             dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, type, (q, cq) -> {
                 if (!dispatchedQuestIDs.contains(cq.getId())) {
-                    applyFishingProgress((FabricQuester) q, cq);
+                    ((FabricQuester) q).catchFish(cq);
                 }
                 return null;
             }));
         }
-    }
-
-    private void applyFishingProgress(FabricQuester quester, Quest quest) {
-        final Stage stage = quester.getCurrentStage(quest);
-        if (stage == null || stage.getFishToCatch() == null || stage.getFishToCatch() <= 0) return;
-        final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-        quester.firePreUpdateObjective(quest, ObjectiveType.CATCH_FISH, 0);
-        final int beforeFish = progress.getFishCaught();
-        progress.setFishCaught(beforeFish + 1);
-        quester.firePostUpdateObjective(quest, ObjectiveType.CATCH_FISH, 0);
-        if (beforeFish < stage.getFishToCatch() && progress.getFishCaught() >= stage.getFishToCatch()) {
-            quester.finishObjective(quest, new FabricObjective(ObjectiveType.CATCH_FISH, null,
-                    progress.getFishCaught(), stage.getFishToCatch().intValue()), 0);
-        }
-        quester.checkQuest(quest);
     }
 
     private void deferredShearCheck(ServerPlayer player, Level level, Entity entity) {
@@ -399,40 +249,16 @@ public class FabricEntityListener {
             if (quester.getCurrentQuests().containsKey(quest)
                     && quester.getCurrentStage(quest) != null
                     && quester.getCurrentStage(quest).containsObjective(type)) {
-                applySheepProgress(quester, quest, color);
+                quester.shearSheep(quest, color);
             }
 
             dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, type, (q, cq) -> {
                 if (!dispatchedQuestIDs.contains(cq.getId())) {
-                    applySheepProgress((FabricQuester) q, cq, color);
+                    ((FabricQuester) q).shearSheep(cq, color);
                 }
                 return null;
             }));
         }
-    }
-
-    private void applySheepProgress(FabricQuester quester, Quest quest, DyeColor color) {
-        final Stage stage = quester.getCurrentStage(quest);
-        if (stage == null || stage.getSheepToShear().isEmpty()) return;
-        boolean matched = false;
-        for (int i = 0; i < stage.getSheepToShear().size(); i++) {
-            final DyeColor goal = (DyeColor) stage.getSheepToShear().get(i);
-            if (goal != null && goal == color) {
-                final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-                final int shearGoal = (stage.getSheepNumToShear() != null && stage.getSheepNumToShear().size() > i)
-                        ? stage.getSheepNumToShear().get(i) : 1;
-                quester.firePreUpdateObjective(quest, ObjectiveType.SHEAR_SHEEP, i);
-                final int before = progress.getSheepSheared().get(i);
-                progress.getSheepSheared().set(i, before + 1);
-                quester.firePostUpdateObjective(quest, ObjectiveType.SHEAR_SHEEP, i);
-                if (before < shearGoal && progress.getSheepSheared().get(i) >= shearGoal) {
-                    quester.finishObjective(quest, new FabricObjective(ObjectiveType.SHEAR_SHEEP, null,
-                            progress.getSheepSheared().get(i).intValue(), shearGoal), i);
-                }
-                matched = true;
-            }
-        }
-        if (matched) quester.checkQuest(quest);
     }
 
     private void deferredTameCheck(ServerPlayer player, Level level, Entity entity) {
@@ -464,38 +290,15 @@ public class FabricEntityListener {
             if (quester.getCurrentQuests().containsKey(quest)
                     && quester.getCurrentStage(quest) != null
                     && quester.getCurrentStage(quest).containsObjective(objectiveType)) {
-                applyTameProgress(quester, quest, type);
+                quester.tameMob(quest, type);
             }
 
             dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, objectiveType, (q, cq) -> {
                 if (!dispatchedQuestIDs.contains(cq.getId())) {
-                    applyTameProgress((FabricQuester) q, cq, type);
+                    ((FabricQuester) q).tameMob(cq, type);
                 }
                 return null;
             }));
         }
-    }
-
-    private void applyTameProgress(FabricQuester quester, Quest quest, EntityType<?> type) {
-        final Stage stage = quester.getCurrentStage(quest);
-        if (stage == null || stage.getMobsToTame().isEmpty()) return;
-        boolean matched = false;
-        for (int i = 0; i < stage.getMobsToTame().size(); i++) {
-            if (matchesEntityType(stage.getMobsToTame().get(i), type)) {
-                final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-                final int goal = (stage.getMobNumToTame() != null && stage.getMobNumToTame().size() > i)
-                        ? stage.getMobNumToTame().get(i) : 1;
-                quester.firePreUpdateObjective(quest, ObjectiveType.TAME_MOB, i);
-                final int before = progress.getMobsTamed().get(i);
-                progress.getMobsTamed().set(i, before + 1);
-                quester.firePostUpdateObjective(quest, ObjectiveType.TAME_MOB, i);
-                if (before < goal && progress.getMobsTamed().get(i) >= goal) {
-                    quester.finishObjective(quest, new FabricObjective(ObjectiveType.TAME_MOB, null,
-                            progress.getMobsTamed().get(i).intValue(), goal), i);
-                }
-                matched = true;
-            }
-        }
-        if (matched) quester.checkQuest(quest);
     }
 }

@@ -609,6 +609,9 @@ public class BukkitQuest implements Quest {
      * @return true if all Requirements have been met
      */
     public boolean testRequirements(final OfflinePlayer player) {
+        if (player == null || requirements == null) {
+            return false;
+        }
         final Quester quester = plugin.getQuester(player.getUniqueId());
         if (requirements.getMoney() != 0 && plugin.getDependencies().getVaultEconomy() != null) {
             if (plugin.getDependencies().getVaultEconomy().getBalance(player) < requirements.getMoney()) {
@@ -659,12 +662,14 @@ public class BukkitQuest implements Quest {
             if (p.getTotalExperience() < requirements.getExp()) {
                 return false;
             }
-            final Inventory fakeInv = BukkitInventoryUtil.cloneInventory(p);
-            for (final ItemStack is : requirements.getItems()) {
-                if (BukkitInventoryUtil.canRemoveItem(fakeInv, is)) {
-                    BukkitInventoryUtil.removeItem(fakeInv, is);
-                } else {
-                    return false;
+            if (requirements.getItems() != null && !requirements.getItems().isEmpty()) {
+                final Inventory fakeInv = BukkitInventoryUtil.cloneInventory(p);
+                for (final ItemStack is : requirements.getItems()) {
+                    if (BukkitInventoryUtil.canRemoveItem(fakeInv, is)) {
+                        BukkitInventoryUtil.removeItem(fakeInv, is);
+                    } else {
+                        return false;
+                    }
                 }
             }
             for (final String s : requirements.getPermissions()) {

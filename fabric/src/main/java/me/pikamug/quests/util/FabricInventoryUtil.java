@@ -11,6 +11,7 @@
 package me.pikamug.quests.util;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -112,6 +113,78 @@ public class FabricInventoryUtil {
         if (found < amount) return false;
         for (int i = 0; i < used; i++) {
             player.getInventory().getItem(slots[i]).shrink(counts[i]);
+        }
+        return true;
+    }
+
+    /**
+     * Clones a player's inventory into a detached container, so requirement checks can
+     * consume items without affecting the real inventory.
+     *
+     * @param player Player whose inventory is cloned
+     * @return A copy of the player's inventory
+     */
+    public static SimpleContainer cloneInventory(final ServerPlayer player) {
+        final int size = player.getInventory().getContainerSize();
+        final SimpleContainer clone = new SimpleContainer(size);
+        for (int i = 0; i < size; i++) {
+            final ItemStack stack = player.getInventory().getItem(i);
+            clone.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
+        }
+        return clone;
+    }
+
+    /**
+     * Whether an item can be removed from a cloned inventory.
+     *
+     * @param inventory Inventory to check
+     * @param item Item with amount for removal
+     * @return true if possible
+     */
+    public static boolean canRemoveItem(final SimpleContainer inventory, final ItemStack item) {
+        if (inventory == null || item == null || item.isEmpty()) return false;
+        final int amount = item.getCount();
+        int foundAmount = 0;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            final ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && FabricItemUtil.compareItems(item, stack, true) == 0) {
+                foundAmount += stack.getCount();
+                if (foundAmount >= amount) {
+                    return true;
+                }
+            }
+        }
+        return foundAmount == amount;
+    }
+
+    /**
+     * Removes an item from a cloned inventory.
+     *
+     * @param inventory Inventory to remove from
+     * @param item Item with amount to remove
+     * @return true if successful
+     */
+    public static boolean removeItem(final SimpleContainer inventory, final ItemStack item) {
+        if (inventory == null || item == null || item.isEmpty()) return false;
+        final int amount = item.getCount();
+        final int size = inventory.getContainerSize();
+        final int[] slots = new int[size];
+        final int[] counts = new int[size];
+        int found = 0;
+        int used = 0;
+        for (int i = 0; i < size && found < amount; i++) {
+            final ItemStack slot = inventory.getItem(i);
+            if (!slot.isEmpty() && FabricItemUtil.matches(slot, item)) {
+                final int take = Math.min(slot.getCount(), amount - found);
+                slots[used] = i;
+                counts[used] = take;
+                used++;
+                found += take;
+            }
+        }
+        if (found < amount) return false;
+        for (int i = 0; i < used; i++) {
+            inventory.getItem(slots[i]).shrink(counts[i]);
         }
         return true;
     }

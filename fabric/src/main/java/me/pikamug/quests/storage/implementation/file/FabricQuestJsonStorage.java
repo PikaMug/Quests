@@ -210,7 +210,7 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         final FabricStage stage = new FabricStage();
         if (json.has("start-message")) stage.setStartMessage(json.get("start-message").getAsString());
         if (json.has("complete-message")) stage.setCompleteMessage(json.get("complete-message").getAsString());
-        if (json.has("delay")) stage.setDelay(json.get("delay").getAsLong());
+        if (json.has("delay")) stage.setDelay(json.get("delay").getAsLong() * 1000L);
         if (json.has("delay-message")) stage.setDelayMessage(json.get("delay-message").getAsString());
         if (json.has("password-displays")) {
             final JsonArray arr = json.getAsJsonArray("password-displays");
@@ -424,12 +424,16 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                     json.get(key).getAsString(), type);
             return;
         }
-        switch (type) {
-            case "start": stage.setStartAction(action);
-            case "finish": stage.setFinishAction(action);
-            case "fail": stage.setFailAction(action);
-            case "death": stage.setDeathAction(action);
-            case "disconnect": stage.setDisconnectAction(action);
+        if (type.equals("start")) {
+            stage.setStartAction(action);
+        } else if (type.equals("finish")) {
+            stage.setFinishAction(action);
+        } else if (type.equals("fail")) {
+            stage.setFailAction(action);
+        } else if (type.equals("death")) {
+            stage.setDeathAction(action);
+        } else if (type.equals("disconnect")) {
+            stage.setDisconnectAction(action);
         }
     }
 
@@ -648,8 +652,8 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
                 pln.setEnd(endEl.getAsString());
             }
         }
-        if (json.has("repeat")) pln.setRepeat(json.get("repeat").getAsLong());
-        if (json.has("cooldown")) pln.setCooldown(json.get("cooldown").getAsLong());
+        if (json.has("repeat")) pln.setRepeat(json.get("repeat").getAsLong() * 1000L);
+        if (json.has("cooldown")) pln.setCooldown(json.get("cooldown").getAsLong() * 1000L);
         if (json.has("override")) pln.setOverride(json.get("override").getAsBoolean());
     }
 
