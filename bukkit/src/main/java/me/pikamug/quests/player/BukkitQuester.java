@@ -4023,6 +4023,7 @@ public class BukkitQuester implements Quester {
 
     /**
      * Get remaining stage delay time
+     *
      * @param quest The quest of which the timer is for
      * @return Remaining time in milliseconds
      */

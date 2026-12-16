@@ -12,14 +12,14 @@ package me.pikamug.quests.listeners.npc;
 
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.misc.FabricNpcOfferQuestPrompt;
-import me.pikamug.quests.enums.ObjectiveType;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.FabricQuest;
 import me.pikamug.quests.quests.Quest;
-import me.pikamug.quests.quests.components.FabricObjective;
 import me.pikamug.quests.quests.components.Stage;
+import me.pikamug.quests.util.FabricItemUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.LinkedList;
 import java.util.UUID;
@@ -44,34 +44,41 @@ public abstract class FabricNpcListener {
         if (plugin.isLoading() || player == null || npcEntity == null) return;
         final UUID npcUuid = npcEntity.getUUID();
         final FabricQuester quester = plugin.getQuester(player.getUUID());
+        final ItemStack hand = player.getMainHandItem();
+        boolean hasObjective = false;
+        boolean hasDelivery = false;
 
         for (final Quest quest : plugin.getLoadedQuests()) {
             if (!quester.getCurrentQuests().containsKey(quest)) continue;
+            if (!quester.meetsCondition(quest, true)) continue;
             final Stage stage = quester.getCurrentStage(quest);
             if (stage == null) continue;
 
-            // TALK_TO_NPC
-            if (!stage.getNpcsToInteract().isEmpty()) {
-                boolean matched = false;
-                for (int i = 0; i < stage.getNpcsToInteract().size(); i++) {
-                    if (npcUuid.equals(stage.getNpcsToInteract().get(i))) {
-                        final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-                        if (!progress.getNpcsInteracted().get(i)) {
-                            progress.getNpcsInteracted().set(i, true);
-                            quester.finishObjective(quest,
-                                    new FabricObjective(ObjectiveType.TALK_TO_NPC, null, 1, 1), i);
-                        }
-                        matched = true;
-                    }
+            if (stage.getNpcsToInteract().contains(npcUuid)) {
+                final int index = stage.getNpcsToInteract().indexOf(npcUuid);
+                final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
+                if (progress != null && progress.getNpcsInteracted().size() > index
+                        && !progress.getNpcsInteracted().get(index)) {
+                    hasObjective = true;
                 }
-                if (matched) quester.checkQuest(quest);
+            }
+
+            for (int i = 0; i < stage.getItemsToDeliver().size()
+                    && i < stage.getItemDeliveryTargets().size(); i++) {
+                if (!npcUuid.equals(stage.getItemDeliveryTargets().get(i))) continue;
+                final Object goal = stage.getItemsToDeliver().get(i);
+                if (goal instanceof ItemStack && FabricItemUtil.compareItems((ItemStack) goal, hand, true) == 0) {
+                    hasDelivery = true;
+                    break;
+                }
             }
         }
 
         // Check if this NPC is a quest giver
-        if (plugin.getQuestNpcUuids().contains(npcUuid)) {
-            handleNpcQuestOffer(player, npcUuid);
+        if (hasObjective || hasDelivery || !plugin.getQuestNpcUuids().contains(npcUuid)) {
+            return;
         }
+        handleNpcQuestOffer(player, npcUuid);
     }
 
     protected void handleNpcKill(ServerPlayer killer, UUID npcUuid) {

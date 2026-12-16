@@ -76,6 +76,10 @@ public final class FabricMixinEvents {
         void onPlayerChangeDimension(ServerPlayer player);
     }
 
+    public interface PlayerMoveHandler {
+        void onPlayerMove(ServerPlayer player);
+    }
+
     /**
      * Right-click (interact) an entity. Returning {@code true} consumes the interaction.
      */
@@ -172,6 +176,7 @@ public final class FabricMixinEvents {
     private static final List<PlayerDeathHandler> PLAYER_DEATH = new CopyOnWriteArrayList<>();
     private static final List<PlayerRespawnHandler> PLAYER_RESPAWN = new CopyOnWriteArrayList<>();
     private static final List<PlayerChangeDimensionHandler> PLAYER_CHANGE_DIMENSION = new CopyOnWriteArrayList<>();
+    private static final List<PlayerMoveHandler> PLAYER_MOVE = new CopyOnWriteArrayList<>();
     private static final List<UseEntityHandler> USE_ENTITY = new CopyOnWriteArrayList<>();
     private static final List<UseItemHandler> USE_ITEM = new CopyOnWriteArrayList<>();
     private static final List<UseBlockHandler> USE_BLOCK = new CopyOnWriteArrayList<>();
@@ -224,6 +229,10 @@ public final class FabricMixinEvents {
 
     public static void registerPlayerChangeDimension(final PlayerChangeDimensionHandler handler) {
         PLAYER_CHANGE_DIMENSION.add(handler);
+    }
+
+    public static void registerPlayerMove(final PlayerMoveHandler handler) {
+        PLAYER_MOVE.add(handler);
     }
 
     public static void registerUseEntity(final UseEntityHandler handler) {
@@ -354,6 +363,13 @@ public final class FabricMixinEvents {
         if (player == null) return;
         for (final PlayerChangeDimensionHandler handler : PLAYER_CHANGE_DIMENSION) {
             handler.onPlayerChangeDimension(player);
+        }
+    }
+
+    public static void invokePlayerMove(final ServerPlayer player) {
+        if (player == null) return;
+        for (final PlayerMoveHandler handler : PLAYER_MOVE) {
+            handler.onPlayerMove(player);
         }
     }
 

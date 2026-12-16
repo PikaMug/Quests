@@ -41,7 +41,6 @@ import me.pikamug.quests.storage.implementation.file.FabricConditionJsonStorage;
 import me.pikamug.quests.storage.implementation.file.FabricQuestJsonStorage;
 import me.pikamug.quests.storage.implementation.jar.FabricModuleJarStorage;
 import me.pikamug.quests.tasks.FabricNpcEffectThread;
-import me.pikamug.quests.tasks.FabricPlayerMoveThread;
 import me.pikamug.quests.tasks.FabricScheduler;
 import me.pikamug.quests.util.ConsoleVt;
 import me.pikamug.quests.util.FabricLang;
@@ -98,7 +97,6 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     private FabricActionFactory actionFactory;
     private FabricConditionFactory conditionFactory;
     private FabricNpcEffectThread effectThread;
-    private FabricPlayerMoveThread moveThread;
     private FabricPlayerListener playerListener;
     private QuesterStorage storage;
 
@@ -133,7 +131,6 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
         customLoader = new FabricModuleJarStorage(this);
         questLoader = new FabricQuestJsonStorage(this);
         effectThread = new FabricNpcEffectThread(this);
-        moveThread = new FabricPlayerMoveThread(this);
         questFactory = new FabricQuestFactory(this);
         actionFactory = new FabricActionFactory(this);
         conditionFactory = new FabricConditionFactory(this);
@@ -201,11 +198,6 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     private void onTick(MinecraftServer server) {
         // Tick scheduled tasks
         FabricScheduler.tick();
-
-        // Tick player move thread
-        if (configSettings != null && configSettings.getStrictPlayerMovement() > 0 && moveThread != null) {
-            moveThread.run();
-        }
     }
 
     public boolean isLoading() {
@@ -574,10 +566,6 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
 
     public FabricNpcEffectThread getNpcEffectThread() {
         return effectThread;
-    }
-
-    public FabricPlayerMoveThread getPlayerMoveThread() {
-        return moveThread;
     }
 
     public FabricPlayerListener getPlayerListener() {

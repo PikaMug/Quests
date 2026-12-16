@@ -2,13 +2,10 @@ package me.pikamug.quests.listeners;
 
 import me.pikamug.quests.FabricMixinEvents;
 import me.pikamug.quests.FabricQuestsPlugin;
-import me.pikamug.quests.enums.ObjectiveType;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.Quest;
-import me.pikamug.quests.quests.components.FabricObjective;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.tasks.FabricScheduler;
-import me.pikamug.quests.util.FabricInventoryUtil;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
@@ -17,9 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.HashSet;
-import java.util.Random;
-import java.util.Set;
+import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -122,6 +117,20 @@ public class FabricPlayerListener {
             }
         });
 
+        // Player movement - progress reach-location objectives
+        FabricMixinEvents.registerPlayerMove(player -> {
+            if (plugin.isLoading() || player == null) return;
+            if (plugin.getDependencies().isNpc(player.getUUID())) return;
+            final FabricQuester quester = plugin.getQuester(player.getUUID());
+            if (quester == null) return;
+            final FabricLocation location = new FabricLocation(player.level(), player.getX(), player.getY(),
+                    player.getZ());
+            for (final Quest quest : new ArrayList<>(quester.getCurrentQuests().keySet())) {
+                if (!quester.meetsCondition(quest, true)) continue;
+                quester.reachLocation(quest, location);
+            }
+        });
+
         // Compass item interactions - right click cycles to the next tracked quest
         FabricMixinEvents.registerUseItem((player, hand) -> onCompassRightClick(player));
         FabricMixinEvents.registerUseBlock((player, pos, hand) -> onCompassRightClick(player));
@@ -195,76 +204,39 @@ public class FabricPlayerListener {
     }
 
     private void onEntityInteract(ServerPlayer player, Entity entity) {
-        if (plugin.isLoading()) return;
+        if (plugin.isLoading() || player == null || entity == null) return;
         final FabricQuester quester = plugin.getQuester(player.getUUID());
+        if (quester == null) return;
+        final UUID npc = entity.getUUID();
+        final ItemStack hand = player.getMainHandItem();
 
         for (final Quest quest : plugin.getLoadedQuests()) {
             if (!quester.getCurrentQuests().containsKey(quest)) continue;
+            if (!quester.meetsCondition(quest, true)) continue;
             final Stage stage = quester.getCurrentStage(quest);
             if (stage == null) continue;
 
-            // DELIVER_ITEM
-            if (!stage.getItemsToDeliver().isEmpty()) {
-                final ItemStack hand = player.getMainHandItem();
-                boolean npcMatched = false;
-                boolean delivered = false;
-                for (int i = 0; i < stage.getItemsToDeliver().size()
-                        && i < stage.getItemDeliveryTargets().size(); i++) {
-                    if (!stage.getItemDeliveryTargets().get(i).equals(entity.getUUID())) continue;
-                    npcMatched = true;
-                    final Object goalObj = stage.getItemsToDeliver().get(i);
-                    if (!(goalObj instanceof ItemStack)) continue;
-                    ItemStack goal = (ItemStack) goalObj;
-                    if (FabricItemUtil.compareItems(goal, hand, true) != 0) continue;
-                    delivered = true;
-                    deliverToNPC(player, quester, quest, stage, i, goal, hand);
-                }
-                if (npcMatched && !delivered) {
+            boolean npcMatched = false;
+            boolean delivered = false;
+            for (int i = 0; i < stage.getItemsToDeliver().size()
+                    && i < stage.getItemDeliveryTargets().size(); i++) {
+                if (!stage.getItemDeliveryTargets().get(i).equals(npc)) continue;
+                npcMatched = true;
+                final Object goalObj = stage.getItemsToDeliver().get(i);
+                if (!(goalObj instanceof ItemStack)) continue;
+                if (FabricItemUtil.compareItems((ItemStack) goalObj, hand, true) != 0) continue;
+                delivered = true;
+                break;
+            }
+            if (npcMatched) {
+                if (delivered) {
+                    quester.deliverToNPC(quest, npc, hand);
+                } else if (!hand.isEmpty()) {
                     quester.sendMessage(FabricLang.get(quester.getPlayer(), "questInvalidDeliveryItem")
                             .replace("<item>", FabricItemUtil.getName(hand)));
                 }
             }
-
-            // TALK_TO_NPC
-            if (!stage.getNpcsToInteract().isEmpty()) {
-                boolean matched = false;
-                for (int i = 0; i < stage.getNpcsToInteract().size(); i++) {
-                    final UUID npcUuid = stage.getNpcsToInteract().get(i);
-                    if (entity.getUUID().equals(npcUuid)) {
-                        final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-                        if (!progress.getNpcsInteracted().get(i)) {
-                            progress.getNpcsInteracted().set(i, true);
-                            quester.finishObjective(quest, new FabricObjective(ObjectiveType.TALK_TO_NPC, null, 1, 1), i);
-                        }
-                        matched = true;
-                    }
-                }
-                if (matched) quester.checkQuest(quest);
-            }
-        }
-    }
-
-
-
-    public void playerMove(final UUID uuid, final FabricLocation location) {
-        if (plugin.isLoading()) return;
-        final FabricQuester quester = plugin.getQuester(uuid);
-        if (quester == null) return;
-        final ObjectiveType type = ObjectiveType.REACH_LOCATION;
-        final Set<String> dispatchedQuestIDs = new HashSet<>();
-        for (final Quest quest : plugin.getLoadedQuests()) {
-            if (!quester.meetsCondition(quest, true)) continue;
-            if (quester.getCurrentQuests().containsKey(quest)
-                    && quester.getCurrentStage(quest) != null
-                    && quester.getCurrentStage(quest).containsObjective(type)) {
-                quester.reachLocation(quest, location);
-            }
-            dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, type, (q, cq) -> {
-                if (!dispatchedQuestIDs.contains(cq.getId())) {
-                    ((FabricQuester) q).reachLocation(cq, location);
-                }
-                return null;
-            }));
+            quester.interactWithNPC(quest, npc);
         }
     }
 }

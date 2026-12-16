@@ -13,19 +13,15 @@ package me.pikamug.quests.listeners;
 import me.pikamug.quests.FabricMixinEvents;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.actions.Action;
-import me.pikamug.quests.enums.ObjectiveType;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.Quest;
-import me.pikamug.quests.quests.components.FabricObjective;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.util.FabricLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 public class FabricChatListener {
 
@@ -68,8 +64,6 @@ public class FabricChatListener {
     private void handleChat(ServerPlayer player, String content) {
         if (content == null) return;
         final FabricQuester quester = plugin.getQuester(player.getUUID());
-        final ObjectiveType type = ObjectiveType.PASSWORD;
-        final Set<String> dispatchedQuestIDs = new HashSet<>();
         for (final Quest quest : plugin.getLoadedQuests()) {
             if (!quester.meetsCondition(quest, true)) continue;
             if (!quester.getCurrentQuests().containsKey(quest)) continue;
@@ -77,20 +71,7 @@ public class FabricChatListener {
             if (stage == null) continue;
 
             if (!stage.getPasswordPhrases().isEmpty()) {
-                for (int i = 0; i < stage.getPasswordPhrases().size(); i++) {
-                    final String phrase = stage.getPasswordPhrases().get(i);
-                    if (phrase != null && phrase.equalsIgnoreCase(content)) {
-                        applyPasswordProgress(quester, quest, i);
-                        final int finalIndex = i;
-                        dispatchedQuestIDs.addAll(quester.dispatchMultiplayerEverything(quest, type, (q, cq) -> {
-                            if (!dispatchedQuestIDs.contains(cq.getId())) {
-                                applyPasswordProgress((FabricQuester) q, cq, finalIndex);
-                            }
-                            return null;
-                        }));
-                        break;
-                    }
-                }
+                quester.sayPassword(quest, content);
             }
 
             if (!stage.getChatActions().isEmpty()) {
@@ -101,20 +82,6 @@ public class FabricChatListener {
                 }
             }
         }
-    }
-
-    private void applyPasswordProgress(FabricQuester quester, Quest quest, int index) {
-        final Stage stage = quester.getCurrentStage(quest);
-        if (stage == null || index < 0 || index >= stage.getPasswordPhrases().size()) return;
-        final me.pikamug.quests.player.QuestProgress progress = quester.getQuestProgressOrDefault(quest);
-        if (progress == null || index >= progress.getPasswordsSaid().size()) return;
-        if (!progress.getPasswordsSaid().get(index)) {
-            quester.firePreUpdateObjective(quest, ObjectiveType.PASSWORD, index);
-            progress.getPasswordsSaid().set(index, true);
-            quester.firePostUpdateObjective(quest, ObjectiveType.PASSWORD, index);
-            quester.finishObjective(quest, new FabricObjective(ObjectiveType.PASSWORD, null, 1, 1), index);
-        }
-        quester.checkQuest(quest);
     }
 
     private void handleCommand(ServerPlayer player, String content) {

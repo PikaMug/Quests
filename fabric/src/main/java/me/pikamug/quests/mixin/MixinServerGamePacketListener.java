@@ -22,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
@@ -108,6 +109,13 @@ public abstract class MixinServerGamePacketListener {
                 }
             }
             FabricMixinEvents.invokeUseBlock(player, pos, packet.getHand());
+        }
+    }
+
+    @Inject(method = "handleMovePlayer", at = @At("TAIL"))
+    private void quests$onMovePlayer(final ServerboundMovePlayerPacket packet, final CallbackInfo ci) {
+        if (player != null) {
+            FabricMixinEvents.invokePlayerMove(player);
         }
     }
 

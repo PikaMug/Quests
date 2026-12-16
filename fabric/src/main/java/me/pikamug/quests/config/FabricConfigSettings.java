@@ -45,7 +45,6 @@ public class FabricConfigSettings implements ConfigSettings {
     private boolean showCompletedObjs = true;
     private boolean showQuestReqs = true;
     private boolean showQuestTitles = true;
-    private int strictPlayerMovement = 0;
     private boolean trialSave = false;
     private int topLimit = 150;
     private boolean translateNames = true;
@@ -206,11 +205,12 @@ public class FabricConfigSettings implements ConfigSettings {
     public void setShowQuestTitles(final boolean showQuestTitles) {
         this.showQuestTitles = showQuestTitles;
     }
+    @Override
     public int getStrictPlayerMovement() {
-        return strictPlayerMovement;
+        return 0;
     }
+    @Override
     public void setStrictPlayerMovement(final int strictPlayerMovement) {
-        this.strictPlayerMovement = strictPlayerMovement;
     }
     public boolean canTrialSave() {
         return trialSave;
@@ -284,7 +284,6 @@ public class FabricConfigSettings implements ConfigSettings {
         showCompletedObjs = getBool("showCompletedObjs", showCompletedObjs);
         showQuestReqs = getBool("showQuestReqs", showQuestReqs);
         showQuestTitles = getBool("showQuestTitles", showQuestTitles);
-        strictPlayerMovement = getInt("strictPlayerMovement", strictPlayerMovement);
         trialSave = getBool("trialSave", trialSave);
         topLimit = getInt("topLimit", topLimit);
         translateNames = getBool("translateNames", translateNames);
@@ -318,7 +317,6 @@ public class FabricConfigSettings implements ConfigSettings {
         defaults.addProperty("showCompletedObjs", showCompletedObjs);
         defaults.addProperty("showQuestReqs", showQuestReqs);
         defaults.addProperty("showQuestTitles", showQuestTitles);
-        defaults.addProperty("strictPlayerMovement", strictPlayerMovement);
         defaults.addProperty("trialSave", trialSave);
         defaults.addProperty("topLimit", topLimit);
         defaults.addProperty("translateNames", translateNames);
