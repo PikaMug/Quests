@@ -769,7 +769,7 @@ public class FabricQuest implements Quest {
             }
         }
         if (rewards.getExp() > 0 && offlinePlayer.isOnline() && player != null) {
-            player.giveExperiencePoints(rewards.getExp());
+            player.giveExperienceLevels(rewards.getExp());
             issuedReward = true;
             if (plugin.getConfigSettings().getConsoleLogging() > 2) {
                 plugin.getPluginLogger().info("{} was rewarded exp {}", quester.getUUID(), rewards.getExp());

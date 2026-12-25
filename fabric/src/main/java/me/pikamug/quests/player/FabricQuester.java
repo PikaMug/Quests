@@ -1900,20 +1900,44 @@ public class FabricQuester implements Quester {
         final FabricStage stage = (FabricStage) getCurrentStage(quest);
         if (stage == null || stage.getBlocksToBreak().isEmpty()) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
+        if (progress == null || progress.getBlocksBroken() == null) return;
         final LinkedList<Short> durability = stage.getBlocksToBreakDurability();
+        int breakIndex = -1;
         for (int i = 0; i < stage.getBlocksToBreak().size(); i++) {
-            if (!matchesBlock(broken, stage.getBlocksToBreak().get(i), getBlockDurability(durability, i))) continue;
-            final LinkedList<Integer> amounts = stage.getBlocksToBreakAmounts();
-            final int goal = (amounts != null && !amounts.isEmpty() && amounts.size() > i) ? amounts.get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.BREAK_BLOCK, i);
-            final int before = progress.getBlocksBroken().get(i);
-            progress.getBlocksBroken().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.BREAK_BLOCK, i);
-            if (before < goal && progress.getBlocksBroken().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.BREAK_BLOCK, null,
-                        progress.getBlocksBroken().get(i), stage.getBlocksToBreak().get(i)), i);
+            if (matchesBlock(broken, stage.getBlocksToBreak().get(i), getBlockDurability(durability, i))) {
+                breakIndex = i;
+                break;
             }
         }
+        if (breakIndex < 0 || progress.getBlocksBroken().size() <= breakIndex) return;
+        final LinkedList<Integer> amounts = stage.getBlocksToBreakAmounts();
+        final int goalAmount = (amounts != null && !amounts.isEmpty() && amounts.size() > breakIndex)
+                ? amounts.get(breakIndex) : 1;
+        final ObjectiveType type = ObjectiveType.BREAK_BLOCK;
+        final ItemStack goal = stage.getBlocksToBreak().get(breakIndex);
+        final Object postGoal = objectiveGoalObject(stage, type, breakIndex);
+        firePreUpdateObjective(quest, type, breakIndex);
+        final int before = progress.getBlocksBroken().get(breakIndex);
+        if (before >= goalAmount) return;
+        final int after = before + 1;
+        progress.getBlocksBroken().set(breakIndex, after);
+        if (after >= goalAmount) {
+            finishObjective(quest, new FabricObjective(type, null, after, goal), breakIndex);
+        }
+        final int finalIndex = breakIndex;
+        dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+            final FabricQuester other = (FabricQuester) q;
+            final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+            if (otherProgress == null || otherProgress.getBlocksBroken() == null
+                    || otherProgress.getBlocksBroken().size() <= finalIndex
+                    || otherProgress.getBlocksBroken().get(finalIndex) >= after) return null;
+            otherProgress.getBlocksBroken().set(finalIndex, after);
+            if (after >= goalAmount) {
+                other.finishObjective(quest, new FabricObjective(type, null, after, goal), finalIndex);
+            }
+            return null;
+        });
+        firePostUpdateObjective(quest, new FabricObjective(type, null, after, postGoal));
     }
 
     /**
@@ -1926,20 +1950,44 @@ public class FabricQuester implements Quester {
         final FabricStage stage = (FabricStage) getCurrentStage(quest);
         if (stage == null || stage.getBlocksToDamage().isEmpty()) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
+        if (progress == null || progress.getBlocksDamaged() == null) return;
         final LinkedList<Short> durability = stage.getBlocksToDamageDurability();
+        int damageIndex = -1;
         for (int i = 0; i < stage.getBlocksToDamage().size(); i++) {
-            if (!matchesBlock(damaged, stage.getBlocksToDamage().get(i), getBlockDurability(durability, i))) continue;
-            final LinkedList<Integer> amounts = stage.getBlocksToDamageAmounts();
-            final int goal = (amounts != null && !amounts.isEmpty() && amounts.size() > i) ? amounts.get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.DAMAGE_BLOCK, i);
-            final int before = progress.getBlocksDamaged().get(i);
-            progress.getBlocksDamaged().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.DAMAGE_BLOCK, i);
-            if (before < goal && progress.getBlocksDamaged().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.DAMAGE_BLOCK, null,
-                        progress.getBlocksDamaged().get(i), stage.getBlocksToDamage().get(i)), i);
+            if (matchesBlock(damaged, stage.getBlocksToDamage().get(i), getBlockDurability(durability, i))) {
+                damageIndex = i;
+                break;
             }
         }
+        if (damageIndex < 0 || progress.getBlocksDamaged().size() <= damageIndex) return;
+        final LinkedList<Integer> amounts = stage.getBlocksToDamageAmounts();
+        final int goalAmount = (amounts != null && !amounts.isEmpty() && amounts.size() > damageIndex)
+                ? amounts.get(damageIndex) : 1;
+        final ObjectiveType type = ObjectiveType.DAMAGE_BLOCK;
+        final ItemStack goal = stage.getBlocksToDamage().get(damageIndex);
+        final Object postGoal = objectiveGoalObject(stage, type, damageIndex);
+        firePreUpdateObjective(quest, type, damageIndex);
+        final int before = progress.getBlocksDamaged().get(damageIndex);
+        if (before >= goalAmount) return;
+        final int after = before + 1;
+        progress.getBlocksDamaged().set(damageIndex, after);
+        if (after >= goalAmount) {
+            finishObjective(quest, new FabricObjective(type, null, after, goal), damageIndex);
+        }
+        final int finalIndex = damageIndex;
+        dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+            final FabricQuester other = (FabricQuester) q;
+            final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+            if (otherProgress == null || otherProgress.getBlocksDamaged() == null
+                    || otherProgress.getBlocksDamaged().size() <= finalIndex
+                    || otherProgress.getBlocksDamaged().get(finalIndex) >= after) return null;
+            otherProgress.getBlocksDamaged().set(finalIndex, after);
+            if (after >= goalAmount) {
+                other.finishObjective(quest, new FabricObjective(type, null, after, goal), finalIndex);
+            }
+            return null;
+        });
+        firePostUpdateObjective(quest, new FabricObjective(type, null, after, postGoal));
     }
 
     /**
@@ -1952,20 +2000,44 @@ public class FabricQuester implements Quester {
         final FabricStage stage = (FabricStage) getCurrentStage(quest);
         if (stage == null || stage.getBlocksToPlace().isEmpty()) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
+        if (progress == null || progress.getBlocksPlaced() == null) return;
         final LinkedList<Short> durability = stage.getBlocksToPlaceDurability();
+        int placeIndex = -1;
         for (int i = 0; i < stage.getBlocksToPlace().size(); i++) {
-            if (!matchesBlock(placed, stage.getBlocksToPlace().get(i), getBlockDurability(durability, i))) continue;
-            final LinkedList<Integer> amounts = stage.getBlocksToPlaceAmounts();
-            final int goal = (amounts != null && !amounts.isEmpty() && amounts.size() > i) ? amounts.get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.PLACE_BLOCK, i);
-            final int before = progress.getBlocksPlaced().get(i);
-            progress.getBlocksPlaced().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.PLACE_BLOCK, i);
-            if (before < goal && progress.getBlocksPlaced().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.PLACE_BLOCK, null,
-                        progress.getBlocksPlaced().get(i), stage.getBlocksToPlace().get(i)), i);
+            if (matchesBlock(placed, stage.getBlocksToPlace().get(i), getBlockDurability(durability, i))) {
+                placeIndex = i;
+                break;
             }
         }
+        if (placeIndex < 0 || progress.getBlocksPlaced().size() <= placeIndex) return;
+        final LinkedList<Integer> amounts = stage.getBlocksToPlaceAmounts();
+        final int goalAmount = (amounts != null && !amounts.isEmpty() && amounts.size() > placeIndex)
+                ? amounts.get(placeIndex) : 1;
+        final ObjectiveType type = ObjectiveType.PLACE_BLOCK;
+        final ItemStack goal = stage.getBlocksToPlace().get(placeIndex);
+        final Object postGoal = objectiveGoalObject(stage, type, placeIndex);
+        firePreUpdateObjective(quest, type, placeIndex);
+        final int before = progress.getBlocksPlaced().get(placeIndex);
+        if (before >= goalAmount) return;
+        final int after = before + 1;
+        progress.getBlocksPlaced().set(placeIndex, after);
+        if (after >= goalAmount) {
+            finishObjective(quest, new FabricObjective(type, null, after, goal), placeIndex);
+        }
+        final int finalIndex = placeIndex;
+        dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+            final FabricQuester other = (FabricQuester) q;
+            final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+            if (otherProgress == null || otherProgress.getBlocksPlaced() == null
+                    || otherProgress.getBlocksPlaced().size() <= finalIndex
+                    || otherProgress.getBlocksPlaced().get(finalIndex) >= after) return null;
+            otherProgress.getBlocksPlaced().set(finalIndex, after);
+            if (after >= goalAmount) {
+                other.finishObjective(quest, new FabricObjective(type, null, after, goal), finalIndex);
+            }
+            return null;
+        });
+        firePostUpdateObjective(quest, new FabricObjective(type, null, after, postGoal));
     }
 
     /**
@@ -1978,20 +2050,44 @@ public class FabricQuester implements Quester {
         final FabricStage stage = (FabricStage) getCurrentStage(quest);
         if (stage == null || stage.getBlocksToUse().isEmpty()) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
+        if (progress == null || progress.getBlocksUsed() == null) return;
         final LinkedList<Short> durability = stage.getBlocksToUseDurability();
+        int useIndex = -1;
         for (int i = 0; i < stage.getBlocksToUse().size(); i++) {
-            if (!matchesBlock(used, stage.getBlocksToUse().get(i), getBlockDurability(durability, i))) continue;
-            final LinkedList<Integer> amounts = stage.getBlocksToUseAmounts();
-            final int goal = (amounts != null && !amounts.isEmpty() && amounts.size() > i) ? amounts.get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.USE_BLOCK, i);
-            final int before = progress.getBlocksUsed().get(i);
-            progress.getBlocksUsed().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.USE_BLOCK, i);
-            if (before < goal && progress.getBlocksUsed().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.USE_BLOCK, null,
-                        progress.getBlocksUsed().get(i), stage.getBlocksToUse().get(i)), i);
+            if (matchesBlock(used, stage.getBlocksToUse().get(i), getBlockDurability(durability, i))) {
+                useIndex = i;
+                break;
             }
         }
+        if (useIndex < 0 || progress.getBlocksUsed().size() <= useIndex) return;
+        final LinkedList<Integer> amounts = stage.getBlocksToUseAmounts();
+        final int goalAmount = (amounts != null && !amounts.isEmpty() && amounts.size() > useIndex)
+                ? amounts.get(useIndex) : 1;
+        final ObjectiveType type = ObjectiveType.USE_BLOCK;
+        final ItemStack goal = stage.getBlocksToUse().get(useIndex);
+        final Object postGoal = objectiveGoalObject(stage, type, useIndex);
+        firePreUpdateObjective(quest, type, useIndex);
+        final int before = progress.getBlocksUsed().get(useIndex);
+        if (before >= goalAmount) return;
+        final int after = before + 1;
+        progress.getBlocksUsed().set(useIndex, after);
+        if (after >= goalAmount) {
+            finishObjective(quest, new FabricObjective(type, null, after, goal), useIndex);
+        }
+        final int finalIndex = useIndex;
+        dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+            final FabricQuester other = (FabricQuester) q;
+            final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+            if (otherProgress == null || otherProgress.getBlocksUsed() == null
+                    || otherProgress.getBlocksUsed().size() <= finalIndex
+                    || otherProgress.getBlocksUsed().get(finalIndex) >= after) return null;
+            otherProgress.getBlocksUsed().set(finalIndex, after);
+            if (after >= goalAmount) {
+                other.finishObjective(quest, new FabricObjective(type, null, after, goal), finalIndex);
+            }
+            return null;
+        });
+        firePostUpdateObjective(quest, new FabricObjective(type, null, after, postGoal));
     }
 
     /**
@@ -2091,12 +2187,13 @@ public class FabricQuester implements Quester {
             if (removed <= 0 || FabricInventoryUtil.countItem(player, goal) < removed) continue;
 
             final ObjectiveType type = ObjectiveType.DELIVER_ITEM;
+            final FabricObjective objective = new FabricObjective(type, null, newProgress, goal);
             firePreUpdateObjective(quest, type, i);
             progress.getItemsDelivered().set(i, newProgress);
             FabricInventoryUtil.removeItemIgnoreAmount(player, goal, removed);
 
             if (newProgress >= goalAmount) {
-                finishObjective(quest, new FabricObjective(type, null, newProgress, goal), i);
+                finishObjective(quest, objective, i);
             } else {
                 final LinkedList<String> messages = stage.getDeliverMessages();
                 if (messages != null && !messages.isEmpty()) {
@@ -2133,7 +2230,20 @@ public class FabricQuester implements Quester {
                 }
                 return null;
             }));
-            firePostUpdateObjective(quest, type, i);
+            final int finalIndex = i;
+            dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+                final FabricQuester other = (FabricQuester) q;
+                final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+                if (otherProgress == null || otherProgress.getItemsDelivered() == null
+                        || otherProgress.getItemsDelivered().size() <= finalIndex
+                        || otherProgress.getItemsDelivered().get(finalIndex) >= finalProgress) return null;
+                otherProgress.getItemsDelivered().set(finalIndex, finalProgress);
+                if (finalProgress >= goalAmount) {
+                    other.finishObjective(quest, new FabricObjective(type, null, finalProgress, goal), finalIndex);
+                }
+                return null;
+            });
+            firePostUpdateObjective(quest, objective);
         }
     }
 
@@ -2155,9 +2265,10 @@ public class FabricQuester implements Quester {
         if (progress.getNpcsInteracted().get(index)) return;
 
         final ObjectiveType type = ObjectiveType.TALK_TO_NPC;
+        final FabricObjective objective = new FabricObjective(type, null, 1, 1);
         firePreUpdateObjective(quest, type, index);
         progress.getNpcsInteracted().set(index, true);
-        finishObjective(quest, new FabricObjective(type, null, 1, 1), index);
+        finishObjective(quest, objective, index);
 
         final Set<String> dispatchedQuestIDs = new HashSet<>();
         dispatchedQuestIDs.addAll(dispatchMultiplayerEverything(quest, type, (q, cq) -> {
@@ -2174,7 +2285,17 @@ public class FabricQuester implements Quester {
             }
             return null;
         }));
-        firePostUpdateObjective(quest, type, index);
+        dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+            final FabricQuester other = (FabricQuester) q;
+            final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+            if (otherProgress == null || otherProgress.getNpcsInteracted() == null
+                    || otherProgress.getNpcsInteracted().size() <= index
+                    || otherProgress.getNpcsInteracted().get(index)) return null;
+            otherProgress.getNpcsInteracted().set(index, true);
+            other.finishObjective(quest, objective, index);
+            return null;
+        });
+        firePostUpdateObjective(quest, objective);
     }
 
     /**
@@ -2187,18 +2308,36 @@ public class FabricQuester implements Quester {
         final Stage stage = getCurrentStage(quest);
         if (stage == null || stage.getNpcsToKill().isEmpty()) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
+        if (progress == null || progress.getNpcsNumKilled() == null) return;
         for (int i = 0; i < stage.getNpcsToKill().size(); i++) {
             if (!stage.getNpcsToKill().get(i).equals(npc)) continue;
+            if (progress.getNpcsNumKilled().size() <= i) continue;
             final int goal = (stage.getNpcNumToKill() != null && stage.getNpcNumToKill().size() > i)
                     ? stage.getNpcNumToKill().get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.KILL_NPC, i);
+            final ObjectiveType type = ObjectiveType.KILL_NPC;
+            firePreUpdateObjective(quest, type, i);
             final int before = progress.getNpcsNumKilled().get(i);
-            progress.getNpcsNumKilled().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.KILL_NPC, i);
-            if (before < goal && progress.getNpcsNumKilled().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.KILL_NPC, null,
-                        progress.getNpcsNumKilled().get(i).intValue(), goal), i);
+            if (before >= goal) continue;
+            final int after = before + 1;
+            progress.getNpcsNumKilled().set(i, after);
+            final FabricObjective objective = new FabricObjective(type, null, after, goal);
+            if (after >= goal) {
+                finishObjective(quest, objective, i);
             }
+            final int finalIndex = i;
+            dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+                final FabricQuester other = (FabricQuester) q;
+                final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+                if (otherProgress == null || otherProgress.getNpcsNumKilled() == null
+                        || otherProgress.getNpcsNumKilled().size() <= finalIndex
+                        || otherProgress.getNpcsNumKilled().get(finalIndex) >= after) return null;
+                otherProgress.getNpcsNumKilled().set(finalIndex, after);
+                if (after >= goal) {
+                    other.finishObjective(quest, new FabricObjective(type, null, after, goal), finalIndex);
+                }
+                return null;
+            });
+            firePostUpdateObjective(quest, objective);
         }
     }
 
@@ -2211,14 +2350,29 @@ public class FabricQuester implements Quester {
         final Stage stage = getCurrentStage(quest);
         if (stage == null || stage.getCowsToMilk() == null || stage.getCowsToMilk() <= 0) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
-        firePreUpdateObjective(quest, ObjectiveType.MILK_COW, 0);
+        if (progress == null) return;
+        final int goal = stage.getCowsToMilk();
+        final ObjectiveType type = ObjectiveType.MILK_COW;
+        firePreUpdateObjective(quest, type, 0);
         final int before = progress.getCowsMilked();
-        progress.setCowsMilked(before + 1);
-        firePostUpdateObjective(quest, ObjectiveType.MILK_COW, 0);
-        if (before < stage.getCowsToMilk() && progress.getCowsMilked() >= stage.getCowsToMilk()) {
-            finishObjective(quest, new FabricObjective(ObjectiveType.MILK_COW, null,
-                    progress.getCowsMilked(), stage.getCowsToMilk().intValue()), 0);
+        if (before >= goal) return;
+        final int after = before + 1;
+        progress.setCowsMilked(after);
+        final FabricObjective objective = new FabricObjective(type, null, after, goal);
+        if (after >= goal) {
+            finishObjective(quest, objective, 0);
         }
+        dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+            final FabricQuester other = (FabricQuester) q;
+            final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+            if (otherProgress == null || otherProgress.getCowsMilked() >= after) return null;
+            otherProgress.setCowsMilked(after);
+            if (after >= goal) {
+                other.finishObjective(quest, new FabricObjective(type, null, after, goal), 0);
+            }
+            return null;
+        });
+        firePostUpdateObjective(quest, objective);
     }
 
     /**
@@ -2230,14 +2384,29 @@ public class FabricQuester implements Quester {
         final Stage stage = getCurrentStage(quest);
         if (stage == null || stage.getFishToCatch() == null || stage.getFishToCatch() <= 0) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
-        firePreUpdateObjective(quest, ObjectiveType.CATCH_FISH, 0);
+        if (progress == null) return;
+        final int goal = stage.getFishToCatch();
+        final ObjectiveType type = ObjectiveType.CATCH_FISH;
+        firePreUpdateObjective(quest, type, 0);
         final int before = progress.getFishCaught();
-        progress.setFishCaught(before + 1);
-        firePostUpdateObjective(quest, ObjectiveType.CATCH_FISH, 0);
-        if (before < stage.getFishToCatch() && progress.getFishCaught() >= stage.getFishToCatch()) {
-            finishObjective(quest, new FabricObjective(ObjectiveType.CATCH_FISH, null,
-                    progress.getFishCaught(), stage.getFishToCatch().intValue()), 0);
+        if (before >= goal) return;
+        final int after = before + 1;
+        progress.setFishCaught(after);
+        final FabricObjective objective = new FabricObjective(type, null, after, goal);
+        if (after >= goal) {
+            finishObjective(quest, objective, 0);
         }
+        dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+            final FabricQuester other = (FabricQuester) q;
+            final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+            if (otherProgress == null || otherProgress.getFishCaught() >= after) return null;
+            otherProgress.setFishCaught(after);
+            if (after >= goal) {
+                other.finishObjective(quest, new FabricObjective(type, null, after, goal), 0);
+            }
+            return null;
+        });
+        firePostUpdateObjective(quest, objective);
     }
 
     /**
@@ -2252,19 +2421,37 @@ public class FabricQuester implements Quester {
         final Stage stage = getCurrentStage(quest);
         if (stage == null || stage.getMobsToKill().isEmpty()) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
+        if (progress == null || progress.getMobNumKilled() == null) return;
         for (int i = 0; i < stage.getMobsToKill().size(); i++) {
             if (!matchesEntityType(stage.getMobsToKill().get(i), entityType)) continue;
             if (!isWithinKillLocation(stage, i, killedLocation)) continue;
+            if (progress.getMobNumKilled().size() <= i) continue;
             final int goal = (stage.getMobNumToKill() != null && stage.getMobNumToKill().size() > i)
                     ? stage.getMobNumToKill().get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
+            final ObjectiveType type = ObjectiveType.KILL_MOB;
+            firePreUpdateObjective(quest, type, i);
             final int before = progress.getMobNumKilled().get(i);
-            progress.getMobNumKilled().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.KILL_MOB, i);
-            if (before < goal && progress.getMobNumKilled().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.KILL_MOB, null,
-                        progress.getMobNumKilled().get(i).intValue(), goal), i);
+            if (before >= goal) continue;
+            final int after = before + 1;
+            progress.getMobNumKilled().set(i, after);
+            final FabricObjective objective = new FabricObjective(type, null, after, goal);
+            if (after >= goal) {
+                finishObjective(quest, objective, i);
             }
+            final int finalIndex = i;
+            dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+                final FabricQuester other = (FabricQuester) q;
+                final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+                if (otherProgress == null || otherProgress.getMobNumKilled() == null
+                        || otherProgress.getMobNumKilled().size() <= finalIndex
+                        || otherProgress.getMobNumKilled().get(finalIndex) >= after) return null;
+                otherProgress.getMobNumKilled().set(finalIndex, after);
+                if (after >= goal) {
+                    other.finishObjective(quest, new FabricObjective(type, null, after, goal), finalIndex);
+                }
+                return null;
+            });
+            firePostUpdateObjective(quest, objective);
         }
     }
 
@@ -2277,14 +2464,29 @@ public class FabricQuester implements Quester {
         final Stage stage = getCurrentStage(quest);
         if (stage == null || stage.getPlayersToKill() == null || stage.getPlayersToKill() <= 0) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
-        firePreUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
+        if (progress == null) return;
+        final int goal = stage.getPlayersToKill();
+        final ObjectiveType type = ObjectiveType.KILL_PLAYER;
+        firePreUpdateObjective(quest, type, 0);
         final int before = progress.getPlayersKilled();
-        progress.setPlayersKilled(before + 1);
-        firePostUpdateObjective(quest, ObjectiveType.KILL_PLAYER, 0);
-        if (before < stage.getPlayersToKill() && progress.getPlayersKilled() >= stage.getPlayersToKill()) {
-            finishObjective(quest, new FabricObjective(ObjectiveType.KILL_PLAYER, null,
-                    progress.getPlayersKilled(), stage.getPlayersToKill().intValue()), 0);
+        if (before >= goal) return;
+        final int after = before + 1;
+        progress.setPlayersKilled(after);
+        final FabricObjective objective = new FabricObjective(type, null, after, goal);
+        if (after >= goal) {
+            finishObjective(quest, objective, 0);
         }
+        dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+            final FabricQuester other = (FabricQuester) q;
+            final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+            if (otherProgress == null || otherProgress.getPlayersKilled() >= after) return null;
+            otherProgress.setPlayersKilled(after);
+            if (after >= goal) {
+                other.finishObjective(quest, new FabricObjective(type, null, after, goal), 0);
+            }
+            return null;
+        });
+        firePostUpdateObjective(quest, objective);
     }
 
     /**
@@ -2324,10 +2526,11 @@ public class FabricQuester implements Quester {
                     }
                     final ObjectiveType type = ObjectiveType.REACH_LOCATION;
                     final Set<String> dispatchedQuestIDs = new HashSet<>();
+                    final FabricObjective objective = new FabricObjective(type, null, currentProgress, goal);
                     firePreUpdateObjective(quest, type, i);
 
                     progress.getLocationsReached().set(i, true);
-                    finishObjective(quest, new FabricObjective(type, null, currentProgress, goal), i);
+                    finishObjective(quest, objective, i);
 
                     final int finalIndex = i;
                     dispatchedQuestIDs.addAll(dispatchMultiplayerEverything(quest, type,
@@ -2345,8 +2548,19 @@ public class FabricQuester implements Quester {
                                 }
                                 return null;
                             }));
+                    dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+                        final FabricQuester other = (FabricQuester) q;
+                        final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+                        if (otherProgress == null || otherProgress.getLocationsReached() == null
+                                || otherProgress.getLocationsReached().size() <= finalIndex
+                                || otherProgress.getLocationsReached().get(finalIndex)) return null;
+                        otherProgress.getLocationsReached().set(finalIndex, true);
+                        other.finishObjective(quest, objective, finalIndex);
+                        return null;
+                    });
 
-                    firePostUpdateObjective(quest, type, i);
+                    firePostUpdateObjective(quest,
+                            new FabricObjective(type, null, currentProgress + 1, goal));
                     break;
                 }
             }
@@ -2363,18 +2577,36 @@ public class FabricQuester implements Quester {
         final Stage stage = getCurrentStage(quest);
         if (stage == null || stage.getMobsToTame().isEmpty()) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
+        if (progress == null || progress.getMobsTamed() == null) return;
         for (int i = 0; i < stage.getMobsToTame().size(); i++) {
             if (!matchesEntityType(stage.getMobsToTame().get(i), entityType)) continue;
+            if (progress.getMobsTamed().size() <= i) continue;
             final int goal = (stage.getMobNumToTame() != null && stage.getMobNumToTame().size() > i)
                     ? stage.getMobNumToTame().get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.TAME_MOB, i);
+            final ObjectiveType type = ObjectiveType.TAME_MOB;
+            firePreUpdateObjective(quest, type, i);
             final int before = progress.getMobsTamed().get(i);
-            progress.getMobsTamed().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.TAME_MOB, i);
-            if (before < goal && progress.getMobsTamed().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.TAME_MOB, null,
-                        progress.getMobsTamed().get(i).intValue(), goal), i);
+            if (before >= goal) continue;
+            final int after = before + 1;
+            progress.getMobsTamed().set(i, after);
+            final FabricObjective objective = new FabricObjective(type, null, after, goal);
+            if (after >= goal) {
+                finishObjective(quest, objective, i);
             }
+            final int finalIndex = i;
+            dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+                final FabricQuester other = (FabricQuester) q;
+                final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+                if (otherProgress == null || otherProgress.getMobsTamed() == null
+                        || otherProgress.getMobsTamed().size() <= finalIndex
+                        || otherProgress.getMobsTamed().get(finalIndex) >= after) return null;
+                otherProgress.getMobsTamed().set(finalIndex, after);
+                if (after >= goal) {
+                    other.finishObjective(quest, new FabricObjective(type, null, after, goal), finalIndex);
+                }
+                return null;
+            });
+            firePostUpdateObjective(quest, objective);
         }
     }
 
@@ -2389,18 +2621,36 @@ public class FabricQuester implements Quester {
         final Stage stage = getCurrentStage(quest);
         if (stage == null || stage.getSheepToShear().isEmpty()) return;
         final QuestProgress progress = getQuestProgressOrDefault(quest);
+        if (progress == null || progress.getSheepSheared() == null) return;
         for (int i = 0; i < stage.getSheepToShear().size(); i++) {
             if (stage.getSheepToShear().get(i) != color) continue;
+            if (progress.getSheepSheared().size() <= i) continue;
             final int goal = (stage.getSheepNumToShear() != null && stage.getSheepNumToShear().size() > i)
                     ? stage.getSheepNumToShear().get(i) : 1;
-            firePreUpdateObjective(quest, ObjectiveType.SHEAR_SHEEP, i);
+            final ObjectiveType type = ObjectiveType.SHEAR_SHEEP;
+            firePreUpdateObjective(quest, type, i);
             final int before = progress.getSheepSheared().get(i);
-            progress.getSheepSheared().set(i, before + 1);
-            firePostUpdateObjective(quest, ObjectiveType.SHEAR_SHEEP, i);
-            if (before < goal && progress.getSheepSheared().get(i) >= goal) {
-                finishObjective(quest, new FabricObjective(ObjectiveType.SHEAR_SHEEP, null,
-                        progress.getSheepSheared().get(i).intValue(), goal), i);
+            if (before >= goal) continue;
+            final int after = before + 1;
+            progress.getSheepSheared().set(i, after);
+            final FabricObjective objective = new FabricObjective(type, null, after, goal);
+            if (after >= goal) {
+                finishObjective(quest, objective, i);
             }
+            final int finalIndex = i;
+            dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+                final FabricQuester other = (FabricQuester) q;
+                final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+                if (otherProgress == null || otherProgress.getSheepSheared() == null
+                        || otherProgress.getSheepSheared().size() <= finalIndex
+                        || otherProgress.getSheepSheared().get(finalIndex) >= after) return null;
+                otherProgress.getSheepSheared().set(finalIndex, after);
+                if (after >= goal) {
+                    other.finishObjective(quest, new FabricObjective(type, null, after, goal), finalIndex);
+                }
+                return null;
+            });
+            firePostUpdateObjective(quest, objective);
         }
     }
 
@@ -2425,9 +2675,10 @@ public class FabricQuester implements Quester {
             if (progress.getPasswordsSaid().get(i)) return;
 
             final ObjectiveType type = ObjectiveType.PASSWORD;
+            final FabricObjective objective = new FabricObjective(type, null, 1, 1);
             firePreUpdateObjective(quest, type, i);
             progress.getPasswordsSaid().set(i, true);
-            finishObjective(quest, new FabricObjective(type, null, 1, 1), i);
+            finishObjective(quest, objective, i);
 
             final String finalPhrase = phrase;
             final Set<String> dispatchedQuestIDs = new HashSet<>();
@@ -2452,7 +2703,18 @@ public class FabricQuester implements Quester {
                 }
                 return null;
             }));
-            firePostUpdateObjective(quest, type, i);
+            final int finalIndex = i;
+            dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+                final FabricQuester other = (FabricQuester) q;
+                final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+                if (otherProgress == null || otherProgress.getPasswordsSaid() == null
+                        || otherProgress.getPasswordsSaid().size() <= finalIndex
+                        || otherProgress.getPasswordsSaid().get(finalIndex)) return null;
+                otherProgress.getPasswordsSaid().set(finalIndex, true);
+                other.finishObjective(quest, objective, finalIndex);
+                return null;
+            });
+            firePostUpdateObjective(quest, objective);
             return;
         }
     }
@@ -2992,10 +3254,7 @@ public class FabricQuester implements Quester {
      */
     public void hardRemove(final Quest quest) {
         if (quest == null) return;
-        hardQuit(quest);
         completedQuests.remove(quest);
-        completedTimes.remove(quest);
-        amountsCompleted.remove(quest);
     }
 
     /**
@@ -3005,11 +3264,8 @@ public class FabricQuester implements Quester {
      */
     public void hardClear() {
         currentQuests.clear();
-        completedQuests.clear();
-        completedTimes.clear();
-        amountsCompleted.clear();
         questProgress.clear();
-        questPoints = 0;
+        amountsCompleted.clear();
     }
 
     /**
@@ -3235,14 +3491,22 @@ public class FabricQuester implements Quester {
     public Collection<String> dispatchMultiplayerObjectives(final Quest quest, final Stage currentStage,
                                                             final Function<Quester, Void> fun) {
         final Set<String> appliedQuestIDs = new HashSet<>();
-        final Collection<Quester> mq = getMultiplayerQuesters(quest);
-        for (final Quester q : mq) {
-            if (q == null) {
-                continue;
+        if (quest == null || currentStage == null) {
+            return appliedQuestIDs;
+        }
+        if (quest.getOptions().getShareProgressLevel() == 2) {
+            final Collection<Quester> mq = getMultiplayerQuesters(quest);
+            if (mq == null) {
+                return appliedQuestIDs;
             }
-            if (q.getCurrentQuests().containsKey(quest) && currentStage.equals(q.getCurrentStage(quest))) {
-                fun.apply(q);
-                appliedQuestIDs.add(quest.getId());
+            for (final Quester q : mq) {
+                if (q == null) {
+                    continue;
+                }
+                if (q.getCurrentQuests().containsKey(quest) && currentStage.equals(q.getCurrentStage(quest))) {
+                    fun.apply(q);
+                    appliedQuestIDs.add(quest.getId());
+                }
             }
         }
         return appliedQuestIDs;
@@ -3500,18 +3764,47 @@ public class FabricQuester implements Quester {
     private void applyItemProgress(final Quest quest, final ItemStack item, final ObjectiveType type,
                                    final LinkedList<?> goals, final LinkedList<Integer> progress) {
         if (goals == null || progress == null) return;
+        final Stage stage = getCurrentStage(quest);
         for (int i = 0; i < goals.size(); i++) {
             final Object goal = goals.get(i);
             if (!(goal instanceof ItemStack) || !FabricItemUtil.matches(item, (ItemStack) goal)) continue;
-            final int goalAmount = Math.max(1, ((ItemStack) goal).getCount());
+            final ItemStack goalStack = (ItemStack) goal;
+            final int goalAmount = Math.max(1, goalStack.getCount());
             firePreUpdateObjective(quest, type, i);
             final int before = progress.get(i);
             final int after = Math.min(item.getCount() + before, goalAmount);
             progress.set(i, after);
-            firePostUpdateObjective(quest, type, i);
+            final FabricObjective objective = new FabricObjective(type, null, after, goalStack);
             if (before < goalAmount && after >= goalAmount) {
-                finishObjective(quest, new FabricObjective(type, null, after, (ItemStack) goal), i);
+                finishObjective(quest, objective, i);
             }
+            if (stage != null) {
+                final int index = i;
+                dispatchMultiplayerObjectives(quest, stage, (final Quester q) -> {
+                    final FabricQuester other = (FabricQuester) q;
+                    final QuestProgress otherProgress = other.getQuestProgressOrDefault(quest);
+                    final LinkedList<Integer> otherList = itemProgressList(otherProgress, type);
+                    if (otherList == null || otherList.size() <= index || otherList.get(index) >= after) return null;
+                    otherList.set(index, after);
+                    if (after >= goalAmount) {
+                        other.finishObjective(quest, new FabricObjective(type, null, after, goalStack), index);
+                    }
+                    return null;
+                });
+            }
+            firePostUpdateObjective(quest, objective);
+        }
+    }
+
+    private LinkedList<Integer> itemProgressList(final QuestProgress progress, final ObjectiveType type) {
+        if (progress == null) return null;
+        switch (type) {
+            case CRAFT_ITEM: return progress.getItemsCrafted();
+            case SMELT_ITEM: return progress.getItemsSmelted();
+            case ENCHANT_ITEM: return progress.getItemsEnchanted();
+            case BREW_ITEM: return progress.getItemsBrewed();
+            case CONSUME_ITEM: return progress.getItemsConsumed();
+            default: return null;
         }
     }
 
@@ -3684,6 +3977,12 @@ public class FabricQuester implements Quester {
         if (stage == null || progress == null) return;
         final FabricObjective objective = new FabricObjective(type, null,
                 objectiveProgress(progress, type, index), objectiveGoalObject(stage, type, index));
+        FabricQuesterPostUpdateObjectiveEvent.EVENT.invoker().onEvent(
+                new FabricQuesterPostUpdateObjectiveEvent(this, quest, objective));
+    }
+
+    public void firePostUpdateObjective(final Quest quest, final Objective objective) {
+        if (quest == null || objective == null) return;
         FabricQuesterPostUpdateObjectiveEvent.EVENT.invoker().onEvent(
                 new FabricQuesterPostUpdateObjectiveEvent(this, quest, objective));
     }

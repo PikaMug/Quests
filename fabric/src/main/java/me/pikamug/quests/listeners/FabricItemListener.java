@@ -46,7 +46,7 @@ public class FabricItemListener {
         FabricMixinEvents.registerBrewingAction(this::isAllowedBrewingAction);
     }
 
-    private void onCraftItem(ServerPlayer player, ItemStack crafted) {
+    private void onCraftItem(final ServerPlayer player, final ItemStack crafted) {
         final FabricQuester quester = plugin.getQuester(player.getUUID());
         final ObjectiveType type = ObjectiveType.CRAFT_ITEM;
         final Set<String> dispatchedQuestIDs = new HashSet<>();
@@ -67,7 +67,7 @@ public class FabricItemListener {
         }
     }
 
-    private void onSmeltItem(ServerPlayer player, ItemStack smelted) {
+    private void onSmeltItem(final ServerPlayer player, final ItemStack smelted) {
         final FabricQuester quester = plugin.getQuester(player.getUUID());
         final ObjectiveType type = ObjectiveType.SMELT_ITEM;
         final Set<String> dispatchedQuestIDs = new HashSet<>();
@@ -88,7 +88,7 @@ public class FabricItemListener {
         }
     }
 
-    private void onEnchantItem(ServerPlayer player, ItemStack enchanted) {
+    private void onEnchantItem(final ServerPlayer player, final ItemStack enchanted) {
         final FabricQuester quester = plugin.getQuester(player.getUUID());
         final ObjectiveType type = ObjectiveType.ENCHANT_ITEM;
         final Set<String> dispatchedQuestIDs = new HashSet<>();
@@ -109,7 +109,7 @@ public class FabricItemListener {
         }
     }
 
-    private void onBrewItem(ServerPlayer player, ItemStack brewed) {
+    private void onBrewItem(final ServerPlayer player, final ItemStack brewed) {
         final FabricQuester quester = plugin.getQuester(player.getUUID());
         final ObjectiveType type = ObjectiveType.BREW_ITEM;
         final Set<String> dispatchedQuestIDs = new HashSet<>();
@@ -130,8 +130,8 @@ public class FabricItemListener {
         }
     }
 
-    private boolean isAllowedBrewingAction(ServerPlayer player, BrewingStandMenu menu, int slot, int button,
-            ContainerInput input) {
+    private boolean isAllowedBrewingAction(final ServerPlayer player, final BrewingStandMenu menu, final int slot,
+                                           final int button, final ContainerInput input) {
         if (!plugin.getConfigSettings().canPreventExploit()) return true;
         final FabricQuester quester = plugin.getQuester(player.getUUID());
         if (!hasBrewObjective(quester)) return true;
@@ -152,7 +152,7 @@ public class FabricItemListener {
         return true;
     }
 
-    private boolean hasBrewObjective(FabricQuester quester) {
+    private boolean hasBrewObjective(final FabricQuester quester) {
         for (final Quest quest : quester.getCurrentQuests().keySet()) {
             final Stage stage = quester.getCurrentStage(quest);
             if (stage != null && stage.containsObjective(ObjectiveType.BREW_ITEM)) return true;
@@ -160,12 +160,12 @@ public class FabricItemListener {
         return false;
     }
 
-    private boolean isWaterBottle(ItemStack item) {
+    private boolean isWaterBottle(final ItemStack item) {
         if (item == null || item.isEmpty() || !item.is(Items.POTION)) return false;
         return item.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
     }
 
-    private void onConsumeItem(ServerPlayer player, ItemStack consumed) {
+    private void onConsumeItem(final ServerPlayer player, final ItemStack consumed) {
         final FabricQuester quester = plugin.getQuester(player.getUUID());
         final ObjectiveType type = ObjectiveType.CONSUME_ITEM;
         final Set<String> dispatchedQuestIDs = new HashSet<>();
