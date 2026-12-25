@@ -28,7 +28,6 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -49,8 +48,163 @@ public class BukkitLang {
     private static final LinkedHashMap<String, LinkedHashMap<String, String>> otherLang = new LinkedHashMap<>();
     private static final Pattern hexPattern = Pattern.compile("(?i)%#([0-9a-fA-F]{6})%");
 
-    public static Collection<String> values() {
-        return defaultLang.values();
+    /**
+     * Transfer language files from jar to disk, then load default setting
+     */
+    public static void init(final BukkitQuestsPlugin plugin) throws IOException, URISyntaxException {
+        BukkitLang.plugin = plugin;
+        final String path = "lang";
+        final File jarFile = new File(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
+        if (jarFile.isFile()) {
+            final JarFile jar = new JarFile(jarFile);
+            final Enumeration<JarEntry> entries = jar.entries();
+            final Set<String> results = new HashSet<>();
+            while (entries.hasMoreElements()) {
+                final String name = entries.nextElement().getName();
+                if (name.startsWith(path + "/") && name.contains("strings.yml")) {
+                    results.add(name);
+                }
+            }
+            for (final String resourcePath : results) {
+                plugin.saveResourceAs(resourcePath, resourcePath, false);
+                plugin.saveResourceAs(resourcePath, resourcePath.replace(".yml", "_new.yml"), true);
+            }
+            jar.close();
+        }
+        try {
+            load(plugin, plugin.getConfigSettings().getLanguage());
+        } catch (final InvalidConfigurationException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Load specified language from file
+     *
+     * @param plugin Quests plugin
+     * @param iso ISO code such as en-US
+     * @throws InvalidConfigurationException invalid language file
+     * @throws IOException file issue
+     */
+    public static void load(final BukkitQuestsPlugin plugin, String iso) throws InvalidConfigurationException, IOException {
+        BukkitLang.plugin = plugin;
+        final File langFile = new File(plugin.getPluginDataFolder(), File.separator + "lang" + File.separator + iso
+                + File.separator + "strings.yml");
+        final File langFile_new = new File(plugin.getPluginDataFolder(), File.separator + "lang" + File.separator + iso
+                + File.separator + "strings_new.yml");
+        boolean exists_new = langFile_new.exists();
+        final LinkedHashMap<String, String> allStrings = new LinkedHashMap<>();
+        if (!(langFile.exists() && iso.split("-").length > 1)) {
+            if (defaultLang.isEmpty()) {
+                plugin.getLogger().severe("Failed loading lang files for " + iso
+                        + " because they were not found. Using default en-US instead");
+                plugin.getLogger()
+                        .info("If the plugin has not generated language files, ensure Quests has write permissions");
+                plugin.getLogger()
+                        .info("For help, visit https://pikamug.gitbook.io/quests/casual/translations");
+                plugin.getConfigSettings().setLanguage("en-US");
+                if (plugin.getConfigSettings().getConsoleLogging() > 3) {
+                    plugin.getLogger().info("CodeSource: " + plugin.getClass().getProtectionDomain().getCodeSource()
+                            .toString());
+                    plugin.getLogger().info("LocationPath: " + plugin.getClass().getProtectionDomain().getCodeSource()
+                            .getLocation().getPath());
+                }
+            }
+            final FileConfiguration config = YamlConfiguration.loadConfiguration(new InputStreamReader(Objects
+                    .requireNonNull(plugin.getPluginResource("strings.yml")), StandardCharsets.UTF_8));
+            for (final String key : config.getKeys(false)) {
+                allStrings.put(key, config.getString(key));
+            }
+        }
+        FileConfiguration config;
+        if (langFile.length() > 4) {
+            config = YamlConfiguration
+                    .loadConfiguration(new InputStreamReader(new FileInputStream(langFile), StandardCharsets.UTF_8));
+        } else {
+            config = YamlConfiguration.loadConfiguration(new InputStreamReader(Objects
+                    .requireNonNull(plugin.getPluginResource("strings.yml")), StandardCharsets.UTF_8));
+        }
+        FileConfiguration config_new = null;
+        if (exists_new) {
+            if (langFile_new.length() > 5) {
+                config_new = YamlConfiguration.loadConfiguration(new InputStreamReader(
+                        new FileInputStream(langFile_new), StandardCharsets.UTF_8));
+            } else {
+                exists_new = false;
+            }
+        }
+        // Load user's lang file and determine new strings
+        for (final String key : config.getKeys(false)) {
+            allStrings.put(key, config.getString(key));
+            if (exists_new) {
+                config_new.set(key, null);
+            }
+        }
+        // Add new strings and notify console
+        if (exists_new) {
+            for (final String key : config_new.getKeys(false)) {
+                final String value = config_new.getString(key);
+                if (value != null) {
+                    allStrings.put(key, value);
+                    plugin.getLogger().warning("There are new language phrases in /lang/" + iso
+                            + "/strings_new.yml for the current version!"
+                            + " You must transfer them to, or regenerate, strings.yml to remove this warning!");
+                }
+            }
+            config_new.options().header("Below are any new strings for your current version of Quests! "
+                    + "Transfer them to the strings.yml of the"
+                    + " same folder to stay up-to-date and suppress console warnings.");
+            config_new.options().copyHeader(true);
+            config_new.save(langFile_new);
+        }
+
+        final String cmdAdd = allStrings.get("cmdAdd");
+        final String cmdClear = allStrings.get("cmdClear");
+        final String cmdCancel = allStrings.get("cmdCancel");
+        final String cmdDone = allStrings.get("cmdDone");
+
+        final String missing = "( Missing translation: https://crowdin.com/translate/translate-quests )";
+        final String strAdd = allStrings.get("strAdd") != null
+                ? allStrings.get("strAdd").replace("<command>", cmdAdd) : missing;
+        final String strClear = allStrings.get("strClear") != null
+                ? allStrings.get("strClear").replace("<command>", cmdClear) : missing;
+        final String strCancel = allStrings.get("strCancel") != null
+                ? allStrings.get("strCancel").replace("<command>", cmdCancel) : missing;
+        final String strDone = allStrings.get("strDone") != null
+                ? allStrings.get("strDone").replace("<command>", cmdDone) : missing;
+        final String strSpace = allStrings.get("strSpace");
+        final String strSemicolon = allStrings.get("strSemicolon");
+        for (final Entry<String, String> entry : allStrings.entrySet()) {
+            if (entry.getValue().contains("<add>")) {
+                allStrings.put(entry.getKey(), entry.getValue().replace("<add>", strAdd));
+            }
+            if (entry.getValue().contains("<clear>")) {
+                allStrings.put(entry.getKey(), entry.getValue().replace("<clear>", strClear));
+            }
+            if (entry.getValue().contains("<cancel>")) {
+                allStrings.put(entry.getKey(), entry.getValue().replace("<cancel>", strCancel));
+            }
+            if (entry.getValue().contains("<done>")) {
+                allStrings.put(entry.getKey(), entry.getValue().replace("<done>", strDone));
+            }
+            if (strSpace != null && entry.getValue().contains("<space>")) {
+                allStrings.put(entry.getKey(), entry.getValue().replace("<space>", strSpace));
+            }
+            if (strSemicolon != null && entry.getValue().contains("<semicolon>")) {
+                allStrings.put(entry.getKey(), entry.getValue().replace("<semicolon>", strSemicolon));
+            }
+        }
+        if (iso.equals(plugin.getConfigSettings().getLanguage())) {
+            defaultLang.clear();
+            defaultLang.putAll(allStrings);
+        } else {
+            otherLang.put(iso, allStrings);
+        }
+        if (langFile.length() > 4) {
+            plugin.getLogger().info("Loaded language " + iso + ". Translations via Crowdin");
+        } else {
+            plugin.getLogger().info("Failed to load language " + iso + " due to lack of translations");
+        }
     }
     
     /**
@@ -194,165 +348,6 @@ public class BukkitLang {
         }
     }
 
-    /**
-     * Transfer language files from jar to disk, then load default setting
-     */
-    public static void init(final BukkitQuestsPlugin plugin) throws IOException, URISyntaxException {
-        BukkitLang.plugin = plugin;
-        final String path = "lang";
-        final File jarFile = new File(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toURI());
-        if (jarFile.isFile()) {
-            final JarFile jar = new JarFile(jarFile);
-            final Enumeration<JarEntry> entries = jar.entries();
-            final Set<String> results = new HashSet<>();
-            while (entries.hasMoreElements()) {
-                final String name = entries.nextElement().getName();
-                if (name.startsWith(path + "/") && name.contains("strings.yml")) {
-                    results.add(name);
-                }
-            }
-            for (final String resourcePath : results) {
-                plugin.saveResourceAs(resourcePath, resourcePath, false);
-                plugin.saveResourceAs(resourcePath, resourcePath.replace(".yml", "_new.yml"), true);
-            }
-            jar.close();
-        }
-        try {
-            load(plugin, plugin.getConfigSettings().getLanguage());
-        } catch (final InvalidConfigurationException e) {
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * Load specified language from file
-     *
-     * @param plugin Quests plugin
-     * @param iso ISO code such as en-US
-     * @throws InvalidConfigurationException invalid language file
-     * @throws IOException file issue
-     */
-    public static void load(final BukkitQuestsPlugin plugin, String iso) throws InvalidConfigurationException, IOException {
-        BukkitLang.plugin = plugin;
-        final File langFile = new File(plugin.getPluginDataFolder(), File.separator + "lang" + File.separator + iso
-                + File.separator + "strings.yml");
-        final File langFile_new = new File(plugin.getPluginDataFolder(), File.separator + "lang" + File.separator + iso
-                + File.separator + "strings_new.yml");
-        boolean exists_new = langFile_new.exists();
-        final LinkedHashMap<String, String> allStrings = new LinkedHashMap<>();
-        if (!(langFile.exists() && iso.split("-").length > 1)) {
-            if (defaultLang.isEmpty()) {
-                plugin.getLogger().severe("Failed loading lang files for " + iso
-                        + " because they were not found. Using default en-US instead");
-                plugin.getLogger()
-                        .info("If the plugin has not generated language files, ensure Quests has write permissions");
-                plugin.getLogger()
-                        .info("For help, visit https://pikamug.gitbook.io/quests/casual/translations");
-                plugin.getConfigSettings().setLanguage("en-US");
-                if (plugin.getConfigSettings().getConsoleLogging() > 3) {
-                    plugin.getLogger().info("CodeSource: " + plugin.getClass().getProtectionDomain().getCodeSource()
-                            .toString());
-                    plugin.getLogger().info("LocationPath: " + plugin.getClass().getProtectionDomain().getCodeSource()
-                            .getLocation().getPath());
-                }
-            }
-            final FileConfiguration config = YamlConfiguration.loadConfiguration(new InputStreamReader(Objects
-                    .requireNonNull(plugin.getPluginResource("strings.yml")), StandardCharsets.UTF_8));
-            for (final String key : config.getKeys(false)) {
-                allStrings.put(key, config.getString(key));
-            }
-        }
-        FileConfiguration config;
-        if (langFile.length() > 4) {
-            config = YamlConfiguration
-                    .loadConfiguration(new InputStreamReader(new FileInputStream(langFile), StandardCharsets.UTF_8));
-        } else {
-            config = YamlConfiguration.loadConfiguration(new InputStreamReader(Objects
-                    .requireNonNull(plugin.getPluginResource("strings.yml")), StandardCharsets.UTF_8));
-        }
-        FileConfiguration config_new = null;
-        if (exists_new) {
-            if (langFile_new.length() > 5) {
-                config_new = YamlConfiguration.loadConfiguration(new InputStreamReader(
-                        new FileInputStream(langFile_new), StandardCharsets.UTF_8));
-            } else {
-                exists_new = false;
-            }
-        }
-        // Load user's lang file and determine new strings
-        for (final String key : config.getKeys(false)) {
-            allStrings.put(key, config.getString(key));
-            if (exists_new) {
-                config_new.set(key, null);
-            }
-        }
-        // Add new strings and notify console
-        if (exists_new) {
-            for (final String key : config_new.getKeys(false)) {
-                final String value = config_new.getString(key);
-                if (value != null) {
-                    allStrings.put(key, value);
-                    plugin.getLogger().warning("There are new language phrases in /lang/" + iso
-                            + "/strings_new.yml for the current version!"
-                            + " You must transfer them to, or regenerate, strings.yml to remove this warning!");
-                }
-            }
-            config_new.options().header("Below are any new strings for your current version of Quests! "
-                    + "Transfer them to the strings.yml of the"
-                    + " same folder to stay up-to-date and suppress console warnings.");
-            config_new.options().copyHeader(true);
-            config_new.save(langFile_new);
-        }
-        
-        final String cmdAdd = allStrings.get("cmdAdd");
-        final String cmdClear = allStrings.get("cmdClear");
-        final String cmdCancel = allStrings.get("cmdCancel");
-        final String cmdDone = allStrings.get("cmdDone");
-
-        final String missing = "( Missing translation: https://crowdin.com/translate/translate-quests )";
-        final String strAdd = allStrings.get("strAdd") != null
-                ? allStrings.get("strAdd").replace("<command>", cmdAdd) : missing;
-        final String strClear = allStrings.get("strClear") != null
-                ? allStrings.get("strClear").replace("<command>", cmdClear) : missing;
-        final String strCancel = allStrings.get("strCancel") != null
-                ? allStrings.get("strCancel").replace("<command>", cmdCancel) : missing;
-        final String strDone = allStrings.get("strDone") != null
-                ? allStrings.get("strDone").replace("<command>", cmdDone) : missing;
-        final String strSpace = allStrings.get("strSpace");
-        final String strSemicolon = allStrings.get("strSemicolon");
-        for (final Entry<String, String> entry : allStrings.entrySet()) {
-            if (entry.getValue().contains("<add>")) {
-                allStrings.put(entry.getKey(), entry.getValue().replace("<add>", strAdd));
-            }
-            if (entry.getValue().contains("<clear>")) {
-                allStrings.put(entry.getKey(), entry.getValue().replace("<clear>", strClear));
-            }
-            if (entry.getValue().contains("<cancel>")) {
-                allStrings.put(entry.getKey(), entry.getValue().replace("<cancel>", strCancel));
-            }
-            if (entry.getValue().contains("<done>")) {
-                allStrings.put(entry.getKey(), entry.getValue().replace("<done>", strDone));
-            } 
-            if (strSpace != null && entry.getValue().contains("<space>")) {
-                allStrings.put(entry.getKey(), entry.getValue().replace("<space>", strSpace));
-            }
-            if (strSemicolon != null && entry.getValue().contains("<semicolon>")) {
-                allStrings.put(entry.getKey(), entry.getValue().replace("<semicolon>", strSemicolon));
-            }
-        }
-        if (iso.equals(plugin.getConfigSettings().getLanguage())) {
-            defaultLang.clear();
-            defaultLang.putAll(allStrings);
-        } else {
-            otherLang.put(iso, allStrings);
-        }
-        if (langFile.length() > 4) {
-            plugin.getLogger().info("Loaded language " + iso + ". Translations via Crowdin");
-        } else {
-            plugin.getLogger().info("Failed to load language " + iso + " due to lack of translations");
-        }
-    }
-
     public static class BukkitFormatToken {
 
         static Map<String, String> tokenMap = new HashMap<>();
@@ -385,18 +380,18 @@ public class BukkitLang {
             tokenMap.put("%yellow%", ChatColor.YELLOW.toString());
         }
 
-        public static String convertString(String s) {
-            if (s == null) {
+        public static String convertString(String input) {
+            if (input == null) {
                 return null;
             }
             if (tokenMap.isEmpty()) {
                 BukkitFormatToken.init();
             }
             for (final Entry<String, String> token : tokenMap.entrySet()) {
-                s = s.replace(token.getKey(), token.getValue());
-                s = s.replace(token.getKey().toUpperCase(), token.getValue());
+                input = input.replace(token.getKey(), token.getValue());
+                input = input.replace(token.getKey().toUpperCase(), token.getValue());
             }
-            final Matcher matcher = hexPattern.matcher(s);
+            final Matcher matcher = hexPattern.matcher(input);
             while (matcher.find()) {
                 final StringBuilder hex = new StringBuilder();
                 hex.append(ChatColor.COLOR_CHAR + "x");
@@ -404,26 +399,26 @@ public class BukkitLang {
                 for (final char c : chars) {
                     hex.append(ChatColor.COLOR_CHAR).append(Character.toLowerCase(c));
                 }
-                s = s.replace(matcher.group(), hex.toString());
+                input = input.replace(matcher.group(), hex.toString());
             }
-            return s;
+            return input;
         }
         
-        public static String convertString(final Player p, String s) {
-            if (s == null) {
+        public static String convertString(final Player p, String input) {
+            if (input == null) {
                 return null;
             }
             if (tokenMap.isEmpty()) {
                 BukkitFormatToken.init();
             }
-            s = convertString(s);
+            input = convertString(input);
             final Plugin placeholderApi = Bukkit.getServer().getPluginManager().getPlugin("PlaceholderAPI");
             if (placeholderApi != null ) {
                 if (placeholderApi.isEnabled()) {
-                    s = PlaceholderAPI.setPlaceholders(p, s);
+                    input = PlaceholderAPI.setPlaceholders(p, input);
                 }
             }
-            return s;
+            return input;
         }
     }
 }

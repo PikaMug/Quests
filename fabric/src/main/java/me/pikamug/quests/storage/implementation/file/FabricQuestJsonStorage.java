@@ -109,17 +109,6 @@ public class FabricQuestJsonStorage implements QuestStorageImpl {
         return null;
     }
 
-    /**
-     * Returns the raw quest definition stored in the {@code quests.json} index for the given
-     * quest id, or {@code null} if no such entry exists.
-     *
-     * @param name the quest id to look up
-     * @return the quest JSON, or {@code null}
-     */
-    public JsonObject getQuestData(final String name) {
-        return indexEntry("quests.json", name);
-    }
-
     private ServerLevel getLevel(final String name) {
         if (plugin.getServer() == null) {
             return null;

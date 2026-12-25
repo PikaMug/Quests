@@ -15,7 +15,7 @@ import eu.pb4.placeholders.api.ServerPlaceholderContext;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Resolves placeholders through Text placeholder API. Only referenced once the
+ * Resolves placeholders through Text Placeholder API. Only referenced once the
  * mod is confirmed present, so its API classes are never linked otherwise.
  */
 public final class FabricPlaceholderAccessor {

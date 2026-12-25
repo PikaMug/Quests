@@ -17,17 +17,25 @@ import com.google.gson.JsonObject;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.actions.main.FabricActionMainPrompt;
 import me.pikamug.quests.entity.FabricQuestMob;
+import me.pikamug.quests.interfaces.ReloadCallback;
+import me.pikamug.quests.player.Quester;
+import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricConfigUtil;
 import me.pikamug.quests.util.FabricItemUtil;
+import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
+import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -196,20 +204,47 @@ public class FabricActionFactory implements ActionFactory {
     }
 
     public void deleteAction(UUID uuid) {
+        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        if (sender == null) return;
         final String actionName = (String) SessionData.get(uuid, Key.ED_EVENT_DELETE);
         if (actionName == null || actionName.isEmpty()) return;
         final Path actionsFile = plugin.getPluginDataFolder().toPath().resolve("storage").resolve("actions.json");
         if (!Files.exists(actionsFile)) return;
         try {
             final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            final String content = new String(Files.readAllBytes(actionsFile));
-            final JsonObject json = gson.fromJson(content, JsonObject.class);
-            if (json != null && json.has(actionName)) {
-                json.remove(actionName);
-                Files.write(actionsFile, gson.toJson(json).getBytes());
+            final JsonObject json;
+            try {
+                json = gson.fromJson(new String(Files.readAllBytes(actionsFile)), JsonObject.class);
+            } catch (final IOException e) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questErrorReadingFile")
+                        .replace("<file>", actionsFile.getFileName().toString()));
+                return;
             }
-            plugin.reload();
+            final JsonObject updated = json != null ? json : new JsonObject();
+            updated.remove(actionName);
+            try {
+                Files.write(actionsFile, gson.toJson(updated).getBytes());
+            } catch (final IOException e) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questSaveError"));
+                return;
+            }
             plugin.getActionFactory().getNamesOfActionsBeingEdited().remove(actionName);
+            final ReloadCallback<Boolean> callback = response -> {
+                if (!response) {
+                    FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("unknownError"));
+                }
+            };
+            plugin.reload(callback);
+            FabricLang.send(sender, ChatFormatting.YELLOW + FabricLang.get("eventEditorDeleted"));
+            if (plugin.getConfigSettings().getConsoleLogging() > 0) {
+                final String identifier = "Player " + uuid;
+                plugin.getPluginLogger().info(identifier + " deleted action " + actionName);
+            }
+            for (final Quester q : plugin.getOfflineQuesters()) {
+                for (final Quest quest : q.getCurrentQuests().keySet()) {
+                    q.checkQuest(quest);
+                }
+            }
             clearData(uuid);
         } catch (final Exception e) {
             plugin.getPluginLogger().error("Failed to delete action: " + actionName, e);
@@ -217,9 +252,10 @@ public class FabricActionFactory implements ActionFactory {
     }
 
     @SuppressWarnings("unchecked")
-    public void saveAction(UUID uuid) {
+    public void saveAction(final UUID uuid) {
         final String actionName = (String) SessionData.get(uuid, Key.A_NAME);
-        if (actionName == null || actionName.isEmpty()) return;
+        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        if (sender == null || actionName == null || actionName.isEmpty()) return;
         final Path actionsFile = plugin.getPluginDataFolder().toPath().resolve("storage").resolve("actions.json");
         try {
             final Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -228,6 +264,9 @@ public class FabricActionFactory implements ActionFactory {
                 json = gson.fromJson(new String(Files.readAllBytes(actionsFile)), JsonObject.class);
             } else {
                 json = new JsonObject();
+            }
+            if (json == null) {
+                return;
             }
             // Handle rename
             final String oldName = (String) SessionData.get(uuid, Key.A_OLD_ACTION);
@@ -358,16 +397,30 @@ public class FabricActionFactory implements ActionFactory {
                     section.add("mob-spawns", mobsJson);
                 }
             }
-            if (json == null) {
-                final JsonObject newJson = new JsonObject();
-                newJson.add(actionName, section);
-                Files.write(actionsFile, gson.toJson(newJson).getBytes());
-            } else {
+            try {
                 json.add(actionName, section);
                 Files.write(actionsFile, gson.toJson(json).getBytes());
+            } catch (final IOException e) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questSaveError"));
+                return;
             }
             namesOfActionsBeingEdited.remove(actionName);
-            plugin.reload();
+            final ReloadCallback<Boolean> callback = response -> {
+                if (!response) {
+                    FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("unknownError"));
+                }
+            };
+            plugin.reload(callback);
+            FabricLang.send(sender, ChatFormatting.YELLOW + FabricLang.get("eventEditorSaved"));
+            if (plugin.getConfigSettings().getConsoleLogging() > 0) {
+                final String identifier = "Player " + uuid;
+                plugin.getPluginLogger().info(identifier + " saved action " + SessionData.get(uuid, Key.A_NAME));
+            }
+            for (final Quester q : plugin.getOfflineQuesters()) {
+                for (final Quest quest : q.getCurrentQuests().keySet()) {
+                    q.checkQuest(quest);
+                }
+            }
             clearData(uuid);
         } catch (final Exception e) {
             FabricQuestsPlugin.LOGGER.error("Failed to save action: " + actionName, e);

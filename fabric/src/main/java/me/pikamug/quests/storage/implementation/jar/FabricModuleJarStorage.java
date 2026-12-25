@@ -10,6 +10,7 @@
 
 package me.pikamug.quests.storage.implementation.jar;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -28,13 +29,16 @@ import me.pikamug.quests.quests.components.FabricStage;
 import me.pikamug.quests.quests.components.Requirements;
 import me.pikamug.quests.quests.components.Rewards;
 import me.pikamug.quests.storage.implementation.ModuleStorageImpl;
-import me.pikamug.quests.storage.implementation.file.FabricQuestJsonStorage;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Reader;
 import java.lang.reflect.Constructor;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -48,6 +52,7 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
 
     private final FabricQuestsPlugin plugin;
     private final List<URLClassLoader> moduleLoaders = new ArrayList<>();
+    private final Gson gson = new Gson();
 
     public FabricModuleJarStorage(FabricQuestsPlugin plugin) {
         this.plugin = plugin;
@@ -77,18 +82,33 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
         } else if (!f.mkdir()) {
             plugin.getPluginLogger().warn("Unable to create module directory");
         }
-        // Apply custom sections from quest index entries now that modules are registered
-        final FabricQuestJsonStorage questLoader = plugin.getQuestLoader();
-        for (final Quest quest : plugin.getLoadedQuests()) {
-            final JsonObject json = questLoader.getQuestData(quest.getId());
-            if (json == null) continue;
-            try {
-                loadCustomSections(quest, json, quest.getId());
-            } catch (final QuestFormatException | StageFormatException ex) {
-                plugin.getPluginLogger().error("Unable to load custom sections", ex);
-            } catch (final Exception ex) {
-                plugin.getPluginLogger().error("Unable to load module data for quest " + quest.getId(), ex);
+        final Path questsFile = plugin.getPluginDataFolder().toPath()
+                .resolve("storage").resolve("quests.json");
+        if (!Files.exists(questsFile)) {
+            plugin.getPluginLogger().error("Unable to locate quests.json");
+            return;
+        }
+        try (final Reader reader = Files.newBufferedReader(questsFile, StandardCharsets.UTF_8)) {
+            final JsonObject root = gson.fromJson(reader, JsonObject.class);
+            if (root == null) {
+                plugin.getPluginLogger().warn("Unable to load root from quests.json");
+                return;
             }
+            for (final String questKey : root.keySet()) {
+                final JsonElement element = root.get(questKey);
+                if (element == null || !element.isJsonObject()) {
+                    continue;
+                }
+                try {
+                    loadCustomSections(plugin.getQuestById(questKey), element.getAsJsonObject(), questKey);
+                } catch (final QuestFormatException | StageFormatException ex) {
+                    plugin.getPluginLogger().error("Unable to load custom sections for quest " + questKey, ex);
+                } catch (final Exception ex) {
+                    plugin.getPluginLogger().error("Unable to load module data for quest " + questKey, ex);
+                }
+            }
+        } catch (final IOException ex) {
+            plugin.getPluginLogger().error("Unable to load module data from quests.json", ex);
         }
     }
 
@@ -206,14 +226,14 @@ public class FabricModuleJarStorage implements ModuleStorageImpl {
 
     private void loadCustomSections(final Quest quest, final JsonObject json, final String questKey)
             throws StageFormatException, QuestFormatException {
+        if (quest == null) {
+            plugin.getPluginLogger().warn("Unable to load custom sections because quest for "
+                    + questKey + " was null");
+            return;
+        }
         if (json.has("stages")) {
             final JsonArray stagesArray = json.getAsJsonArray("stages");
             for (int stageNum = 0; stageNum < stagesArray.size(); stageNum++) {
-                if (quest == null) {
-                    plugin.getPluginLogger().warn("Unable to consider custom objectives because quest for "
-                            + questKey + " was null");
-                    return;
-                }
                 if (quest.getStage(stageNum) == null) {
                     plugin.getPluginLogger().error("Unable to load custom objectives because stage " + stageNum
                             + " for " + quest.getName() + " was null");

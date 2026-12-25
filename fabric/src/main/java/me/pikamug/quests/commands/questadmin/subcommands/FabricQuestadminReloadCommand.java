@@ -13,6 +13,7 @@ package me.pikamug.quests.commands.questadmin.subcommands;
 import com.mojang.brigadier.Command;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.commands.FabricQuestsSubCommand;
+import me.pikamug.quests.interfaces.ReloadCallback;
 import me.pikamug.quests.util.FabricLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -59,10 +60,16 @@ public class FabricQuestadminReloadCommand extends FabricQuestsSubCommand {
     @Override
     public int execute(final CommandSourceStack source, final String[] args) {
         reply(source,() -> Component.literal(ChatFormatting.GOLD + lang(source, "questsReloading")));
-        plugin.reload();
-        reply(source,() -> Component.literal(ChatFormatting.GOLD + lang(source, "questsReloaded")));
-        reply(source,() -> Component.literal(ChatFormatting.GOLD + lang(source, "numQuestsLoaded")
-                .replace("<number>", String.valueOf(plugin.getLoadedQuests().size()))));
+        final ReloadCallback<Boolean> callback = response -> {
+            if (response) {
+                reply(source,() -> Component.literal(ChatFormatting.GOLD + lang(source, "questsReloaded")));
+                reply(source,() -> Component.literal(ChatFormatting.GOLD + lang(source, "numQuestsLoaded")
+                        .replace("<number>", String.valueOf(plugin.getLoadedQuests().size()))));
+            } else {
+                reply(source,() -> Component.literal(ChatFormatting.RED + lang(source, "unknownError")));
+            }
+        };
+        plugin.reload(callback);
         return Command.SINGLE_SUCCESS;
     }
 }

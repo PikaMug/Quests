@@ -11,10 +11,14 @@
 package me.pikamug.quests.quests;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.quests.main.FabricQuestMainPrompt;
+import me.pikamug.quests.interfaces.ReloadCallback;
 import me.pikamug.quests.module.CustomObjective;
 import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.components.FabricStage;
@@ -24,17 +28,19 @@ import me.pikamug.quests.quests.components.Requirements;
 import me.pikamug.quests.quests.components.Rewards;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.util.FabricItemUtil;
+import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
+import net.minecraft.ChatFormatting;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-import java.io.Reader;
-import java.io.Writer;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -457,37 +463,57 @@ public class FabricQuestFactory implements QuestFactory {
     }
 
     public void deleteQuest(final UUID uuid) {
+        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        if (sender == null) return;
         final String questName = (String) SessionData.get(uuid, Key.ED_QUEST_DELETE);
-        if (questName == null) return;
-        final Quest removed = plugin.getLoadedQuests().stream()
-                .filter(q -> questName.equals(q.getId()))
-                .findFirst().orElse(null);
-        plugin.getLoadedQuests().remove(removed);
-        try {
-            final Path index = plugin.getPluginDataFolder().toPath().resolve("storage").resolve("quests.json");
-            if (Files.exists(index)) {
-                final com.google.gson.Gson gson = new com.google.gson.GsonBuilder().setPrettyPrinting().create();
-                final com.google.gson.JsonObject root;
-                try (Reader reader = Files.newBufferedReader(index)) {
-                    final com.google.gson.JsonElement parsed = com.google.gson.JsonParser.parseReader(reader);
-                    root = parsed.isJsonObject() ? parsed.getAsJsonObject() : new com.google.gson.JsonObject();
-                }
-                if (root.has(questName)) {
-                    root.remove(questName);
-                    try (Writer writer = Files.newBufferedWriter(index)) {
-                        gson.toJson(root, writer);
-                    }
-                }
+        if (questName == null || questName.isEmpty()) return;
+        Quest removed = plugin.getQuest(questName);
+        if (removed == null) {
+            removed = plugin.getQuestById(questName);
+        }
+        if (removed == null || removed.getId() == null) return;
+        final String questId = removed.getId();
+        final Path index = plugin.getPluginDataFolder().toPath().resolve("storage").resolve("quests.json");
+        if (Files.exists(index)) {
+            final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+            final JsonObject root;
+            try {
+                final JsonElement parsed = JsonParser.parseString(new String(Files.readAllBytes(index)));
+                root = parsed.isJsonObject() ? parsed.getAsJsonObject() : new JsonObject();
+            } catch (final Exception e) {
+                plugin.getPluginLogger().error("Failed to delete quest from index: {}", questName, e);
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questErrorReadingFile")
+                        .replace("<file>", index.getFileName().toString()));
+                return;
             }
-        } catch (final Exception e) {
-            plugin.getPluginLogger().error("Failed to delete quest from index: {}", questName, e);
+            root.remove(questId);
+            try {
+                Files.write(index, gson.toJson(root).getBytes());
+            } catch (final IOException e) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questSaveError"));
+                return;
+            }
         }
+        final Quest removedQuest = removed;
+        plugin.getLoadedQuests().remove(removedQuest);
         for (final Quester q : plugin.getOfflineQuesters()) {
-            q.hardRemove(removed);
+            q.hardRemove(removedQuest);
         }
+        namesOfQuestsBeingEdited.remove(removedQuest.getName());
         namesOfQuestsBeingEdited.remove(questName);
         selectingNpcs.remove(uuid);
-        plugin.getPluginLogger().info("Deleted quest: {}", questName);
+        final ReloadCallback<Boolean> callback = response -> {
+            if (!response) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("unknownError"));
+            }
+        };
+        plugin.reload(callback);
+        FabricLang.send(sender, ChatFormatting.GREEN + FabricLang.get("questDeleted"));
+        if (plugin.getConfigSettings().getConsoleLogging() > 0) {
+            final String identifier = "Player " + uuid;
+            plugin.getPluginLogger().info(identifier + " deleted quest " + questName);
+        }
+        clearData(uuid);
     }
 
     public void saveQuest(final UUID uuid, final JsonObject section) {

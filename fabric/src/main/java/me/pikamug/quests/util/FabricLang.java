@@ -11,6 +11,8 @@
 package me.pikamug.quests.util;
 
 import me.pikamug.quests.FabricQuestsPlugin;
+import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,10 +34,172 @@ public class FabricLang {
     private static final LinkedHashMap<String, LinkedHashMap<String, String>> otherLang = new LinkedHashMap<>();
     private static final Pattern hexPattern = Pattern.compile("%#([A-Fa-f0-9]{6})%");
 
-    public static void init(FabricQuestsPlugin pluginInstance) throws IOException {
+    /**
+     * Transfer language files from jar to disk, then load default setting
+     */
+    public static void init(final FabricQuestsPlugin pluginInstance) throws IOException {
         plugin = pluginInstance;
         extractLangFiles();
         load(plugin, plugin.getConfigSettings().getLanguage());
+    }
+
+    /**
+     * Load specified language from file
+     *
+     * @param plugin Quests plugin
+     * @param iso ISO code such as en-US
+     */
+    public static void load(final FabricQuestsPlugin plugin, final String iso) {
+        if (plugin != null) {
+            FabricLang.plugin = plugin;
+        }
+        final Path langFile = FabricLang.plugin.getPluginDataFolder().toPath().resolve("lang").resolve(iso).resolve("strings.json");
+        defaultLang.clear();
+        if (Files.exists(langFile)) {
+            try (Reader reader = Files.newBufferedReader(langFile)) {
+                final com.google.gson.JsonObject json = new com.google.gson.Gson().fromJson(reader, com.google.gson.JsonObject.class);
+                if (json != null) {
+                    for (final String key : json.keySet()) {
+                        defaultLang.put(key, json.get(key).getAsString());
+                    }
+                }
+            } catch (final IOException e) {
+                FabricQuestsPlugin.LOGGER.error("Failed to load language file for {}", iso, e);
+            }
+        }
+    }
+
+    private static void loadOther(final String iso) throws IOException {
+        final Path langFile = plugin.getPluginDataFolder().toPath().resolve("lang").resolve(iso).resolve("strings.json");
+        final LinkedHashMap<String, String> map = new LinkedHashMap<>();
+        if (Files.exists(langFile)) {
+            try (Reader reader = Files.newBufferedReader(langFile)) {
+                final com.google.gson.JsonObject json = new com.google.gson.Gson()
+                        .fromJson(reader, com.google.gson.JsonObject.class);
+                if (json != null) {
+                    for (final String key : json.keySet()) {
+                        map.put(key, json.get(key).getAsString());
+                    }
+                }
+            }
+        }
+        otherLang.put(iso, map);
+    }
+
+    /**
+     * Get lang string AND pass Player for use with Text Placeholder API, if installed
+     *
+     * @param player the Player whom will receive the string
+     * @param key label as it appears in lang file, such as "journalNoQuests"
+     * @return formatted string, plus processing through Text Placeholder API by Patbox
+     */
+    public static String get(final ServerPlayer player, final String key) {
+        if (key == null) {
+            return null;
+        }
+        if (player == null) {
+            return get(key);
+        }
+        final String rawLocale = player.clientInformation().language();
+        final int separator = rawLocale.indexOf("_");
+        if (separator == -1) {
+            return defaultLang.containsKey(key) ? convertString(player, defaultLang.get(key)) : key;
+        }
+        final String lang = rawLocale.substring(0, separator);
+        final String country = rawLocale.substring(separator + 1).toUpperCase(Locale.ROOT);
+        final String locale = lang + "-" + country;
+        if (plugin.getConfigSettings().canLanguageOverrideClient()
+                || locale.equals(plugin.getConfigSettings().getLanguage())) {
+            return defaultLang.containsKey(key) ? convertString(player, defaultLang.get(key)) : key;
+        }
+        if (!otherLang.containsKey(locale)) {
+            try {
+                loadOther(locale);
+            } catch (final IOException e) {
+                return defaultLang.containsKey(key) ? convertString(player, defaultLang.get(key)) : key;
+            }
+        }
+        if (otherLang.get(locale).get(key) == null) {
+            return defaultLang.get(key);
+        }
+        return convertString(otherLang.get(locale).get(key));
+    }
+
+    /**
+     * Get lang string
+     *
+     * @param key label as it appears in lang file, such as "journalNoQuests"
+     * @return formatted string
+     */
+    public static String get(final String key) {
+        if (key == null) {
+            return null;
+        }
+        return defaultLang.containsKey(key) ? convertString(defaultLang.get(key)) : "NULL";
+    }
+
+    /**
+     * Get key for lang string
+     *
+     * @param value The lang string
+     * @return key or "NULL" as String
+     */
+    public static String getKey(String value) {
+        for (final Map.Entry<String, String> entry : defaultLang.entrySet()) {
+            if (entry.getValue().equals(value)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Get prefixed key for lang value
+     *
+     * @param value The lang string
+     * @param keyPrefix String that the key starts with
+     * @return full key or "NULL" as String
+     */
+    public static String getKeyFromPrefix(final String keyPrefix, final String value) {
+        for (final Map.Entry<String, String> entry : defaultLang.entrySet()) {
+            if (entry.getValue().equalsIgnoreCase(value) && entry.getKey().toUpperCase().startsWith(keyPrefix)) {
+                return entry.getKey();
+            }
+        }
+        return "NULL";
+    }
+
+    public static void clear() {
+        defaultLang.clear();
+        otherLang.clear();
+    }
+
+    public static int size() {
+        return defaultLang.size();
+    }
+
+    public static String getModified(final String key, final String[] args) {
+        String result = get(key);
+        for (int i = 0; i < args.length; i++) {
+            result = result.replace("%" + (i + 1), args[i]);
+        }
+        return result;
+    }
+
+    /**
+     * Send message if not null or empty
+     *
+     * @param player The player to send message to
+     * @param message The message to be sent
+     */
+    public static void send(final ServerPlayer player, final String message) {
+        if (message != null && !ChatFormatting.stripFormatting(message).isEmpty()) {
+            player.sendSystemMessage(Component.literal(message));
+        }
+    }
+
+    public static LinkedHashMap<String, String> values() {
+        return defaultLang;
     }
 
     private static void extractLangFiles() throws IOException {
@@ -86,133 +250,6 @@ public class FabricLang {
         return locales;
     }
 
-    public static void load(FabricQuestsPlugin pluginInstance, String locale) {
-        if (pluginInstance != null) {
-            plugin = pluginInstance;
-        }
-        final Path langFile = plugin.getPluginDataFolder().toPath().resolve("lang").resolve(locale).resolve("strings.json");
-        defaultLang.clear();
-        if (Files.exists(langFile)) {
-            try (Reader reader = Files.newBufferedReader(langFile)) {
-                final com.google.gson.JsonObject json = new com.google.gson.Gson().fromJson(reader, com.google.gson.JsonObject.class);
-                if (json != null) {
-                    for (final String key : json.keySet()) {
-                        defaultLang.put(key, json.get(key).getAsString());
-                    }
-                }
-            } catch (final IOException e) {
-                FabricQuestsPlugin.LOGGER.error("Failed to load language file for {}", locale, e);
-            }
-        }
-    }
-
-    public static String get(String key) {
-        return convertString(defaultLang.getOrDefault(key, key));
-    }
-
-    public static String get(ServerPlayer player, String key) {
-        if (key == null) {
-            return null;
-        }
-        if (player == null) {
-            return get(key);
-        }
-        final String rawLocale = player.clientInformation().language();
-        final int separator = rawLocale.indexOf("_");
-        if (separator == -1) {
-            return defaultLang.containsKey(key) ? convertString(defaultLang.get(key)) : key;
-        }
-        final String lang = rawLocale.substring(0, separator);
-        final String country = rawLocale.substring(separator + 1).toUpperCase(Locale.ROOT);
-        final String locale = lang + "-" + country;
-        if (plugin.getConfigSettings().canLanguageOverrideClient()
-                || locale.equals(plugin.getConfigSettings().getLanguage())) {
-            return defaultLang.containsKey(key) ? convertString(defaultLang.get(key)) : key;
-        }
-        if (!otherLang.containsKey(locale)) {
-            try {
-                loadOther(locale);
-            } catch (final IOException e) {
-                return defaultLang.containsKey(key) ? convertString(defaultLang.get(key)) : key;
-            }
-        }
-        final LinkedHashMap<String, String> map = otherLang.get(locale);
-        if (map == null || map.get(key) == null) {
-            return defaultLang.containsKey(key) ? convertString(defaultLang.get(key)) : key;
-        }
-        return convertString(map.get(key));
-    }
-
-    private static void loadOther(String locale) throws IOException {
-        final Path langFile = plugin.getPluginDataFolder().toPath().resolve("lang").resolve(locale).resolve("strings.json");
-        final LinkedHashMap<String, String> map = new LinkedHashMap<>();
-        if (Files.exists(langFile)) {
-            try (Reader reader = Files.newBufferedReader(langFile)) {
-                final com.google.gson.JsonObject json = new com.google.gson.Gson()
-                        .fromJson(reader, com.google.gson.JsonObject.class);
-                if (json != null) {
-                    for (final String key : json.keySet()) {
-                        map.put(key, json.get(key).getAsString());
-                    }
-                }
-            }
-        }
-        otherLang.put(locale, map);
-    }
-
-    public static void send(ServerPlayer player, String key) {
-        final String msg = get(player, key);
-        if (msg != null && !msg.isEmpty()) {
-            player.sendSystemMessage(Component.literal(msg));
-        }
-    }
-
-    public static void clear() {
-        defaultLang.clear();
-        otherLang.clear();
-    }
-
-    public static int size() {
-        return defaultLang.size();
-    }
-
-    public static LinkedHashMap<String, String> values() {
-        return defaultLang;
-    }
-
-    public static String getModified(String key, String[] args) {
-        String result = get(key);
-        for (int i = 0; i < args.length; i++) {
-            result = result.replace("%" + (i + 1), args[i]);
-        }
-        return result;
-    }
-
-    public static String getKey(String value) {
-        for (final Map.Entry<String, String> entry : defaultLang.entrySet()) {
-            if (entry.getValue().equals(value)) {
-                return entry.getKey();
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Get prefixed key for lang value
-     *
-     * @param value The lang string
-     * @param keyPrefix String that the key starts with
-     * @return full key or "NULL" as String
-     */
-    public static String getKeyFromPrefix(final String keyPrefix, final String value) {
-        for (final Map.Entry<String, String> entry : defaultLang.entrySet()) {
-            if (entry.getValue().equalsIgnoreCase(value) && entry.getKey().toUpperCase().startsWith(keyPrefix)) {
-                return entry.getKey();
-            }
-        }
-        return "NULL";
-    }
-
     public static String convertString(String input) {
         if (input == null) return null;
         String result = input;
@@ -252,5 +289,16 @@ public class FabricLang {
         }
         matcher.appendTail(sb);
         return sb.toString();
+    }
+
+    public static String convertString(final ServerPlayer p, String input) {
+        if (input == null) {
+            return null;
+        }
+        input = convertString(input);
+        if (p != null && FabricLoader.getInstance().isModLoaded("placeholder-api")) {
+            input = FabricPlaceholderAccessor.setPlaceholders(p, input);
+        }
+        return input;
     }
 }

@@ -47,10 +47,10 @@ import me.pikamug.quests.util.ConsoleVt;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.util.FabricPermissions;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -690,12 +690,12 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
      * @return {@code true} if entity is a Player that has permission
      */
     public boolean canUseQuests(final UUID uuid) {
-        final ServerPlayer p = Bukkit.getPlayer(uuid);
-        if (p != null) {
-            for (final Permission perm : getDescription().getPermissions()) {
-                if (p.hasPermission(perm.getName())) {
-                    return true;
-                }
+        if (FabricMiscUtil.getPlayer(uuid, this) == null) {
+            return false;
+        }
+        for (final String permission : FabricPermissions.getDeclaredPermissions()) {
+            if (getDependencies().hasPermission(uuid, permission)) {
+                return true;
             }
         }
         return false;

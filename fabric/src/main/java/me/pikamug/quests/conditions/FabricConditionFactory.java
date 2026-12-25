@@ -15,11 +15,19 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.conditions.main.FabricConditionMainPrompt;
+import me.pikamug.quests.interfaces.ReloadCallback;
+import me.pikamug.quests.player.Quester;
+import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricItemUtil;
+import me.pikamug.quests.util.FabricLang;
+import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
+import net.minecraft.ChatFormatting;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -101,37 +109,71 @@ public class FabricConditionFactory implements ConditionFactory {
     }
 
     public void deleteCondition(final UUID uuid) {
+        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        if (sender == null) return;
         final String conditionName = (String) SessionData.get(uuid, Key.ED_CONDITION_DELETE);
         if (conditionName == null || conditionName.isEmpty()) return;
         final Path conditionsFile = plugin.getPluginDataFolder().toPath().resolve("storage").resolve("conditions.json");
         if (!Files.exists(conditionsFile)) return;
         try {
             final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            final String content = new String(Files.readAllBytes(conditionsFile));
-            final JsonObject json = gson.fromJson(content, JsonObject.class);
-            if (json != null && json.has(conditionName)) {
-                json.remove(conditionName);
-                Files.write(conditionsFile, gson.toJson(json).getBytes());
+            final JsonObject json;
+            try {
+                json = gson.fromJson(new String(Files.readAllBytes(conditionsFile)), JsonObject.class);
+            } catch (final IOException e) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questErrorReadingFile")
+                        .replace("<file>", conditionsFile.getFileName().toString()));
+                return;
             }
-            plugin.reload();
+            final JsonObject updated = json != null ? json : new JsonObject();
+            updated.remove(conditionName);
+            try {
+                Files.write(conditionsFile, gson.toJson(updated).getBytes());
+            } catch (final IOException e) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questSaveError"));
+                return;
+            }
             plugin.getConditionFactory().getNamesOfConditionsBeingEdited().remove(conditionName);
+            final ReloadCallback<Boolean> callback = response -> {
+                if (!response) {
+                    FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("unknownError"));
+                }
+            };
+            plugin.reload(callback);
+            FabricLang.send(sender, ChatFormatting.YELLOW + FabricLang.get("conditionEditorDeleted"));
+            if (plugin.getConfigSettings().getConsoleLogging() > 0) {
+                final String identifier = "Player " + uuid;
+                plugin.getPluginLogger().info(identifier + " deleted condition " + conditionName);
+            }
+            for (final Quester q : plugin.getOfflineQuesters()) {
+                for (final Quest quest : q.getCurrentQuests().keySet()) {
+                    q.checkQuest(quest);
+                }
+            }
             clearData(uuid);
         } catch (final Exception e) {
-            plugin.getPluginLogger().error("Failed to delete condition: {}", conditionName, e);
+            plugin.getPluginLogger().error("Failed to delete condition: " + conditionName, e);
         }
     }
 
     public void saveCondition(UUID uuid) {
         final String conditionName = (String) SessionData.get(uuid, Key.C_NAME);
-        if (conditionName == null || conditionName.isEmpty()) return;
+        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        if (sender == null || conditionName == null || conditionName.isEmpty()) return;
         final Path conditionsFile = plugin.getPluginDataFolder().toPath().resolve("storage").resolve("conditions.json");
         try {
             final Gson gson = new GsonBuilder().setPrettyPrinting().create();
             final JsonObject json;
-            if (Files.exists(conditionsFile)) {
-                json = gson.fromJson(new String(Files.readAllBytes(conditionsFile)), JsonObject.class);
-            } else {
-                json = new JsonObject();
+            try {
+                if (Files.exists(conditionsFile)) {
+                    json = gson.fromJson(new String(Files.readAllBytes(conditionsFile)), JsonObject.class);
+                } else {
+                    json = new JsonObject();
+                }
+            } catch (final IOException e) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questErrorReadingFile")
+                        .replace("<file>", conditionsFile.getFileName().toString()));
+                return;
             }
             final String oldName = (String) SessionData.get(uuid, Key.C_OLD_CONDITION);
             if (oldName != null && !oldName.isEmpty() && !oldName.equals(conditionName) && json != null) {
@@ -181,19 +223,34 @@ public class FabricConditionFactory implements ConditionFactory {
             if (SessionData.get(uuid, Key.C_WHILE_PLACEHOLDER_VAL) != null) {
                 section.add("check-placeholder-value", gson.toJsonTree(SessionData.get(uuid, Key.C_WHILE_PLACEHOLDER_VAL)));
             }
-            if (json == null) {
-                final JsonObject newJson = new JsonObject();
-                newJson.add(conditionName, section);
-                Files.write(conditionsFile, gson.toJson(newJson).getBytes());
-            } else {
-                json.add(conditionName, section);
-                Files.write(conditionsFile, gson.toJson(json).getBytes());
+            final JsonObject updated = json != null ? json : new JsonObject();
+            updated.add(conditionName, section);
+            try {
+                Files.write(conditionsFile, gson.toJson(updated).getBytes());
+            } catch (final IOException e) {
+                FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("questSaveError"));
+                return;
             }
             namesOfConditionsBeingEdited.remove(conditionName);
-            plugin.reload();
+            final ReloadCallback<Boolean> callback = response -> {
+                if (!response) {
+                    FabricLang.send(sender, ChatFormatting.RED + FabricLang.get("unknownError"));
+                }
+            };
+            plugin.reload(callback);
+            FabricLang.send(sender, ChatFormatting.YELLOW + FabricLang.get("conditionEditorSaved"));
+            if (plugin.getConfigSettings().getConsoleLogging() > 0) {
+                final String identifier = "Player " + uuid;
+                plugin.getPluginLogger().info(identifier + " saved condition " + conditionName);
+            }
+            for (final Quester q : plugin.getOfflineQuesters()) {
+                for (final Quest quest : q.getCurrentQuests().keySet()) {
+                    q.checkQuest(quest);
+                }
+            }
             clearData(uuid);
         } catch (final Exception e) {
-            plugin.getPluginLogger().error("Failed to save condition: {}", conditionName, e);
+            plugin.getPluginLogger().error("Failed to save condition: " + conditionName, e);
         }
     }
 

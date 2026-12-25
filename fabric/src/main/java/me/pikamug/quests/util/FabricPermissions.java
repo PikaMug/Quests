@@ -10,6 +10,7 @@
 
 package me.pikamug.quests.util;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -36,7 +37,58 @@ public final class FabricPermissions {
     private static final Set<String> DEFAULT_FALSE = Set.of(
             "quests.mode.trial");
 
+    private static final List<String> DECLARED_PERMISSIONS = List.of(
+            "quests.*",
+            "quests.quest",
+            "quests.questinfo",
+            "quests.quests",
+            "quests.list",
+            "quests.take",
+            "quests.quit",
+            "quests.stats",
+            "quests.top",
+            "quests.info",
+            "quests.journal",
+            "quests.choice",
+            "quests.compass",
+            "quests.admin.*",
+            "quests.admin",
+            "quests.admin.stats",
+            "quests.admin.give",
+            "quests.admin.quit",
+            "quests.admin.points",
+            "quests.admin.takepoints",
+            "quests.admin.givepoints",
+            "quests.admin.finish",
+            "quests.admin.nextstage",
+            "quests.admin.setstage",
+            "quests.admin.reset",
+            "quests.admin.remove",
+            "quests.admin.reload",
+            "quests.admin.drop",
+            "quests.admin.update",
+            "quests.mode.trial",
+            "quests.editor.*",
+            "quests.editor.editor",
+            "quests.editor.create",
+            "quests.editor.edit",
+            "quests.editor.delete",
+            "quests.actions.*",
+            "quests.actions.editor",
+            "quests.actions.create",
+            "quests.actions.edit",
+            "quests.actions.delete",
+            "quests.conditions.*",
+            "quests.conditions.editor",
+            "quests.conditions.create",
+            "quests.conditions.edit",
+            "quests.conditions.delete");
+
     private FabricPermissions() {
+    }
+
+    public static List<String> getDeclaredPermissions() {
+        return DECLARED_PERMISSIONS;
     }
 
     /**
