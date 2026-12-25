@@ -39,7 +39,6 @@ public class FabricPlayerListener {
         // Player join - load quester data
         FabricMixinEvents.registerPlayerJoin(player -> {
             if (plugin.isLoading() || player == null) return;
-            plugin.applyLoadedQuester(player.getUUID());
             final FabricQuester quester = plugin.getQuester(player.getUUID());
             quester.setLastKnownName(player.getName().getString());
             quester.saveData();

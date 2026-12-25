@@ -266,7 +266,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
         return getDataFolder();
     }
 
-    public InputStream getPluginResource(String filename) {
+    public InputStream getPluginResource(final String filename) {
         return getResource(filename);
     }
 

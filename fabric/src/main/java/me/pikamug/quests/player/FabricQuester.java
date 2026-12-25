@@ -1915,9 +1915,8 @@ public class FabricQuester implements Quester {
                 ? amounts.get(breakIndex) : 1;
         final ObjectiveType type = ObjectiveType.BREAK_BLOCK;
         final ItemStack goal = stage.getBlocksToBreak().get(breakIndex);
-        final Object postGoal = objectiveGoalObject(stage, type, breakIndex);
-        firePreUpdateObjective(quest, type, breakIndex);
         final int before = progress.getBlocksBroken().get(breakIndex);
+        firePreUpdateObjective(quest, new FabricObjective(type, null, before, goalAmount));
         if (before >= goalAmount) return;
         final int after = before + 1;
         progress.getBlocksBroken().set(breakIndex, after);
@@ -1937,7 +1936,7 @@ public class FabricQuester implements Quester {
             }
             return null;
         });
-        firePostUpdateObjective(quest, new FabricObjective(type, null, after, postGoal));
+        firePostUpdateObjective(quest, new FabricObjective(type, null, after, goalAmount));
     }
 
     /**
@@ -1965,9 +1964,8 @@ public class FabricQuester implements Quester {
                 ? amounts.get(damageIndex) : 1;
         final ObjectiveType type = ObjectiveType.DAMAGE_BLOCK;
         final ItemStack goal = stage.getBlocksToDamage().get(damageIndex);
-        final Object postGoal = objectiveGoalObject(stage, type, damageIndex);
-        firePreUpdateObjective(quest, type, damageIndex);
         final int before = progress.getBlocksDamaged().get(damageIndex);
+        firePreUpdateObjective(quest, new FabricObjective(type, null, before, goalAmount));
         if (before >= goalAmount) return;
         final int after = before + 1;
         progress.getBlocksDamaged().set(damageIndex, after);
@@ -1987,7 +1985,7 @@ public class FabricQuester implements Quester {
             }
             return null;
         });
-        firePostUpdateObjective(quest, new FabricObjective(type, null, after, postGoal));
+        firePostUpdateObjective(quest, new FabricObjective(type, null, after, goalAmount));
     }
 
     /**
@@ -2015,9 +2013,8 @@ public class FabricQuester implements Quester {
                 ? amounts.get(placeIndex) : 1;
         final ObjectiveType type = ObjectiveType.PLACE_BLOCK;
         final ItemStack goal = stage.getBlocksToPlace().get(placeIndex);
-        final Object postGoal = objectiveGoalObject(stage, type, placeIndex);
-        firePreUpdateObjective(quest, type, placeIndex);
         final int before = progress.getBlocksPlaced().get(placeIndex);
+        firePreUpdateObjective(quest, new FabricObjective(type, null, before, goalAmount));
         if (before >= goalAmount) return;
         final int after = before + 1;
         progress.getBlocksPlaced().set(placeIndex, after);
@@ -2037,7 +2034,7 @@ public class FabricQuester implements Quester {
             }
             return null;
         });
-        firePostUpdateObjective(quest, new FabricObjective(type, null, after, postGoal));
+        firePostUpdateObjective(quest, new FabricObjective(type, null, after, goalAmount));
     }
 
     /**
@@ -2065,9 +2062,8 @@ public class FabricQuester implements Quester {
                 ? amounts.get(useIndex) : 1;
         final ObjectiveType type = ObjectiveType.USE_BLOCK;
         final ItemStack goal = stage.getBlocksToUse().get(useIndex);
-        final Object postGoal = objectiveGoalObject(stage, type, useIndex);
-        firePreUpdateObjective(quest, type, useIndex);
         final int before = progress.getBlocksUsed().get(useIndex);
+        firePreUpdateObjective(quest, new FabricObjective(type, null, before, goalAmount));
         if (before >= goalAmount) return;
         final int after = before + 1;
         progress.getBlocksUsed().set(useIndex, after);
@@ -2087,7 +2083,7 @@ public class FabricQuester implements Quester {
             }
             return null;
         });
-        firePostUpdateObjective(quest, new FabricObjective(type, null, after, postGoal));
+        firePostUpdateObjective(quest, new FabricObjective(type, null, after, goalAmount));
     }
 
     /**
@@ -2188,7 +2184,7 @@ public class FabricQuester implements Quester {
 
             final ObjectiveType type = ObjectiveType.DELIVER_ITEM;
             final FabricObjective objective = new FabricObjective(type, null, newProgress, goal);
-            firePreUpdateObjective(quest, type, i);
+            firePreUpdateObjective(quest, new FabricObjective(type, null, before, goal));
             progress.getItemsDelivered().set(i, newProgress);
             FabricInventoryUtil.removeItemIgnoreAmount(player, goal, removed);
 
@@ -2266,7 +2262,7 @@ public class FabricQuester implements Quester {
 
         final ObjectiveType type = ObjectiveType.TALK_TO_NPC;
         final FabricObjective objective = new FabricObjective(type, null, 1, 1);
-        firePreUpdateObjective(quest, type, index);
+        firePreUpdateObjective(quest, new FabricObjective(type, null, 0, 1));
         progress.getNpcsInteracted().set(index, true);
         finishObjective(quest, objective, index);
 
@@ -2315,8 +2311,8 @@ public class FabricQuester implements Quester {
             final int goal = (stage.getNpcNumToKill() != null && stage.getNpcNumToKill().size() > i)
                     ? stage.getNpcNumToKill().get(i) : 1;
             final ObjectiveType type = ObjectiveType.KILL_NPC;
-            firePreUpdateObjective(quest, type, i);
             final int before = progress.getNpcsNumKilled().get(i);
+            firePreUpdateObjective(quest, new FabricObjective(type, null, before, goal));
             if (before >= goal) continue;
             final int after = before + 1;
             progress.getNpcsNumKilled().set(i, after);
@@ -2353,8 +2349,8 @@ public class FabricQuester implements Quester {
         if (progress == null) return;
         final int goal = stage.getCowsToMilk();
         final ObjectiveType type = ObjectiveType.MILK_COW;
-        firePreUpdateObjective(quest, type, 0);
         final int before = progress.getCowsMilked();
+        firePreUpdateObjective(quest, new FabricObjective(type, null, before, goal));
         if (before >= goal) return;
         final int after = before + 1;
         progress.setCowsMilked(after);
@@ -2387,8 +2383,8 @@ public class FabricQuester implements Quester {
         if (progress == null) return;
         final int goal = stage.getFishToCatch();
         final ObjectiveType type = ObjectiveType.CATCH_FISH;
-        firePreUpdateObjective(quest, type, 0);
         final int before = progress.getFishCaught();
+        firePreUpdateObjective(quest, new FabricObjective(type, null, before, goal));
         if (before >= goal) return;
         final int after = before + 1;
         progress.setFishCaught(after);
@@ -2429,8 +2425,8 @@ public class FabricQuester implements Quester {
             final int goal = (stage.getMobNumToKill() != null && stage.getMobNumToKill().size() > i)
                     ? stage.getMobNumToKill().get(i) : 1;
             final ObjectiveType type = ObjectiveType.KILL_MOB;
-            firePreUpdateObjective(quest, type, i);
             final int before = progress.getMobNumKilled().get(i);
+            firePreUpdateObjective(quest, new FabricObjective(type, null, before, goal));
             if (before >= goal) continue;
             final int after = before + 1;
             progress.getMobNumKilled().set(i, after);
@@ -2467,8 +2463,8 @@ public class FabricQuester implements Quester {
         if (progress == null) return;
         final int goal = stage.getPlayersToKill();
         final ObjectiveType type = ObjectiveType.KILL_PLAYER;
-        firePreUpdateObjective(quest, type, 0);
         final int before = progress.getPlayersKilled();
+        firePreUpdateObjective(quest, new FabricObjective(type, null, before, goal));
         if (before >= goal) return;
         final int after = before + 1;
         progress.setPlayersKilled(after);
@@ -2527,7 +2523,7 @@ public class FabricQuester implements Quester {
                     final ObjectiveType type = ObjectiveType.REACH_LOCATION;
                     final Set<String> dispatchedQuestIDs = new HashSet<>();
                     final FabricObjective objective = new FabricObjective(type, null, currentProgress, goal);
-                    firePreUpdateObjective(quest, type, i);
+                    firePreUpdateObjective(quest, new FabricObjective(type, null, currentProgress, goal));
 
                     progress.getLocationsReached().set(i, true);
                     finishObjective(quest, objective, i);
@@ -2584,8 +2580,8 @@ public class FabricQuester implements Quester {
             final int goal = (stage.getMobNumToTame() != null && stage.getMobNumToTame().size() > i)
                     ? stage.getMobNumToTame().get(i) : 1;
             final ObjectiveType type = ObjectiveType.TAME_MOB;
-            firePreUpdateObjective(quest, type, i);
             final int before = progress.getMobsTamed().get(i);
+            firePreUpdateObjective(quest, new FabricObjective(type, null, before, goal));
             if (before >= goal) continue;
             final int after = before + 1;
             progress.getMobsTamed().set(i, after);
@@ -2628,8 +2624,8 @@ public class FabricQuester implements Quester {
             final int goal = (stage.getSheepNumToShear() != null && stage.getSheepNumToShear().size() > i)
                     ? stage.getSheepNumToShear().get(i) : 1;
             final ObjectiveType type = ObjectiveType.SHEAR_SHEEP;
-            firePreUpdateObjective(quest, type, i);
             final int before = progress.getSheepSheared().get(i);
+            firePreUpdateObjective(quest, new FabricObjective(type, null, before, goal));
             if (before >= goal) continue;
             final int after = before + 1;
             progress.getSheepSheared().set(i, after);
@@ -2676,7 +2672,7 @@ public class FabricQuester implements Quester {
 
             final ObjectiveType type = ObjectiveType.PASSWORD;
             final FabricObjective objective = new FabricObjective(type, null, 1, 1);
-            firePreUpdateObjective(quest, type, i);
+            firePreUpdateObjective(quest, new FabricObjective(type, null, 0, 1));
             progress.getPasswordsSaid().set(i, true);
             finishObjective(quest, objective, i);
 
@@ -3770,8 +3766,8 @@ public class FabricQuester implements Quester {
             if (!(goal instanceof ItemStack) || !FabricItemUtil.matches(item, (ItemStack) goal)) continue;
             final ItemStack goalStack = (ItemStack) goal;
             final int goalAmount = Math.max(1, goalStack.getCount());
-            firePreUpdateObjective(quest, type, i);
             final int before = progress.get(i);
+            firePreUpdateObjective(quest, new FabricObjective(type, null, before, goalStack));
             final int after = Math.min(item.getCount() + before, goalAmount);
             progress.set(i, after);
             final FabricObjective objective = new FabricObjective(type, null, after, goalStack);
@@ -3900,118 +3896,16 @@ public class FabricQuester implements Quester {
         this.hasData = hasData;
     }
 
-    private int listProgress(final LinkedList<Integer> list, final int index) {
-        if (list != null && list.size() > index) return list.get(index);
-        return 0;
-    }
-
-    private int listGoal(final LinkedList<Integer> amounts, final int index) {
-        if (amounts != null && amounts.size() > index) return amounts.get(index);
-        return 1;
-    }
-
-    private int itemGoal(final LinkedList<?> items, final int index) {
-        if (items == null || items.size() <= index || !(items.get(index) instanceof ItemStack)) return 1;
-        ItemStack is = (ItemStack) items.get(index);
-        return Math.max(1, is.getCount());
-    }
-
-    private int objectiveGoal(final Stage stage, final ObjectiveType type, final int index) {
-        final FabricStage fs = (FabricStage) stage;
-        switch (type) {
-            case BREAK_BLOCK: return itemGoal(fs.getBlocksToBreak(), index);
-            case DAMAGE_BLOCK: return itemGoal(fs.getBlocksToDamage(), index);
-            case PLACE_BLOCK: return itemGoal(fs.getBlocksToPlace(), index);
-            case USE_BLOCK: return itemGoal(fs.getBlocksToUse(), index);
-            case CRAFT_ITEM: return itemGoal(fs.getItemsToCraft(), index);
-            case SMELT_ITEM: return itemGoal(fs.getItemsToSmelt(), index);
-            case ENCHANT_ITEM: return itemGoal(fs.getItemsToEnchant(), index);
-            case BREW_ITEM: return itemGoal(fs.getItemsToBrew(), index);
-            case CONSUME_ITEM: return itemGoal(fs.getItemsToConsume(), index);
-            case DELIVER_ITEM: return itemGoal(fs.getItemsToDeliver(), index);
-            case KILL_MOB: return listGoal(fs.getMobNumToKill(), index);
-            case TAME_MOB: return listGoal(fs.getMobNumToTame(), index);
-            case SHEAR_SHEEP: return listGoal(fs.getSheepNumToShear(), index);
-            case KILL_NPC: return listGoal(fs.getNpcNumToKill(), index);
-            case KILL_PLAYER: return fs.getPlayersToKill() != null ? fs.getPlayersToKill() : 0;
-            case CATCH_FISH: return fs.getFishToCatch() != null ? fs.getFishToCatch() : 0;
-            case MILK_COW: return fs.getCowsToMilk() != null ? fs.getCowsToMilk() : 0;
-            case CUSTOM: return listGoal(fs.getCustomObjectiveCounts(), index);
-            default: return 1;
-        }
-    }
-
-    private Object itemGoalObject(final LinkedList<?> items, final int index) {
-        if (items == null || items.size() <= index || !(items.get(index) instanceof ItemStack)) return 1;
-        return items.get(index);
-    }
-
-    private Object objectiveGoalObject(final Stage stage, final ObjectiveType type, final int index) {
-        final FabricStage fs = (FabricStage) stage;
-        switch (type) {
-            case CRAFT_ITEM: return itemGoalObject(fs.getItemsToCraft(), index);
-            case SMELT_ITEM: return itemGoalObject(fs.getItemsToSmelt(), index);
-            case ENCHANT_ITEM: return itemGoalObject(fs.getItemsToEnchant(), index);
-            case BREW_ITEM: return itemGoalObject(fs.getItemsToBrew(), index);
-            case CONSUME_ITEM: return itemGoalObject(fs.getItemsToConsume(), index);
-            case DELIVER_ITEM: return itemGoalObject(fs.getItemsToDeliver(), index);
-            default: return objectiveGoal(stage, type, index);
-        }
-    }
-
-    public void firePreUpdateObjective(final Quest quest, final ObjectiveType type, final int index) {
-        if (quest == null || type == null) return;
-        final Stage stage = getCurrentStage(quest);
-        final QuestProgress progress = getQuestProgress(quest);
-        if (stage == null || progress == null) return;
-        final FabricObjective objective = new FabricObjective(type, null,
-                objectiveProgress(progress, type, index), objectiveGoalObject(stage, type, index));
+    public void firePreUpdateObjective(final Quest quest, final Objective objective) {
+        if (quest == null || objective == null) return;
         FabricQuesterPreUpdateObjectiveEvent.EVENT.invoker().onEvent(
                 new FabricQuesterPreUpdateObjectiveEvent(this, quest, objective));
-    }
-
-    public void firePostUpdateObjective(final Quest quest, final ObjectiveType type, final int index) {
-        if (quest == null || type == null) return;
-        final Stage stage = getCurrentStage(quest);
-        final QuestProgress progress = getQuestProgress(quest);
-        if (stage == null || progress == null) return;
-        final FabricObjective objective = new FabricObjective(type, null,
-                objectiveProgress(progress, type, index), objectiveGoalObject(stage, type, index));
-        FabricQuesterPostUpdateObjectiveEvent.EVENT.invoker().onEvent(
-                new FabricQuesterPostUpdateObjectiveEvent(this, quest, objective));
     }
 
     public void firePostUpdateObjective(final Quest quest, final Objective objective) {
         if (quest == null || objective == null) return;
         FabricQuesterPostUpdateObjectiveEvent.EVENT.invoker().onEvent(
                 new FabricQuesterPostUpdateObjectiveEvent(this, quest, objective));
-    }
-
-    private int objectiveProgress(final QuestProgress progress, final ObjectiveType type, final int index) {
-        switch (type) {
-            case BREAK_BLOCK: return listProgress(progress.getBlocksBroken(), index);
-            case PLACE_BLOCK: return listProgress(progress.getBlocksPlaced(), index);
-            case USE_BLOCK: return listProgress(progress.getBlocksUsed(), index);
-            case DAMAGE_BLOCK: return listProgress(progress.getBlocksDamaged(), index);
-            case CRAFT_ITEM: return listProgress(progress.getItemsCrafted(), index);
-            case SMELT_ITEM: return listProgress(progress.getItemsSmelted(), index);
-            case ENCHANT_ITEM: return listProgress(progress.getItemsEnchanted(), index);
-            case BREW_ITEM: return listProgress(progress.getItemsBrewed(), index);
-            case CONSUME_ITEM: return listProgress(progress.getItemsConsumed(), index);
-            case DELIVER_ITEM: return listProgress(progress.getItemsDelivered(), index);
-            case KILL_MOB: return listProgress(progress.getMobNumKilled(), index);
-            case TAME_MOB: return listProgress(progress.getMobsTamed(), index);
-            case SHEAR_SHEEP: return listProgress(progress.getSheepSheared(), index);
-            case KILL_NPC: return listProgress(progress.getNpcsNumKilled(), index);
-            case KILL_PLAYER: return progress.getPlayersKilled();
-            case CATCH_FISH: return progress.getFishCaught();
-            case MILK_COW: return progress.getCowsMilked();
-            case TALK_TO_NPC: return (progress.getNpcsInteracted().size() > index && progress.getNpcsInteracted().get(index)) ? 1 : 0;
-            case PASSWORD: return (progress.getPasswordsSaid().size() > index && progress.getPasswordsSaid().get(index)) ? 1 : 0;
-            case REACH_LOCATION: return (progress.getLocationsReached().size() > index && progress.getLocationsReached().get(index)) ? 1 : 0;
-            case CUSTOM: return listProgress(progress.getCustomObjectiveCounts(), index);
-            default: return 0;
-        }
     }
 
     private static ChestMenu createQuestMenu(final int rows, final int id,
@@ -4055,7 +3949,6 @@ public class FabricQuester implements Quester {
                         location.getPitch())));
     }
 
-    /** Point the player's compass at the first location of the given stage that has not been reached yet. */
     private void pointCompass(final Quest quest, final Stage stage) {
         final QuestProgress progress = getQuestProgressOrDefault(quest);
         for (int i = 0; i < stage.getLocationsToReach().size(); i++) {
