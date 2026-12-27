@@ -29,7 +29,6 @@ import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
@@ -775,8 +774,9 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
             }
             switch(input.intValue()) {
             case 1:
-                // Store current player position as temp block
-                plugin.getTempBlocks().put(uuid, sender.blockPosition());
+                // Store current player position as selected reach location
+                plugin.getQuestFactory().getSelectedReachLocations().put(uuid,
+                        new FabricLocation(sender.level(), sender.blockPosition()));
                 new QuestReachLocationPrompt(uuid).start();
                 break;
             case 2:
@@ -874,15 +874,14 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
                 return;
             }
             if (input != null && input.equalsIgnoreCase(FabricLang.get("cmdAdd"))) {
-                final BlockPos block = plugin.getTempBlocks().get(uuid);
-                if (block != null) {
+                final FabricLocation location = plugin.getQuestFactory().getSelectedReachLocations().get(uuid);
+                if (location != null) {
                     final LinkedList<String> locations
                             = SessionData.get(uuid, stagePrefix + Key.S_REACH_LOCATIONS) != null
                             ? (LinkedList<String>) SessionData.get(uuid, stagePrefix + Key.S_REACH_LOCATIONS)
                             : new LinkedList<>();
                     if (locations != null) {
-                        locations.add(FabricConfigUtil.getLocationInfo(
-                                new FabricLocation(sender.level(), block)));
+                        locations.add(FabricConfigUtil.getLocationInfo(location));
                     }
                     SessionData.set(uuid, stagePrefix + Key.S_REACH_LOCATIONS, locations);
 
@@ -911,10 +910,10 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
                     new QuestReachLocationPrompt(uuid).start();
                     return;
                 }
-                plugin.getTempBlocks().remove(uuid);
+                plugin.getQuestFactory().getSelectedReachLocations().remove(uuid);
                 new QuestReachListPrompt(uuid).start();
             } else if (input != null && input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
-                plugin.getTempBlocks().remove(uuid);
+                plugin.getQuestFactory().getSelectedReachLocations().remove(uuid);
                 new QuestReachListPrompt(uuid).start();
             } else {
                 new QuestReachLocationPrompt(uuid).start();

@@ -286,12 +286,10 @@ public class BukkitAction implements Action {
         this.teleport = teleport;
     }
 
-    @Override
     public String getBook() {
         return book;
     }
 
-    @Override
     public void setBook(final String book) {
         this.book = book;
     }

@@ -57,9 +57,9 @@ public class FabricQuestFactory implements QuestFactory {
 
     private static final Gson GSON = new Gson();
     private final FabricQuestsPlugin plugin;
-    private ConcurrentHashMap<UUID, Block> selectedBlockStarts = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<UUID, FabricLocation> selectedBlockStarts = new ConcurrentHashMap<>();
     private ConcurrentHashMap<UUID, Block> selectedKillLocations = new ConcurrentHashMap<>();
-    private ConcurrentHashMap<UUID, Block> selectedReachLocations = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<UUID, FabricLocation> selectedReachLocations = new ConcurrentHashMap<>();
     private Set<UUID> selectingNpcs = ConcurrentHashMap.newKeySet();
     private List<String> namesOfQuestsBeingEdited = new LinkedList<>();
 
@@ -67,11 +67,11 @@ public class FabricQuestFactory implements QuestFactory {
         this.plugin = plugin;
     }
 
-    public ConcurrentHashMap<UUID, Block> getSelectedBlockStarts() {
+    public ConcurrentHashMap<UUID, FabricLocation> getSelectedBlockStarts() {
         return selectedBlockStarts;
     }
 
-    public void setSelectedBlockStarts(final ConcurrentHashMap<UUID, Block> selectedBlockStarts) {
+    public void setSelectedBlockStarts(final ConcurrentHashMap<UUID, FabricLocation> selectedBlockStarts) {
         this.selectedBlockStarts = selectedBlockStarts;
     }
 
@@ -83,11 +83,11 @@ public class FabricQuestFactory implements QuestFactory {
         this.selectedKillLocations = selectedKillLocations;
     }
 
-    public ConcurrentHashMap<UUID, Block> getSelectedReachLocations() {
+    public ConcurrentHashMap<UUID, FabricLocation> getSelectedReachLocations() {
         return selectedReachLocations;
     }
 
-    public void setSelectedReachLocations(final ConcurrentHashMap<UUID, Block> selectedReachLocations) {
+    public void setSelectedReachLocations(final ConcurrentHashMap<UUID, FabricLocation> selectedReachLocations) {
         this.selectedReachLocations = selectedReachLocations;
     }
 

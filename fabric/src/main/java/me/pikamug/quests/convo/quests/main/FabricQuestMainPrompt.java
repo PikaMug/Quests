@@ -30,6 +30,7 @@ import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -45,6 +46,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
 
@@ -284,7 +286,13 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             break;
         case 5:
             if (sender instanceof ServerPlayer) {
-                plugin.getSelectedBlockStarts().put(uuid, null);
+                final ConcurrentHashMap<UUID, FabricLocation> blockStarts
+                        = plugin.getQuestFactory().getSelectedBlockStarts();
+                final List<ServerLevel> worlds = FabricMiscUtil.getWorlds();
+                if (!worlds.isEmpty()) {
+                    blockStarts.put(uuid, new FabricLocation(worlds.get(0), 0.0D, 0.0D, 0.0D));
+                    plugin.getQuestFactory().setSelectedBlockStarts(blockStarts);
+                }
                 new FabricQuestBlockStartPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));
@@ -597,7 +605,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             if (input.equalsIgnoreCase(FabricLang.get("cmdDone")) || input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 if (input.equalsIgnoreCase(FabricLang.get("cmdDone"))) {
-                    final FabricLocation selected = plugin.getSelectedBlockStarts().get(uuid);
+                    final FabricLocation selected = plugin.getQuestFactory().getSelectedBlockStarts().get(uuid);
                     if (selected == null || selected.getLevel() == null) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW
                                 + FabricLang.get("questEditorNoStartBlockSelected")));
@@ -606,12 +614,12 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
                     }
                     SessionData.set(uuid, Key.Q_START_BLOCK, selected);
                 }
-                plugin.getSelectedBlockStarts().remove(uuid);
+                plugin.getQuestFactory().getSelectedBlockStarts().remove(uuid);
                 new FabricQuestMainPrompt(uuid).start();
                 return;
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.Q_START_BLOCK, null);
-                plugin.getSelectedBlockStarts().remove(uuid);
+                plugin.getQuestFactory().getSelectedBlockStarts().remove(uuid);
                 new FabricQuestMainPrompt(uuid).start();
                 return;
             }

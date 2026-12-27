@@ -174,8 +174,8 @@ public class FabricBlockListener {
         }
 
         // Block-start selection: right-click a block while editing the "start block" option
-        if (plugin.isSelectingBlockStart(player.getUUID())) {
-            plugin.getSelectedBlockStarts().put(player.getUUID(), new FabricLocation(player.level(), pos));
+        if (plugin.getQuestFactory().getSelectedBlockStarts().containsKey(player.getUUID())) {
+            plugin.getQuestFactory().getSelectedBlockStarts().put(player.getUUID(), new FabricLocation(player.level(), pos));
             quester.sendMessage(ChatFormatting.GOLD + FabricLang.get(quester.getPlayer(), "questSelectedLocation")
                     + " " + ChatFormatting.AQUA + player.level().dimension().identifier() + ": " + pos.getX() + ", "
                     + pos.getY() + ", " + pos.getZ());

@@ -45,7 +45,6 @@ import me.pikamug.quests.tasks.FabricNpcEffectThread;
 import me.pikamug.quests.tasks.FabricScheduler;
 import me.pikamug.quests.util.ConsoleVt;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.FabricPermissions;
 import net.fabricmc.api.DedicatedServerModInitializer;
@@ -94,8 +93,6 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     private Collection<Action> actions = ConcurrentHashMap.newKeySet();
     private Collection<Condition> conditions = ConcurrentHashMap.newKeySet();
     private Collection<UUID> questNpcUuids = ConcurrentHashMap.newKeySet();
-    private final Map<UUID, net.minecraft.core.BlockPos> tempBlocks = new ConcurrentHashMap<>();
-    private final Map<UUID, FabricLocation> selectedBlockStarts = new ConcurrentHashMap<>();
     private FabricQuestFactory questFactory;
     private FabricActionFactory actionFactory;
     private FabricConditionFactory conditionFactory;
@@ -465,18 +462,6 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     @Override
     public FabricQuestFactory getQuestFactory() {
         return questFactory;
-    }
-
-    public Map<UUID, net.minecraft.core.BlockPos> getTempBlocks() {
-        return tempBlocks;
-    }
-
-    public Map<UUID, FabricLocation> getSelectedBlockStarts() {
-        return selectedBlockStarts;
-    }
-
-    public boolean isSelectingBlockStart(final UUID uuid) {
-        return selectedBlockStarts.containsKey(uuid);
     }
 
     @Override
