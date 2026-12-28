@@ -48,18 +48,18 @@ public class FabricQuestadminCommandHandler {
 
     public FabricQuestadminCommandHandler(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
-        subCommands = Stream.of(new FabricQuestadminStatsCommand(plugin),
+        subCommands = Stream.of(new FabricQuestadminFinishCommand(plugin),
                         new FabricQuestadminGiveCommand(plugin),
-                        new FabricQuestadminQuitCommand(plugin),
-                        new FabricQuestadminPointsCommand(plugin),
-                        new FabricQuestadminTakepointsCommand(plugin),
                         new FabricQuestadminGivepointsCommand(plugin),
-                        new FabricQuestadminFinishCommand(plugin),
                         new FabricQuestadminNextstageCommand(plugin),
-                        new FabricQuestadminSetstageCommand(plugin),
-                        new FabricQuestadminResetCommand(plugin),
+                        new FabricQuestadminPointsCommand(plugin),
+                        new FabricQuestadminQuitCommand(plugin),
+                        new FabricQuestadminReloadCommand(plugin),
                         new FabricQuestadminRemoveCommand(plugin),
-                        new FabricQuestadminReloadCommand(plugin))
+                        new FabricQuestadminResetCommand(plugin),
+                        new FabricQuestadminSetstageCommand(plugin),
+                        new FabricQuestadminStatsCommand(plugin),
+                        new FabricQuestadminTakepointsCommand(plugin))
                 .collect(Collectors.toMap(FabricQuestsSubCommand::getName, Function.identity()));
     }
 

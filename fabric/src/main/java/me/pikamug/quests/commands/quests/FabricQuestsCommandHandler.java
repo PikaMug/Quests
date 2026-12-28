@@ -17,10 +17,12 @@ import me.pikamug.quests.commands.quests.subcommands.FabricQuestsActionsCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsChoiceCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsConditionsCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsEditorCommand;
+import me.pikamug.quests.commands.quests.subcommands.FabricQuestsInfoCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsJournalCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsListCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsQuitCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsStatsCommand;
+import me.pikamug.quests.commands.quests.subcommands.FabricQuestsTakeCommand;
 import me.pikamug.quests.commands.quests.subcommands.FabricQuestsTopCommand;
 import me.pikamug.quests.util.FabricLang;
 import net.minecraft.ChatFormatting;
@@ -44,17 +46,17 @@ public class FabricQuestsCommandHandler {
 
     public FabricQuestsCommandHandler(final FabricQuestsPlugin plugin) {
         this.plugin = plugin;
-        subCommands = Stream.of(new FabricQuestsListCommand(plugin),
+        subCommands = Stream.of(new FabricQuestsActionsCommand(plugin),
+                        new FabricQuestsChoiceCommand(plugin),
+                        new FabricQuestsConditionsCommand(plugin),
+                        new FabricQuestsEditorCommand(plugin),
+                        new FabricQuestsInfoCommand(plugin),
+                        new FabricQuestsJournalCommand(plugin),
                         new FabricQuestsListCommand(plugin),
                         new FabricQuestsQuitCommand(plugin),
                         new FabricQuestsStatsCommand(plugin),
-                        new FabricQuestsJournalCommand(plugin),
-                        new FabricQuestsTopCommand(plugin),
-                        new FabricQuestsEditorCommand(plugin),
-                        new FabricQuestsActionsCommand(plugin),
-                        new FabricQuestsConditionsCommand(plugin),
-                        new FabricQuestsListCommand(plugin),
-                        new FabricQuestsChoiceCommand(plugin))
+                        new FabricQuestsTakeCommand(plugin),
+                        new FabricQuestsTopCommand(plugin))
                 .collect(Collectors.toMap(FabricQuestsSubCommand::getName, Function.identity()));
     }
 
