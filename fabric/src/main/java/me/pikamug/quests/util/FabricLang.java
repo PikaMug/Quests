@@ -10,6 +10,11 @@
 
 package me.pikamug.quests.util;
 
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
@@ -20,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.io.*;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -57,12 +63,14 @@ public class FabricLang {
         final Path langFile = FabricLang.plugin.getPluginDataFolder().toPath().resolve("lang").resolve(iso).resolve("strings.json");
         defaultLang.clear();
         if (Files.exists(langFile)) {
+            mergeLangFile(langFile, "lang/" + iso + "/strings.json");
             try (Reader reader = Files.newBufferedReader(langFile)) {
                 final com.google.gson.JsonObject json = new com.google.gson.Gson().fromJson(reader, com.google.gson.JsonObject.class);
                 if (json != null) {
                     for (final String key : json.keySet()) {
                         defaultLang.put(key, json.get(key).getAsString());
                     }
+                    resolvePlaceholders(defaultLang);
                 }
             } catch (final IOException e) {
                 FabricQuestsPlugin.LOGGER.error("Failed to load language file for {}", iso, e);
@@ -74,6 +82,7 @@ public class FabricLang {
         final Path langFile = plugin.getPluginDataFolder().toPath().resolve("lang").resolve(iso).resolve("strings.json");
         final LinkedHashMap<String, String> map = new LinkedHashMap<>();
         if (Files.exists(langFile)) {
+            mergeLangFile(langFile, "lang/" + iso + "/strings.json");
             try (Reader reader = Files.newBufferedReader(langFile)) {
                 final com.google.gson.JsonObject json = new com.google.gson.Gson()
                         .fromJson(reader, com.google.gson.JsonObject.class);
@@ -81,10 +90,46 @@ public class FabricLang {
                     for (final String key : json.keySet()) {
                         map.put(key, json.get(key).getAsString());
                     }
+                    resolvePlaceholders(map);
                 }
             }
         }
         otherLang.put(iso, map);
+    }
+
+    private static void resolvePlaceholders(final LinkedHashMap<String, String> allStrings) {
+        final String missing = "( Missing translation: https://crowdin.com/translate/translate-quests )";
+        final String cmdAdd = allStrings.get("cmdAdd");
+        final String cmdClear = allStrings.get("cmdClear");
+        final String cmdCancel = allStrings.get("cmdCancel");
+        final String cmdDone = allStrings.get("cmdDone");
+        final String strAdd = allStrings.get("strAdd") != null && cmdAdd != null
+                ? allStrings.get("strAdd").replace("<command>", cmdAdd) : missing;
+        final String strClear = allStrings.get("strClear") != null && cmdClear != null
+                ? allStrings.get("strClear").replace("<command>", cmdClear) : missing;
+        final String strCancel = allStrings.get("strCancel") != null && cmdCancel != null
+                ? allStrings.get("strCancel").replace("<command>", cmdCancel) : missing;
+        final String strDone = allStrings.get("strDone") != null && cmdDone != null
+                ? allStrings.get("strDone").replace("<command>", cmdDone) : missing;
+        final String strSpace = allStrings.get("strSpace");
+        final String strSemicolon = allStrings.get("strSemicolon");
+        for (final Map.Entry<String, String> entry : allStrings.entrySet()) {
+            String value = entry.getValue();
+            if (value == null) {
+                continue;
+            }
+            value = value.replace("<add>", strAdd)
+                    .replace("<clear>", strClear)
+                    .replace("<cancel>", strCancel)
+                    .replace("<done>", strDone);
+            if (strSpace != null) {
+                value = value.replace("<space>", strSpace);
+            }
+            if (strSemicolon != null) {
+                value = value.replace("<semicolon>", strSemicolon);
+            }
+            entry.setValue(value);
+        }
     }
 
     /**
@@ -221,14 +266,71 @@ public class FabricLang {
             final Path localeDir = langDir.resolve(locale);
             Files.createDirectories(localeDir);
             final Path stringsFile = localeDir.resolve("strings.json");
+            final String resourcePath = "lang/" + locale + "/strings.json";
             if (!Files.exists(stringsFile)) {
-                try (final InputStream in = plugin.getPluginResource("lang/" + locale + "/strings.json")) {
+                try (final InputStream in = plugin.getPluginResource(resourcePath)) {
                     if (in != null) {
                         Files.copy(in, stringsFile);
                     }
                 }
+            } else {
+                mergeLangFile(stringsFile, resourcePath);
             }
         }
+    }
+
+    private static void mergeLangFile(final Path stringsFile, final String resourcePath) {
+        final JsonObject existing;
+        try {
+            final JsonElement parsed = JsonParser.parseString(Files.readString(stringsFile, StandardCharsets.UTF_8));
+            if (!parsed.isJsonObject()) {
+                FabricQuestsPlugin.LOGGER.warn("Skipping language update for {}: root is not a JSON object", stringsFile);
+                return;
+            }
+            existing = parsed.getAsJsonObject();
+        } catch (final JsonParseException e) {
+            FabricQuestsPlugin.LOGGER.warn("Skipping language update for {}: invalid JSON", stringsFile, e);
+            return;
+        } catch (final IOException e) {
+            FabricQuestsPlugin.LOGGER.warn("Could not read language file {} for update", stringsFile, e);
+            return;
+        }
+
+        final JsonObject bundled;
+        try (final InputStream in = plugin.getPluginResource(resourcePath)) {
+            if (in == null) {
+                return;
+            }
+            try (final Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                final JsonElement parsed = JsonParser.parseReader(reader);
+                if (!parsed.isJsonObject()) {
+                    return;
+                }
+                bundled = parsed.getAsJsonObject();
+            }
+        } catch (final IOException | JsonParseException e) {
+            FabricQuestsPlugin.LOGGER.warn("Could not read bundled language file {}", resourcePath, e);
+            return;
+        }
+
+        int appended = 0;
+        for (final Map.Entry<String, JsonElement> entry : bundled.entrySet()) {
+            if (!existing.has(entry.getKey())) {
+                existing.add(entry.getKey(), entry.getValue().deepCopy());
+                appended++;
+            }
+        }
+        if (appended == 0) {
+            return;
+        }
+        try {
+            Files.writeString(stringsFile, new GsonBuilder().setPrettyPrinting().create().toJson(existing),
+                    StandardCharsets.UTF_8);
+        } catch (final IOException e) {
+            FabricQuestsPlugin.LOGGER.error("Could not append new strings to {}", stringsFile, e);
+            return;
+        }
+        FabricQuestsPlugin.LOGGER.info("Appended {} new string(s) to {}", appended, stringsFile);
     }
 
     private static Set<String> extractLocaleList() {
