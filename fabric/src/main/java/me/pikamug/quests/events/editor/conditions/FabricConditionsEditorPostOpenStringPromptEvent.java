@@ -11,12 +11,12 @@
 package me.pikamug.quests.events.editor.conditions;
 
 import me.pikamug.quests.convo.conditions.FabricConditionsEditorStringPrompt;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 import java.util.UUID;
 
 public class FabricConditionsEditorPostOpenStringPromptEvent extends FabricConditionsEditorEvent {
-    public static final Event<Listener<FabricConditionsEditorPostOpenStringPromptEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricConditionsEditorPostOpenStringPromptEvent>> EVENT = createEvent();
 
     private final UUID uuid;
     private final FabricConditionsEditorStringPrompt prompt;

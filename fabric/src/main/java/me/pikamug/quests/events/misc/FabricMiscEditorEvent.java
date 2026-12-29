@@ -12,7 +12,7 @@ package me.pikamug.quests.events.misc;
 
 import me.pikamug.quests.convo.QuestsPrompt;
 import me.pikamug.quests.events.FabricQuestsEvent;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 import java.util.UUID;
 
@@ -20,7 +20,7 @@ import java.util.UUID;
  * Represents a miscellaneous editor-related event
  */
 public class FabricMiscEditorEvent extends FabricQuestsEvent {
-    public static final Event<Listener<FabricMiscEditorEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricMiscEditorEvent>> EVENT = createEvent();
 
     private final UUID uuid;
     private final QuestsPrompt prompt;

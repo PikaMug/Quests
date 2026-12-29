@@ -19,12 +19,11 @@ import me.pikamug.quests.convo.actions.main.FabricActionMainPrompt;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedList;
@@ -109,7 +108,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
 
     @Override
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -186,7 +185,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (input == null) {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput")));
                 new ActionSelectCreatePrompt(uuid).start();
@@ -255,7 +254,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (input == null) {
                 return;
             }
@@ -307,7 +306,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 final LinkedList<String> used = new LinkedList<>();
                 final Action action = plugin.getAction(input);

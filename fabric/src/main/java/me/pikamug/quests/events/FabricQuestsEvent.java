@@ -10,8 +10,9 @@
 
 package me.pikamug.quests.events;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
+
+import java.util.function.Function;
 
 public abstract class FabricQuestsEvent {
     public interface Listener<T extends FabricQuestsEvent> {
@@ -25,13 +26,16 @@ public abstract class FabricQuestsEvent {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    protected static <T extends FabricQuestsEvent> Event<Listener<T>> createEvent() {
-        final Event event = EventFactory.createArrayBacked(Listener.class,
-                listeners -> event1 -> {
-                    for (final Object listener : listeners) {
-                        ((Listener<T>) listener).onEvent((T) event1);
-                    }
-                });
-        return (Event<Listener<T>>) event;
+    protected static <T extends FabricQuestsEvent> FabricEvent<Listener<T>> createEvent() {
+        final Listener<T> noOpInvoker = event -> {
+        };
+        final Function<Listener<T>[], Listener<T>> invokerFactory = listeners -> event -> {
+            for (final Listener<T> listener : listeners) {
+                if (listener != null) {
+                    listener.onEvent(event);
+                }
+            }
+        };
+        return new FabricEvent<>((Class<Listener<T>>) (Class<?>) Listener.class, invokerFactory, noOpInvoker);
     }
 }

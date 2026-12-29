@@ -13,7 +13,7 @@ package me.pikamug.quests.events.quester;
 import me.pikamug.quests.events.FabricCancellable;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.FabricQuest;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 import java.util.LinkedList;
 import java.util.UUID;
@@ -22,7 +22,7 @@ import java.util.UUID;
  * Called before a quester opens a quest selection GUI
  */
 public class FabricQuesterPreOpenGUIEvent extends FabricQuesterEvent implements FabricCancellable {
-    public static final Event<Listener<FabricQuesterPreOpenGUIEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuesterPreOpenGUIEvent>> EVENT = createEvent();
 
     private final UUID npc;
     LinkedList<FabricQuest> quests;

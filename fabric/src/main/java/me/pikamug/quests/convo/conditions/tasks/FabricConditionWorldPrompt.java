@@ -15,7 +15,7 @@ import me.pikamug.quests.convo.conditions.FabricConditionsEditorIntegerPrompt;
 import me.pikamug.quests.convo.conditions.FabricConditionsEditorStringPrompt;
 import me.pikamug.quests.convo.conditions.main.FabricConditionMainPrompt;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
@@ -24,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.biome.Biome;
 import org.jetbrains.annotations.NotNull;
 
@@ -180,7 +179,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
 
     @Override
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -257,7 +256,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -375,7 +374,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
 
         @Override
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -440,7 +439,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -494,7 +493,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -562,7 +561,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -629,7 +628,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }

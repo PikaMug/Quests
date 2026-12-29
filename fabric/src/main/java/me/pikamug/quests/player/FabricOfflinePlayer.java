@@ -1,7 +1,8 @@
-package me.pikamug.quests.util;
+package me.pikamug.quests.player;
 
 
 import com.mojang.authlib.GameProfile;
+import me.pikamug.quests.util.FabricConsole;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,6 +63,10 @@ public final class FabricOfflinePlayer {
 
     private void resolveName() {
         if (server == null || uuid == null) {
+            return;
+        }
+        if (FabricConsole.isConsole(uuid)) {
+            this.name = FabricConsole.NAME;
             return;
         }
 

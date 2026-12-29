@@ -11,12 +11,12 @@
 package me.pikamug.quests.events.misc;
 
 import me.pikamug.quests.convo.QuestsPrompt;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 import java.util.UUID;
 
 public class FabricMiscPostQuestAbandonEvent extends FabricMiscEditorEvent {
-    public static final Event<Listener<FabricMiscPostQuestAbandonEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricMiscPostQuestAbandonEvent>> EVENT = createEvent();
 
     private final UUID uuid;
     private final QuestsPrompt prompt;

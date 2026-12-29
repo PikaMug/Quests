@@ -14,13 +14,13 @@ import me.pikamug.quests.events.FabricCancellable;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.quests.components.Stage;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 /**
  * Called before an online quester changes stage
  */
 public class FabricQuesterPreChangeStageEvent extends FabricQuesterEvent implements FabricCancellable {
-    public static final Event<Listener<FabricQuesterPreChangeStageEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuesterPreChangeStageEvent>> EVENT = createEvent();
 
     private final Quest quest;
     private final Stage current;

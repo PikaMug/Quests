@@ -10,7 +10,7 @@
 
 package me.pikamug.quests.mixin;
 
-import me.pikamug.quests.FabricMixinEvents;
+import me.pikamug.quests.dependencies.fabricapi.FabricMixinEvents;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.FabricQuest;

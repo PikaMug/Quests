@@ -19,7 +19,7 @@ import me.pikamug.quests.events.editor.actions.FabricActionsEditorPostOpenString
 import me.pikamug.quests.util.FabricConfigUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
-import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
@@ -28,7 +28,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -146,7 +145,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
 
     @Override
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -155,7 +154,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
             new ActionEffectSoundListPrompt(uuid).start();
             break;
         case 2:
-            if (sender instanceof ServerPlayer) {
+            if (sender != null && sender.isPlayer()) {
                 final MinecraftServer server = plugin.getServer();
                 if (server == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("unknownError")));
@@ -297,7 +296,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -310,7 +309,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorMustAddEffects")));
                     new ActionEffectSoundListPrompt(uuid).start();
                 } else {
-                    if (sender instanceof ServerPlayer) {
+                    if (sender != null && sender.isPlayer()) {
                         final MinecraftServer server = plugin.getServer();
                         if (server == null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("unknownError")));
@@ -403,7 +402,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -465,7 +464,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -529,7 +528,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }

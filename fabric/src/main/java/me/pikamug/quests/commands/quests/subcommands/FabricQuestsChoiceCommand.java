@@ -13,6 +13,7 @@ package me.pikamug.quests.commands.quests.subcommands;
 import com.mojang.brigadier.Command;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.commands.FabricQuestsSubCommand;
+import me.pikamug.quests.util.FabricConsole;
 import me.pikamug.quests.util.FabricLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -22,6 +23,7 @@ import org.browsit.conversations.api.Conversations;
 import org.browsit.conversations.api.data.Conversation;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public class FabricQuestsChoiceCommand extends FabricQuestsSubCommand {
 
@@ -64,12 +66,10 @@ public class FabricQuestsChoiceCommand extends FabricQuestsSubCommand {
     @Override
     public int execute(final CommandSourceStack source, final String[] args) {
         final ServerPlayer player = source.getPlayer();
-        if (player == null) {
-            return 0;
-        }
-        final Optional<Conversation> conversation = Conversations.getConversationOf(player.getUUID());
+        final UUID uuid = player != null ? player.getUUID() : FabricConsole.CONSOLE_UUID;
+        final Optional<Conversation> conversation = Conversations.getConversationOf(uuid);
         if (!conversation.isPresent()) {
-            player.sendSystemMessage(Component.literal(ChatFormatting.RED + lang(player, "notConversing")));
+            reply(source, () -> Component.literal(ChatFormatting.RED + lang(source, "notConversing")));
             return Command.SINGLE_SUCCESS;
         }
         if (args.length == 1) {

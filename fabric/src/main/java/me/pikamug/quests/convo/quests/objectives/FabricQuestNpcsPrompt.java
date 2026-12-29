@@ -17,6 +17,7 @@ import me.pikamug.quests.convo.quests.FabricQuestsEditorStringPrompt;
 import me.pikamug.quests.convo.quests.stages.FabricQuestStageMainPrompt;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
@@ -184,7 +185,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
 
     @Override
     public void acceptInput(final Number input) {
-        final net.minecraft.server.level.ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -377,7 +378,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final net.minecraft.server.level.ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -474,7 +475,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final net.minecraft.server.level.ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -514,7 +515,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_DELIVERY_MESSAGES, messages);
             }
-            if (sender instanceof net.minecraft.server.level.ServerPlayer) {
+            if (sender != null && sender.isPlayer()) {
                 final Collection<UUID> selectingNpcs = plugin.getQuestFactory().getSelectingNpcs();
                 selectingNpcs.remove(uuid);
                 plugin.getQuestFactory().setSelectingNpcs(selectingNpcs);
@@ -602,7 +603,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final net.minecraft.server.level.ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -633,7 +634,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_TALK_TO, null);
             }
-            if (sender instanceof net.minecraft.server.level.ServerPlayer) {
+            if (sender != null && sender.isPlayer()) {
                 final Collection<UUID> selectingNpcs = plugin.getQuestFactory().getSelectingNpcs();
                 selectingNpcs.remove(uuid);
                 plugin.getQuestFactory().setSelectingNpcs(selectingNpcs);
@@ -755,7 +756,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final net.minecraft.server.level.ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -843,7 +844,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final net.minecraft.server.level.ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -921,7 +922,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final net.minecraft.server.level.ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }

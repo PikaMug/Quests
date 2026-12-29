@@ -14,12 +14,11 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorIntegerPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorStringPrompt;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
@@ -299,7 +298,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
                     || SessionData.get(uuid, "tempDay") != null || SessionData.get(uuid, "tempHour") != null
                     || SessionData.get(uuid, "tempMinute") != null || SessionData.get(uuid, "tempSecond") != null
                     || SessionData.get(uuid, "tempZone") != null) {
-                final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+                final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
                 if (sender != null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
                 }
@@ -344,7 +343,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -396,7 +395,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -448,7 +447,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -500,7 +499,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -552,7 +551,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -604,7 +603,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -656,7 +655,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 try {
                     final double amt = Double.parseDouble(input.replace("UTC", "").replace(":", "."));
@@ -723,7 +722,7 @@ public class FabricQuestDateTimePrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 for (final String z : zones) {
                     if (z.toLowerCase().startsWith(input.toLowerCase())) {

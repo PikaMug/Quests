@@ -19,12 +19,11 @@ import me.pikamug.quests.events.editor.conditions.FabricConditionsEditorPostOpen
 import me.pikamug.quests.events.editor.conditions.FabricConditionsEditorPostOpenStringPromptEvent;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
@@ -174,7 +173,7 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
 
     @Override
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -350,7 +349,7 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
 
         @Override
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -481,7 +480,7 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
 
         @Override
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }

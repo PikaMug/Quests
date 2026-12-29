@@ -13,13 +13,13 @@ package me.pikamug.quests.events.quester;
 import me.pikamug.quests.events.FabricCancellable;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.Quest;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 /**
  * Called before a quester fails a quest
  */
 public class FabricQuesterPreFailQuestEvent extends FabricQuesterEvent implements FabricCancellable {
-    public static final Event<Listener<FabricQuesterPreFailQuestEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuesterPreFailQuestEvent>> EVENT = createEvent();
 
     private final Quest quest;
     private boolean cancel = false;

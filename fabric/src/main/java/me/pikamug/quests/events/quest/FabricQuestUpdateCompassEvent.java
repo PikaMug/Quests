@@ -14,13 +14,13 @@ import me.pikamug.quests.events.FabricCancellable;
 import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricLocation;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 /**
  * Called when a quest has its compass target updated for a quester
  */
 public class FabricQuestUpdateCompassEvent extends FabricQuestEvent implements FabricCancellable {
-    public static final Event<Listener<FabricQuestUpdateCompassEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuestUpdateCompassEvent>> EVENT = createEvent();
 
     private final Quester quester;
     private final FabricLocation target;

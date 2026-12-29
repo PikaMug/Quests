@@ -129,6 +129,10 @@ public class FabricMetrics {
     metricsBase.addCustomChart(chart);
   }
 
+  public void shutdown() {
+    metricsBase.shutdown();
+  }
+
   private void appendPlatformData(final JsonObjectBuilder builder) {
     builder.appendField("playerAmount", getPlayerAmount());
     builder.appendField("onlineMode", getOnlineMode() ? 1 : 0);
@@ -164,7 +168,11 @@ public class FabricMetrics {
     public static final String METRICS_VERSION = "2.2.1";
 
     private static final ScheduledExecutorService scheduler =
-        Executors.newScheduledThreadPool(1, task -> new Thread(task, "bStats-Metrics"));
+        Executors.newScheduledThreadPool(1, task -> {
+          final Thread thread = new Thread(task, "bStats-Metrics");
+          thread.setDaemon(true);
+          return thread;
+        });
 
     private static final String REPORT_URL = "https://bStats.org/api/v2/data/%s";
 
@@ -252,6 +260,10 @@ public class FabricMetrics {
 
     public void addCustomChart(final CustomChart chart) {
       this.customCharts.add(chart);
+    }
+
+    public void shutdown() {
+      scheduler.shutdownNow();
     }
 
     private void startSubmitting() {

@@ -10,7 +10,7 @@
 
 package me.pikamug.quests.listeners.npc;
 
-import me.pikamug.quests.FabricMixinEvents;
+import me.pikamug.quests.dependencies.fabricapi.FabricMixinEvents;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.dependencies.npc.FabricEntityNpcDependency;
 import net.minecraft.world.entity.Entity;

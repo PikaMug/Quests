@@ -41,7 +41,7 @@ import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
-import me.pikamug.quests.util.FabricOfflinePlayer;
+import me.pikamug.quests.player.FabricOfflinePlayer;
 import me.pikamug.quests.util.RomanNumeral;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;

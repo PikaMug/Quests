@@ -11,12 +11,12 @@
 package me.pikamug.quests.events.editor.actions;
 
 import me.pikamug.quests.convo.actions.FabricActionsEditorIntegerPrompt;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 import java.util.UUID;
 
 public class FabricActionsEditorPostOpenNumericPromptEvent extends FabricActionsEditorEvent {
-    public static final Event<Listener<FabricActionsEditorPostOpenNumericPromptEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricActionsEditorPostOpenNumericPromptEvent>> EVENT = createEvent();
 
     private final UUID uuid;
     private final FabricActionsEditorIntegerPrompt prompt;

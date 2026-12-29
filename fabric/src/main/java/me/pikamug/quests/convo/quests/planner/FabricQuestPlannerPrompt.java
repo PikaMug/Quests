@@ -15,12 +15,12 @@ import me.pikamug.quests.convo.quests.FabricQuestsEditorIntegerPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorStringPrompt;
 import me.pikamug.quests.quests.components.FabricPlanner;
 import me.pikamug.quests.util.FabricLang;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
@@ -176,7 +176,7 @@ public class FabricQuestPlannerPrompt extends FabricQuestsEditorIntegerPrompt {
 
     @Override
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -240,7 +240,7 @@ public class FabricQuestPlannerPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 new FabricQuestPlannerPrompt(uuid).start();
                 return;
@@ -299,7 +299,7 @@ public class FabricQuestPlannerPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 new FabricQuestPlannerPrompt(uuid).start();
                 return;
@@ -385,7 +385,7 @@ public class FabricQuestPlannerPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel")) && !input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 if (input.startsWith("t") || input.equalsIgnoreCase(FabricLang.get("true"))
                         || input.equalsIgnoreCase(FabricLang.get("yesWord"))) {

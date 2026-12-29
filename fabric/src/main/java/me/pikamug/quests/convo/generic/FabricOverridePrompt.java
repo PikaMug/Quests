@@ -13,10 +13,9 @@ package me.pikamug.quests.convo.generic;
 import me.pikamug.quests.convo.FabricQuestsIntegerPrompt;
 import me.pikamug.quests.convo.quests.FabricQuestsEditorStringPrompt;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
-import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -67,7 +66,7 @@ public class FabricOverridePrompt extends FabricQuestsEditorStringPrompt {
         if (input == null) {
             return;
         }
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, me.pikamug.quests.FabricQuestsPlugin.getInstance());
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, me.pikamug.quests.FabricQuestsPlugin.getInstance());
         if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
             if (sender != null) {
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(

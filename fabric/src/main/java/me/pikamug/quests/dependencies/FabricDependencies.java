@@ -19,6 +19,7 @@ import me.pikamug.quests.dependencies.npc.FabricNpcDependency;
 import me.pikamug.quests.dependencies.npc.easynpc.FabricEasyNpcDependency;
 import me.pikamug.quests.dependencies.npc.taterzens.FabricTaterzensDependency;
 import me.pikamug.quests.events.FabricEventAccessor;
+import me.pikamug.quests.util.FabricConsole;
 import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.FabricPermissions;
@@ -399,6 +400,9 @@ public class FabricDependencies implements Dependencies {
     public boolean hasPermission(UUID uuid, String permission) {
         if (uuid == null || permission == null) {
             return false;
+        }
+        if (FabricConsole.isConsole(uuid)) {
+            return true;
         }
         if (luckPerms != null) {
             try {

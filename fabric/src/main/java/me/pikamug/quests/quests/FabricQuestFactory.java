@@ -30,11 +30,11 @@ import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -463,7 +463,7 @@ public class FabricQuestFactory implements QuestFactory {
     }
 
     public void deleteQuest(final UUID uuid) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) return;
         final String questName = (String) SessionData.get(uuid, Key.ED_QUEST_DELETE);
         if (questName == null || questName.isEmpty()) return;

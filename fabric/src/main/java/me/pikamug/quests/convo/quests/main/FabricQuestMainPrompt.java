@@ -25,6 +25,7 @@ import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
@@ -263,7 +264,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
 
     @Override
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -285,7 +286,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             break;
         case 5:
-            if (sender instanceof ServerPlayer) {
+            if (sender != null && sender.isPlayer()) {
                 final ConcurrentHashMap<UUID, FabricLocation> blockStarts
                         = plugin.getQuestFactory().getSelectedBlockStarts();
                 final List<ServerLevel> worlds = FabricMiscUtil.getWorlds();
@@ -370,7 +371,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -535,7 +536,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -599,7 +600,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -672,7 +673,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -785,7 +786,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -872,7 +873,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1027,7 +1028,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }

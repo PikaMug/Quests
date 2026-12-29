@@ -20,6 +20,7 @@ import me.pikamug.quests.module.CustomRequirement;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
@@ -28,7 +29,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -339,7 +339,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
             if (hasRequirement) {
                 new FabricOverridePrompt(uuid, this, FabricLang.get("overrideCreateEnter")).start();
             } else {
-                final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+                final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
                 if (sender != null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidOption")));
                 }
@@ -405,7 +405,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel")) && !input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -465,7 +465,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel")) && !input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -637,7 +637,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -714,7 +714,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 final String[] args = input.split(" ");
                 final LinkedList<Boolean> booleans = new LinkedList<>();
@@ -769,7 +769,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel")) && !input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -875,7 +875,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel")) && !input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 final String[] args = input.split(FabricLang.get("charSemi"));
                 final LinkedList<String> questIds = new LinkedList<>();
@@ -977,7 +977,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
 
         @Override
         public void acceptInput(@Nullable final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1091,7 +1091,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (!input.equalsIgnoreCase(FabricLang.get("cmdCancel")) && !input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 CustomRequirement found = null;
                 for (final CustomRequirement cr : plugin.getCustomRequirements()) {

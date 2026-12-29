@@ -13,7 +13,7 @@ package me.pikamug.quests.convo.conditions;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.conditions.ConditionFactory;
 import me.pikamug.quests.convo.FabricQuestsStringPrompt;
-import org.browsit.conversations.api.Conversations;
+import me.pikamug.quests.util.FabricConversationBridge;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -44,7 +44,8 @@ public abstract class FabricConditionsEditorStringPrompt extends FabricQuestsStr
     public abstract void acceptInput(String input);
 
     public void start() {
-        Conversations.create(uuid).title(getName()).prompt(getPromptText(), String.class, prompt -> prompt
-                .converter(String::valueOf).fetch((input, sender) -> acceptInput(input))).start();
+        FabricConversationBridge.createConversation(uuid).title(getName())
+                .prompt(getPromptText(), String.class, prompt -> prompt
+                        .converter(String::valueOf).fetch((input, sender) -> acceptInput(input))).start();
     }
 }

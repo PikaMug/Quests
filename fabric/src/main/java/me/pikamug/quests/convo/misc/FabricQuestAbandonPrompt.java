@@ -14,6 +14,7 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.config.FabricConfigSettings;
 import me.pikamug.quests.events.misc.FabricMiscPostQuestAbandonEvent;
 import me.pikamug.quests.quests.Quest;
+import me.pikamug.quests.util.FabricConversationBridge;
 import me.pikamug.quests.util.FabricLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
@@ -21,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
-import org.browsit.conversations.api.Conversations;
 import org.browsit.conversations.api.clause.TimeClause;
 import org.jetbrains.annotations.NotNull;
 
@@ -173,7 +173,7 @@ public class FabricQuestAbandonPrompt extends FabricMiscStringPrompt {
     }
 
     public void start() {
-        Conversations.create(uuid).title(getName())
+        FabricConversationBridge.createConversation(uuid).title(getName())
                 .prompt(getPromptText(), String.class, prompt -> prompt
                         .converter(String::valueOf)
                         .conversionFailText(ChatFormatting.RED + FabricLang.get("itemCreateCriticalError"))

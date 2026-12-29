@@ -14,7 +14,7 @@ import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
-import me.pikamug.quests.util.AnsiUtil;
+import me.pikamug.quests.util.FabricConsole;
 import me.pikamug.quests.util.FabricLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -64,8 +64,7 @@ public abstract class FabricQuestsSubCommand {
         if (source.isPlayer()) {
             source.sendSuccess(message, false);
         } else {
-            FabricQuestsPlugin.getInstance().getPluginLogger()
-                    .info(AnsiUtil.toAnsi(message.get().getString()));
+            FabricConsole.sendMessage(message.get().getString());
         }
     }
 

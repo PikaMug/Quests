@@ -17,6 +17,7 @@ import me.pikamug.quests.convo.actions.main.FabricActionMainPrompt;
 import me.pikamug.quests.util.FabricConfigUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
@@ -152,7 +153,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
 
     @Override
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -165,8 +166,8 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
             break;
         case 3:
             final MinecraftServer server = plugin.getServer();
-            if (server != null && sender instanceof ServerPlayer) {
-                ServerPlayer player = (ServerPlayer) sender;
+            if (server != null && sender != null && sender.isPlayer()) {
+                final ServerPlayer player = sender.getPlayer();
                 final ServerLevel overworld = server.overworld();
                 plugin.getActionFactory().getSelectedLightningLocations()
                         .put(uuid, new FabricLocation(player.level(), BlockPos.ZERO));
@@ -279,7 +280,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -362,7 +363,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -414,7 +415,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -529,7 +530,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -615,7 +616,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -667,7 +668,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -720,7 +721,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }

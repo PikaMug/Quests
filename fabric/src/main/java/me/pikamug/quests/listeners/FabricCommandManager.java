@@ -13,7 +13,7 @@ package me.pikamug.quests.listeners;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import me.pikamug.quests.FabricMixinEvents;
+import me.pikamug.quests.dependencies.fabricapi.FabricMixinEvents;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.commands.quest.FabricQuestCommandHandler;
 import me.pikamug.quests.commands.questadmin.FabricQuestadminCommandHandler;

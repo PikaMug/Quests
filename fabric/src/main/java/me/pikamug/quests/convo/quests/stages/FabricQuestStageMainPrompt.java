@@ -25,12 +25,12 @@ import me.pikamug.quests.module.CustomObjective;
 import me.pikamug.quests.util.FabricConfigUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -463,7 +463,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
     }
 
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -615,7 +615,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -768,12 +768,18 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
         @SuppressWarnings("unchecked")
         @Override
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
             switch(input.intValue()) {
             case 1:
+                if (!sender.isPlayer()) {
+                    sender.sendSystemMessage(Component.literal(
+                            ChatFormatting.YELLOW + FabricLang.get("consoleError")));
+                    new QuestReachListPrompt(uuid).start();
+                    break;
+                }
                 // Store current player position as selected reach location
                 plugin.getQuestFactory().getSelectedReachLocations().put(uuid,
                         new FabricLocation(sender.level(), sender.blockPosition()));
@@ -869,7 +875,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -948,7 +954,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1121,7 +1127,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1491,7 +1497,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1559,7 +1565,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1627,7 +1633,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1695,7 +1701,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1763,7 +1769,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1831,7 +1837,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -1972,7 +1978,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2113,7 +2119,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2173,7 +2179,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2240,7 +2246,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2285,7 +2291,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2330,7 +2336,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2410,7 +2416,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2464,7 +2470,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(@Nullable final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2552,7 +2558,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -2692,7 +2698,7 @@ public class FabricQuestStageMainPrompt extends FabricQuestsEditorIntegerPrompt 
                     return;
                 }
             } catch (final NumberFormatException e) {
-                final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+                final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
                 if (sender != null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                             .replace("<input>", input)));

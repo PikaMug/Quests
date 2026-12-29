@@ -14,7 +14,7 @@ import com.reazip.economycraft.api.v1.BalanceMutationResult;
 import com.reazip.economycraft.api.v1.EconomyCraftApi;
 import com.reazip.economycraft.api.v1.MutationSource;
 import me.pikamug.quests.FabricQuestsPlugin;
-import me.pikamug.quests.util.FabricOfflinePlayer;
+import me.pikamug.quests.player.FabricOfflinePlayer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.MinecraftServer;
 

@@ -13,13 +13,13 @@ package me.pikamug.quests.events.quester;
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.quests.components.Stage;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 /**
  * Called after an online quester changes stage
  */
 public class FabricQuesterPostChangeStageEvent extends FabricQuesterEvent {
-    public static final Event<Listener<FabricQuesterPostChangeStageEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuesterPostChangeStageEvent>> EVENT = createEvent();
 
     private final Quest quest;
     private final Stage current;

@@ -12,13 +12,13 @@ package me.pikamug.quests.events.command;
 
 import me.pikamug.quests.events.FabricCancellable;
 import me.pikamug.quests.player.FabricQuester;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 /**
  * Called when the /quests journal command is run by a player
  */
 public class FabricQuestsCommandPreJournalEvent extends FabricQuestsCommandEvent implements FabricCancellable {
-    public static final Event<Listener<FabricQuestsCommandPreJournalEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuestsCommandPreJournalEvent>> EVENT = createEvent();
 
     private boolean cancel = false;
 

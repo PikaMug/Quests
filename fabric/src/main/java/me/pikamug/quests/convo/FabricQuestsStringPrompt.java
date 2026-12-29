@@ -45,7 +45,7 @@ public abstract class FabricQuestsStringPrompt implements QuestsPrompt {
         if (quester == null || quester.getPlugin() == null) {
             return "ERROR";
         }
-        if (!quester.getPlugin().getConfigSettings().canClickablePrompts()) {
+        if (quester.getPlayer() == null || !quester.getPlugin().getConfigSettings().canClickablePrompts()) {
             return ChatFormatting.GOLD + header + "\n" + ChatFormatting.AQUA
                     + String.join(ChatFormatting.GRAY + ", " + ChatFormatting.AQUA, list)
                     + "\n" + ChatFormatting.YELLOW + footer;

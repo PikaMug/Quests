@@ -20,11 +20,10 @@ import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
-import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.io.IOException;
@@ -109,7 +108,7 @@ public class FabricConditionFactory implements ConditionFactory {
     }
 
     public void deleteCondition(final UUID uuid) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) return;
         final String conditionName = (String) SessionData.get(uuid, Key.ED_CONDITION_DELETE);
         if (conditionName == null || conditionName.isEmpty()) return;
@@ -158,7 +157,7 @@ public class FabricConditionFactory implements ConditionFactory {
 
     public void saveCondition(UUID uuid) {
         final String conditionName = (String) SessionData.get(uuid, Key.C_NAME);
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null || conditionName == null || conditionName.isEmpty()) return;
         final Path conditionsFile = plugin.getPluginDataFolder().toPath().resolve("storage").resolve("conditions.json");
         try {

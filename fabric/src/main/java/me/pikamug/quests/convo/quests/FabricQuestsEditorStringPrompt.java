@@ -1,11 +1,11 @@
 package me.pikamug.quests.convo.quests;
 
 import me.pikamug.quests.convo.FabricQuestsStringPrompt;
+import me.pikamug.quests.util.FabricConversationBridge;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.quests.QuestFactory;
 import net.minecraft.ChatFormatting;
-import org.browsit.conversations.api.Conversations;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -36,8 +36,9 @@ public abstract class FabricQuestsEditorStringPrompt extends FabricQuestsStringP
     public abstract void acceptInput(String input);
 
     public void start() {
-        Conversations.create(uuid).title(getName()).prompt(getPromptText(), String.class, prompt -> prompt
-                .attempts(99).conversionFailText(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput"))
-                .converter(String::valueOf).fetch((input, sender) -> acceptInput(input))).start();
+        FabricConversationBridge.createConversation(uuid).title(getName())
+                .prompt(getPromptText(), String.class, prompt -> prompt
+                        .attempts(99).conversionFailText(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput"))
+                        .converter(String::valueOf).fetch((input, sender) -> acceptInput(input))).start();
     }
 }

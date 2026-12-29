@@ -12,13 +12,13 @@ package me.pikamug.quests.events.quester;
 
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.quests.Quest;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 /**
  * Called after an online quester completes a quest
  */
 public class FabricQuesterPostCompleteQuestEvent extends FabricQuesterEvent {
-    public static final Event<Listener<FabricQuesterPostCompleteQuestEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuesterPostCompleteQuestEvent>> EVENT = createEvent();
 
     private final Quest quest;
     

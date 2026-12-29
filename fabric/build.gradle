@@ -56,16 +56,16 @@ dependencies {
     // ConversationAPI-Fabric adapter (adventureless), embedded in the Quests jar as a loader-registered
     // nested mod (fabric.mod.json "jars"). JitPack pin: com.github.Browsit:ConversationAPI-Fabric-adventureless:<sha>,
     // transitive=false so the adapter's POM runtime deps stay off the classpath and out of META-INF/jars.
-    compileOnly("com.github.Browsit:ConversationAPI-Fabric-adventureless:2221c5c65a") {
+    compileOnly("com.github.Browsit:ConversationAPI-Fabric-adventureless:7547380569b49bc858ed2b478bb33d1deee352cc") {
         transitive = false
     }
-    bundledMods("com.github.Browsit:ConversationAPI-Fabric-adventureless:2221c5c65a") {
+    bundledMods("com.github.Browsit:ConversationAPI-Fabric-adventureless:7547380569b49bc858ed2b478bb33d1deee352cc") {
         transitive = false
     }
     // The adapter jar nests api in META-INF/jars, which javac does not unpack, so the API itself is
     // declared separately (JitPack "com.github.Browsit.ConversationAPI-adventureless"). Compile-only:
     // at runtime those classes come from the embedded conversation-fabric mod.
-    compileOnly("com.github.Browsit.ConversationAPI-adventureless:api:b592cbd22126de7f78a890571809cce6ef52e0bf") {
+    compileOnly("com.github.Browsit.ConversationAPI-adventureless:api:bc003c268cdc777c7f44820fc61ace4cc285f41a") {
         transitive = false
     }
 }

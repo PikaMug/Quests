@@ -19,6 +19,7 @@ import me.pikamug.quests.config.ConfigSettings;
 import me.pikamug.quests.config.FabricConfigSettings;
 import me.pikamug.quests.dependencies.FabricDependencies;
 import me.pikamug.quests.events.plugin.FabricQuestsPluginPostReloadEvent;
+import me.pikamug.quests.dependencies.fabricapi.FabricMixinEvents;
 import me.pikamug.quests.interfaces.ReloadCallback;
 import me.pikamug.quests.listeners.FabricBlockListener;
 import me.pikamug.quests.listeners.FabricChatListener;
@@ -44,6 +45,7 @@ import me.pikamug.quests.storage.implementation.jar.FabricModuleJarStorage;
 import me.pikamug.quests.tasks.FabricNpcEffectThread;
 import me.pikamug.quests.tasks.FabricScheduler;
 import me.pikamug.quests.util.ConsoleVt;
+import me.pikamug.quests.util.FabricConsole;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.FabricPermissions;
@@ -98,6 +100,7 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     private FabricConditionFactory conditionFactory;
     private FabricNpcEffectThread effectThread;
     private FabricPlayerListener playerListener;
+    private FabricMetrics metrics;
     private QuesterStorage storage;
 
     @Override
@@ -139,7 +142,7 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
         // 2 - Load main config
         configSettings.init();
         if (configSettings.getLanguage().contains("-")) {
-            final FabricMetrics metrics = new FabricMetrics(this);
+            metrics = new FabricMetrics(this);
             metrics.addCustomChart(new FabricMetrics.SimplePie("language", () -> configSettings.getLanguage()));
         }
 
@@ -182,6 +185,9 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
     }
 
     private void onDisable() {
+        if (metrics != null) {
+            metrics.shutdown();
+        }
         LOGGER.info("Saving Quester data...");
         if (server != null) {
             for (final net.minecraft.server.level.ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -382,6 +388,9 @@ public class FabricQuestsPlugin implements DedicatedServerModInitializer, Quests
      */
     @Override
     public FabricQuester getQuester(final @NotNull UUID id) {
+        if (FabricConsole.isConsole(id)) {
+            return new FabricQuester(this, id);
+        }
         if (depends.isNpc(id)) {
             return new FabricQuester(this, id);
         }

@@ -16,6 +16,7 @@ import me.pikamug.quests.commands.FabricQuestsSubCommand;
 import me.pikamug.quests.convo.quests.menu.FabricQuestMenuPrompt;
 import me.pikamug.quests.events.command.FabricQuestsCommandPreEditorEvent;
 import me.pikamug.quests.player.FabricQuester;
+import me.pikamug.quests.util.FabricConsole;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
@@ -23,6 +24,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.browsit.conversations.api.Conversations;
+
+import java.util.UUID;
 
 public class FabricQuestsEditorCommand extends FabricQuestsSubCommand {
 
@@ -65,21 +68,19 @@ public class FabricQuestsEditorCommand extends FabricQuestsSubCommand {
     @Override
     public int execute(final CommandSourceStack source, final String[] args) {
         final ServerPlayer player = source.getPlayer();
-        if (player == null) {
-            return 0;
-        }
-        if (Conversations.getConversationOf(player.getUUID()).isPresent()) {
-            player.sendSystemMessage(Component.literal(ChatFormatting.RED + lang(player, "duplicateEditor")));
+        final UUID uuid = player != null ? player.getUUID() : FabricConsole.CONSOLE_UUID;
+        if (Conversations.getConversationOf(uuid).isPresent()) {
+            reply(source, () -> Component.literal(ChatFormatting.RED + lang(source, "duplicateEditor")));
             return Command.SINGLE_SUCCESS;
         }
-        final FabricQuester quester = plugin.getQuester(player.getUUID());
+        final FabricQuester quester = plugin.getQuester(uuid);
         final FabricQuestsCommandPreEditorEvent event = new FabricQuestsCommandPreEditorEvent(quester);
         FabricQuestsCommandPreEditorEvent.EVENT.invoker().onEvent(event);
         if (event.isCancelled()) {
             return Command.SINGLE_SUCCESS;
         }
-        SessionData.clear(player.getUUID());
-        new FabricQuestMenuPrompt(player.getUUID()).start();
+        SessionData.clear(uuid);
+        new FabricQuestMenuPrompt(uuid).start();
         return Command.SINGLE_SUCCESS;
     }
 }

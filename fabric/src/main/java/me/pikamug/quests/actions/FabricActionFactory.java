@@ -24,13 +24,12 @@ import me.pikamug.quests.util.FabricConfigUtil;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
-import me.pikamug.quests.util.FabricMiscUtil;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
@@ -204,7 +203,7 @@ public class FabricActionFactory implements ActionFactory {
     }
 
     public void deleteAction(UUID uuid) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) return;
         final String actionName = (String) SessionData.get(uuid, Key.ED_EVENT_DELETE);
         if (actionName == null || actionName.isEmpty()) return;
@@ -254,7 +253,7 @@ public class FabricActionFactory implements ActionFactory {
     @SuppressWarnings("unchecked")
     public void saveAction(final UUID uuid) {
         final String actionName = (String) SessionData.get(uuid, Key.A_NAME);
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null || actionName == null || actionName.isEmpty()) return;
         final Path actionsFile = plugin.getPluginDataFolder().toPath().resolve("storage").resolve("actions.json");
         try {

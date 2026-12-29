@@ -11,6 +11,7 @@
 package me.pikamug.quests.util;
 
 import me.pikamug.quests.FabricQuestsPlugin;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.dependencies.accessor.FabricPlaceholderAccessor;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
@@ -195,6 +196,12 @@ public class FabricLang {
     public static void send(final ServerPlayer player, final String message) {
         if (message != null && !ChatFormatting.stripFormatting(message).isEmpty()) {
             player.sendSystemMessage(Component.literal(message));
+        }
+    }
+
+    public static void send(final FabricQuestSender sender, final String message) {
+        if (sender != null && message != null && !ChatFormatting.stripFormatting(message).isEmpty()) {
+            sender.sendSystemMessage(Component.literal(message));
         }
     }
 

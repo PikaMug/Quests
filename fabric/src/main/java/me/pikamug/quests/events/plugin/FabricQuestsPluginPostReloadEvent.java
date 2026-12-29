@@ -1,10 +1,10 @@
 package me.pikamug.quests.events.plugin;
 
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class FabricQuestsPluginPostReloadEvent extends FabricQuestsPluginEvent {
-    public static final Event<Listener<FabricQuestsPluginPostReloadEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuestsPluginPostReloadEvent>> EVENT = createEvent();
 
     private final boolean success;
     private final @Nullable Exception exception;

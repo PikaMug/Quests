@@ -45,12 +45,12 @@ import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.tasks.FabricScheduler;
 import me.pikamug.quests.tasks.FabricStageTimer;
 import me.pikamug.quests.util.FabricConfigUtil;
+import me.pikamug.quests.util.FabricConsole;
 import me.pikamug.quests.util.FabricInventoryUtil;
 import me.pikamug.quests.util.FabricItemUtil;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.util.FabricLocation;
 import me.pikamug.quests.util.FabricMiscUtil;
-import me.pikamug.quests.util.FabricOfflinePlayer;
 import me.pikamug.quests.util.RomanNumeral;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -258,7 +258,9 @@ public class FabricQuester implements Quester {
     public FabricQuester(final FabricQuestsPlugin plugin, final UUID uuid) {
         this.plugin = plugin;
         this.id = uuid;
-        if (getPlayer() != null) {
+        if (FabricConsole.isConsole(uuid)) {
+            this.lastKnownName = FabricConsole.NAME;
+        } else if (getPlayer() != null) {
             this.lastKnownName = getPlayer().getName().getString();
         } else {
             this.lastKnownName = getOfflinePlayer().getName();
@@ -453,6 +455,10 @@ public class FabricQuester implements Quester {
     @Override
     public void sendMessage(final String message) {
         if (message == null || message.isEmpty()) return;
+        if (FabricConsole.isConsole(id)) {
+            FabricConsole.sendMessage(message);
+            return;
+        }
         final ServerPlayer player = getPlayer();
         if (player != null) {
             player.sendSystemMessage(Component.literal(message));

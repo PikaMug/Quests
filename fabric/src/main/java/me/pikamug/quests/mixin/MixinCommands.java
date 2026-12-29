@@ -11,7 +11,7 @@
 package me.pikamug.quests.mixin;
 
 import com.mojang.brigadier.CommandDispatcher;
-import me.pikamug.quests.FabricMixinEvents;
+import me.pikamug.quests.dependencies.fabricapi.FabricMixinEvents;
 import me.pikamug.quests.FabricQuestsPlugin;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;

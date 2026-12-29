@@ -11,7 +11,7 @@
 package me.pikamug.quests.listeners;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import me.pikamug.quests.FabricMixinEvents;
+import me.pikamug.quests.dependencies.fabricapi.FabricMixinEvents;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.convo.misc.FabricQuestAcceptPrompt;
 import me.pikamug.quests.enums.ObjectiveType;

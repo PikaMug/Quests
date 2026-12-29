@@ -15,12 +15,12 @@ import me.pikamug.quests.convo.actions.FabricActionsEditorIntegerPrompt;
 import me.pikamug.quests.convo.actions.FabricActionsEditorStringPrompt;
 import me.pikamug.quests.convo.actions.main.FabricActionMainPrompt;
 import me.pikamug.quests.util.FabricLang;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -177,7 +177,7 @@ public class FabricActionTimerPrompt extends FabricActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }

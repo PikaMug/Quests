@@ -1,11 +1,11 @@
 package me.pikamug.quests.convo.quests;
 
 import me.pikamug.quests.convo.FabricQuestsIntegerPrompt;
+import me.pikamug.quests.util.FabricConversationBridge;
 import me.pikamug.quests.util.FabricLang;
 import me.pikamug.quests.FabricQuestsPlugin;
 import me.pikamug.quests.quests.QuestFactory;
 import net.minecraft.ChatFormatting;
-import org.browsit.conversations.api.Conversations;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -42,8 +42,9 @@ public abstract class FabricQuestsEditorIntegerPrompt extends FabricQuestsIntege
     public abstract void acceptInput(final Number input);
 
     public void start() {
-        Conversations.create(uuid).title(getName()).prompt(getPromptText(), Integer.class, prompt -> prompt
-                .attempts(99).conversionFailText(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput"))
-                .converter(Integer::parseInt).fetch((input, sender) -> acceptInput(input))).start();
+        FabricConversationBridge.createConversation(uuid).title(getName())
+                .prompt(getPromptText(), Integer.class, prompt -> prompt
+                        .attempts(99).conversionFailText(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput"))
+                        .converter(Integer::parseInt).fetch((input, sender) -> acceptInput(input))).start();
     }
 }

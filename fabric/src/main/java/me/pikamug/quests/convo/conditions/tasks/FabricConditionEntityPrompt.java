@@ -15,6 +15,7 @@ import me.pikamug.quests.convo.conditions.FabricConditionsEditorIntegerPrompt;
 import me.pikamug.quests.convo.conditions.FabricConditionsEditorStringPrompt;
 import me.pikamug.quests.convo.conditions.main.FabricConditionMainPrompt;
 import me.pikamug.quests.util.FabricLang;
+import me.pikamug.quests.player.FabricQuestSender;
 import me.pikamug.quests.util.FabricMiscUtil;
 import me.pikamug.quests.util.Key;
 import me.pikamug.quests.util.SessionData;
@@ -144,7 +145,7 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
 
     @Override
     public void acceptInput(final Number input) {
-        final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+        final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
         if (sender == null) {
             return;
         }
@@ -213,7 +214,7 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -274,7 +275,7 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
             if (input == null) {
                 return;
             }
-            final ServerPlayer sender = FabricMiscUtil.getPlayer(uuid, plugin);
+            final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (sender == null) {
                 return;
             }
@@ -301,7 +302,7 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
                 }
                 SessionData.set(uuid, Key.C_WHILE_RIDING_NPC, npcs);
             }
-            if (sender instanceof ServerPlayer) {
+            if (sender != null && sender.isPlayer()) {
                 final java.util.Collection<UUID> selectingNpcs = plugin.getQuestFactory().getSelectingNpcs();
                 selectingNpcs.remove(uuid);
                 plugin.getQuestFactory().setSelectingNpcs(selectingNpcs);

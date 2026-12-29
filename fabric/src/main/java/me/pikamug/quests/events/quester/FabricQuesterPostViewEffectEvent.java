@@ -12,12 +12,12 @@ package me.pikamug.quests.events.quester;
 
 import me.pikamug.quests.player.FabricQuester;
 import me.pikamug.quests.util.FabricLocation;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 import java.util.UUID;
 
 public class FabricQuesterPostViewEffectEvent extends FabricQuesterEvent {
-    public static final Event<Listener<FabricQuesterPostViewEffectEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuesterPostViewEffectEvent>> EVENT = createEvent();
 
     private final UUID targetUuid;
     private final FabricLocation targetLocation;

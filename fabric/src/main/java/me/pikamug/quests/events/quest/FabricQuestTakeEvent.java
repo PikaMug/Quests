@@ -13,13 +13,13 @@ package me.pikamug.quests.events.quest;
 import me.pikamug.quests.events.FabricCancellable;
 import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.quests.Quest;
-import net.fabricmc.fabric.api.event.Event;
+import me.pikamug.quests.dependencies.fabricapi.FabricEvent;
 
 /**
  * Called when a quest is taken by a quester
  */
 public class FabricQuestTakeEvent extends FabricQuestEvent implements FabricCancellable {
-    public static final Event<Listener<FabricQuestTakeEvent>> EVENT = createEvent();
+    public static final FabricEvent<Listener<FabricQuestTakeEvent>> EVENT = createEvent();
 
     private final Quester quester;
     private boolean cancel = false;
