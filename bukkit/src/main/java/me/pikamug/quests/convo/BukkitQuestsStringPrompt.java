@@ -53,7 +53,7 @@ public abstract class BukkitQuestsStringPrompt implements QuestsPrompt {
         if (quester == null || quester.getPlugin() == null) {
             return "ERROR";
         }
-        if (!quester.getPlugin().getConfigSettings().canClickablePrompts()) {
+        if (quester.getPlayer() == null || !quester.getPlugin().getConfigSettings().canClickablePrompts()) {
             return ChatColor.GOLD + header + "\n" + ChatColor.AQUA + String.join(ChatColor.GRAY + ", " + ChatColor.AQUA, list) + "\n" + ChatColor.YELLOW + footer;
         }
         final TextComponent component = new TextComponent(header + "\n");

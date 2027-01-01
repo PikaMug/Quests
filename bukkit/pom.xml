@@ -196,8 +196,8 @@
         </dependency>
         <dependency>
             <groupId>com.github.Browsit.ConversationAPI</groupId>
-            <artifactId>conversation-bukkit</artifactId>
-            <version>3ad4823656</version>
+            <artifactId>bukkit</artifactId>
+            <version>e040e40bba0830e8922c28ae4b3488512ffe45d6</version>
         </dependency>
         <dependency>
             <groupId>me.pikamug.quests</groupId>

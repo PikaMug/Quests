@@ -147,7 +147,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
 
     @Override
     public void acceptInput(final Number input) {
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (sender == null) {
             return;
         }
@@ -280,7 +280,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -386,7 +386,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -457,7 +457,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -525,7 +525,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }

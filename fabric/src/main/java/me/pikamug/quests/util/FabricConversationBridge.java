@@ -3,7 +3,6 @@ package me.pikamug.quests.util;
 import org.browsit.conversations.api.Conversations;
 import org.browsit.conversations.api.audience.ConversationAudience;
 import org.browsit.conversations.api.data.Conversation;
-import org.browsit.conversations.fabric.FabricConversations;
 
 import java.util.UUID;
 
@@ -26,7 +25,7 @@ public final class FabricConversationBridge {
 
     public static Conversation createConversation(final UUID uuid) {
         if (FabricConsole.isConsole(uuid)) {
-            return FabricConversations.createConsoleConversation(CONSOLE_AUDIENCE);
+            return Conversations.createConsole(CONSOLE_AUDIENCE);
         }
         return Conversations.create(uuid);
     }

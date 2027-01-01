@@ -175,7 +175,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
 
     @Override
     public void acceptInput(final Number input) {
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (sender == null) {
             return;
         }
@@ -249,7 +249,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final LinkedList<String> worlds = new LinkedList<>();
                 for (final String s : input.split(" ")) {
@@ -358,7 +358,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
 
         @Override
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -423,7 +423,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -474,7 +474,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -534,7 +534,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final LinkedList<String> biomes = new LinkedList<>();
                 for (final String s : input.split(" ")) {
@@ -601,7 +601,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final LinkedList<String> regions = new LinkedList<>();
                 for (final String r : input.split(" ")) {

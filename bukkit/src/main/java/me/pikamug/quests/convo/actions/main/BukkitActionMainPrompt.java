@@ -226,7 +226,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                 if (!plugin.hasLimitedAccess(uuid)) {
                     new ActionDenizenPrompt(uuid).start();
                 } else {
-                    Bukkit.getPlayer(uuid).sendMessage(ChatColor.RED + BukkitLang.get("modeDeny")
+                    BukkitMiscUtil.getSender(uuid).sendMessage(ChatColor.RED + BukkitLang.get("modeDeny")
                             .replace("<mode>", BukkitLang.get("trialMode")));
                     new BukkitActionMainPrompt(uuid).start();
                 }
@@ -289,7 +289,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 for (final Action a : plugin.getLoadedActions()) {
                     if (a.getName().equalsIgnoreCase(input)) {
@@ -411,7 +411,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -546,7 +546,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -916,7 +916,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 return;
             }
@@ -964,7 +964,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 return;
             }
@@ -1021,7 +1021,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 return;
             }
@@ -1084,7 +1084,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 return;
             }
@@ -1148,7 +1148,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 return;
             }
@@ -1256,7 +1256,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 return;
             }
@@ -1337,7 +1337,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 return;
             }

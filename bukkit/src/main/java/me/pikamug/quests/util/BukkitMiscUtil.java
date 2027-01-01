@@ -16,6 +16,7 @@ import org.bukkit.DyeColor;
 import org.bukkit.Effect;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 
@@ -24,6 +25,19 @@ import java.util.List;
 import java.util.UUID;
 
 public class BukkitMiscUtil {
+
+    /**
+     * Gets a command sender associated with the provided UUID
+     *
+     * @param senderId the unique ID
+     * @return the sender (i.e. player), or null
+     */
+    public static CommandSender getSender(final UUID senderId) {
+        if (BukkitConsole.isConsole(senderId)) {
+            return BukkitConsole.getSender();
+        }
+        return getEntity(senderId);
+    }
 
     /**
      * Gets an entity associated with the provided UUID

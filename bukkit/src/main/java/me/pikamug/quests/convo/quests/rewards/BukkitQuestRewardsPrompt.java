@@ -390,7 +390,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
 
     @Override
     public void acceptInput(final Number input) {
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (sender == null) {
             return;
         }
@@ -516,7 +516,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -572,7 +572,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -704,7 +704,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         
         @Override
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -757,7 +757,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -813,7 +813,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 final String[] args = input.split(BukkitLang.get("charSemi"));
                 final List<String> commands = new LinkedList<>();
@@ -970,7 +970,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1028,7 +1028,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 final String[] args = input.split(" ");
                 final List<String> permissions = new LinkedList<>();
@@ -1099,7 +1099,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 final String[] args = input.split(BukkitLang.get("charSemi"));
                 final List<String> worlds = new LinkedList<>(Arrays.asList(args));
@@ -1224,7 +1224,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1314,7 +1314,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final String[] args = input.split(" ");
                 final List<String> skills = new LinkedList<>();
@@ -1371,7 +1371,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final String[] args = input.split(" ");
                 final List<Integer> amounts = new LinkedList<>();
@@ -1497,7 +1497,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1595,7 +1595,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final String[] arr = input.split(" ");
                 final List<String> classes = new LinkedList<>();
@@ -1649,7 +1649,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final String[] arr = input.split(" ");
                 final List<Double> amounts = new LinkedList<>();
@@ -1701,7 +1701,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -1749,7 +1749,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     = new BukkitQuestsEditorPostOpenStringPromptEvent(uuid, this);
             plugin.getServer().getPluginManager().callEvent(event);
 
-            if (!(BukkitMiscUtil.getEntity(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
+            if (!(BukkitMiscUtil.getSender(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
                 final StringBuilder text = new StringBuilder(ChatColor.LIGHT_PURPLE + getTitle() + "\n");
                 if (plugin.getCustomRewards().isEmpty()) {
                     text.append(ChatColor.DARK_AQUA).append(ChatColor.UNDERLINE)
@@ -1784,13 +1784,13 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             component.addExtra(line);
             component.addExtra(ChatColor.YELLOW + getQueryText());
-            BukkitMiscUtil.getEntity(uuid).spigot().sendMessage(component);
+            BukkitMiscUtil.getSender(uuid).spigot().sendMessage(component);
             return "";
         }
 
         @Override
         public void acceptInput(@Nullable final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1862,7 +1862,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     = new BukkitQuestsEditorPostOpenStringPromptEvent(uuid, this);
             plugin.getServer().getPluginManager().callEvent(event);
 
-            if (!(BukkitMiscUtil.getEntity(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
+            if (!(BukkitMiscUtil.getSender(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
                 final StringBuilder text = new StringBuilder(ChatColor.LIGHT_PURPLE + getTitle() + "\n");
                 if (plugin.getCustomRewards().isEmpty()) {
                     text.append(ChatColor.DARK_AQUA).append(ChatColor.UNDERLINE)
@@ -1899,7 +1899,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             component.addExtra(line);
             component.addExtra(ChatColor.YELLOW + getQueryText());
-            BukkitMiscUtil.getEntity(uuid).spigot().sendMessage(component);
+            BukkitMiscUtil.getSender(uuid).spigot().sendMessage(component);
             return "";
         }
 
@@ -1909,7 +1909,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))
                     && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 CustomReward found = null;

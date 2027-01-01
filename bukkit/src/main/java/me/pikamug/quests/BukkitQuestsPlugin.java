@@ -46,12 +46,12 @@ import me.pikamug.quests.storage.implementation.file.BukkitQuestYamlStorage;
 import me.pikamug.quests.storage.implementation.jar.BukkitModuleJarStorage;
 import me.pikamug.quests.tasks.BukkitNpcEffectThread;
 import me.pikamug.quests.tasks.BukkitPlayerMoveThread;
+import me.pikamug.quests.util.BukkitConsole;
 import me.pikamug.quests.util.BukkitLang;
 import me.pikamug.quests.util.BukkitMiscUtil;
 import me.pikamug.quests.util.BukkitUpdateChecker;
 import me.pikamug.quests.util.stack.BlockItemStacks;
 import org.apache.logging.log4j.LogManager;
-import org.browsit.conversations.api.Conversations;
 import org.browsit.conversations.bukkit.BukkitConversations;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -237,7 +237,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
 
     @Override
     public void onDisable() {
-        Conversations.cleanUp();
+        BukkitConversations.cleanUp();
         getLogger().info("Saving Quester data...");
         for (final Player p : getServer().getOnlinePlayers()) {
             getQuester(p.getUniqueId()).saveData();
@@ -404,7 +404,7 @@ public class BukkitQuestsPlugin extends JavaPlugin implements Quests {
      * @return new or existing Quester
      */
     public BukkitQuester getQuester(final @NotNull UUID id) {
-        if (depends.isNpc(id)) {
+        if (depends.isNpc(id) || BukkitConsole.isConsole(id)) {
             return new BukkitQuester(this, id);
         }
 

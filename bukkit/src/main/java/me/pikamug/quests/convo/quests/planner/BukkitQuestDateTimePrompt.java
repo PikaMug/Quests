@@ -299,7 +299,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     || SessionData.get(uuid, "tempDay") != null || SessionData.get(uuid, "tempHour") != null
                     || SessionData.get(uuid, "tempMinute") != null || SessionData.get(uuid, "tempSecond") != null
                     || SessionData.get(uuid, "tempZone") != null) {
-                BukkitMiscUtil.getEntity(uuid).sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
+                BukkitMiscUtil.getSender(uuid).sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
             } else {
                 oldPrompt.start();
@@ -341,7 +341,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -393,7 +393,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -445,7 +445,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -497,7 +497,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -549,7 +549,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -601,7 +601,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final int amt = Integer.parseInt(input);
@@ -653,7 +653,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 try {
                     final double amt = Double.parseDouble(input.replace("UTC", "").replace(":", "."));
@@ -720,7 +720,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 for (final String z : zones) {
                     if (z.toLowerCase().startsWith(input.toLowerCase())) {

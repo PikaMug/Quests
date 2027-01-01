@@ -13,6 +13,7 @@ package me.pikamug.quests.commands.quests.subcommands;
 import me.pikamug.quests.BukkitQuestsPlugin;
 import me.pikamug.quests.commands.BukkitQuestsSubCommand;
 import me.pikamug.quests.convo.actions.menu.BukkitActionMenuPrompt;
+import me.pikamug.quests.util.BukkitConsole;
 import me.pikamug.quests.util.BukkitLang;
 import me.pikamug.quests.util.SessionData;
 import org.browsit.conversations.api.Conversations;
@@ -64,24 +65,13 @@ public class BukkitQuestsActionsCommand extends BukkitQuestsSubCommand {
     public void execute(final CommandSender cs, final String[] args) {
         if (cs.hasPermission("quests.actions.*") || cs.hasPermission("quests.actions.editor")
                 || cs.hasPermission("quests.mode.trial")) {
-            if (cs instanceof Player) {
-                final UUID uuid = ((Player)cs).getUniqueId();
-                if (Conversations.getConversationOf(uuid).isPresent()) {
-                    cs.sendMessage(ChatColor.RED + BukkitLang.get(cs, "duplicateEditor"));
-                    return;
-                }
-                SessionData.clear(uuid);
-                new BukkitActionMenuPrompt(uuid).start();
-            }
-            // TODO - determine how to run from console
-
-
-            /*final Conversable c = (Conversable) cs;
-            if (!c.isConversing()) {
-                plugin.getActionFactory().getConversationFactory().buildConversation(c).begin();
-            } else {
+            final UUID uuid = cs instanceof Player ? ((Player)cs).getUniqueId() : BukkitConsole.CONSOLE_UUID;
+            if (Conversations.getConversationOf(uuid).isPresent()) {
                 cs.sendMessage(ChatColor.RED + BukkitLang.get(cs, "duplicateEditor"));
-            }*/
+                return;
+            }
+            SessionData.clear(uuid);
+            new BukkitActionMenuPrompt(uuid).start();
         } else {
             cs.sendMessage(ChatColor.RED + BukkitLang.get(cs, "noPermission"));
         }

@@ -110,7 +110,7 @@ public class BukkitConditionFactory implements ConditionFactory {
     public void deleteCondition(final UUID uuid) {
         final YamlConfiguration data = new YamlConfiguration();
         final File conditionsFile = new File(plugin.getDataFolder(), "storage" + File.separatorChar + "conditions.yml");
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         try {
             data.load(conditionsFile);
         } catch (final IOException | InvalidConfigurationException e) {
@@ -152,7 +152,7 @@ public class BukkitConditionFactory implements ConditionFactory {
     public void saveCondition(final UUID uuid) {
         final YamlConfiguration data = new YamlConfiguration();
         final File conditionsFile = new File(plugin.getDataFolder(), "storage" + File.separatorChar + "conditions.yml");
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         try {
             data.load(conditionsFile);
         } catch (final IOException | InvalidConfigurationException e) {

@@ -1,12 +1,15 @@
 package me.pikamug.quests.commands.quests.subcommands;
 
 import me.pikamug.quests.commands.BukkitQuestsSubCommand;
+import me.pikamug.quests.util.BukkitConsole;
 import org.browsit.conversations.api.Conversations;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import me.pikamug.quests.util.BukkitLang;
+
+import java.util.UUID;
 
 public class BukkitQuestsChoiceCommand extends BukkitQuestsSubCommand {
 
@@ -42,16 +45,13 @@ public class BukkitQuestsChoiceCommand extends BukkitQuestsSubCommand {
 
     @Override
     public void execute(final CommandSender cs, final String[] args) {
-        if (assertNonPlayer(cs)) {
-            return;
-        }
-        final Player player = (Player) cs;
+        final UUID uuid = cs instanceof Player ? ((Player) cs).getUniqueId() : BukkitConsole.CONSOLE_UUID;
         if (!cs.hasPermission(getPermission())) {
-            BukkitLang.send(player, ChatColor.RED + BukkitLang.get(player, "noPermission"));
+            cs.sendMessage(ChatColor.RED + BukkitLang.get(cs, "noPermission"));
             return;
         }
-        if (!Conversations.getConversationOf(player.getUniqueId()).isPresent()) {
-            BukkitLang.send(player, ChatColor.RED + BukkitLang.get(player, "notConversing"));
+        if (!Conversations.getConversationOf(uuid).isPresent()) {
+            cs.sendMessage(ChatColor.RED + BukkitLang.get(cs, "notConversing"));
             return;
         }
         if (args.length == 1) {
@@ -62,6 +62,6 @@ public class BukkitQuestsChoiceCommand extends BukkitQuestsSubCommand {
             return;
         }
 
-        Conversations.getConversationOf(player.getUniqueId()).ifPresent(conversation -> conversation.handleInput(input));
+        Conversations.getConversationOf(uuid).ifPresent(conversation -> conversation.handleInput(input));
     }
 }

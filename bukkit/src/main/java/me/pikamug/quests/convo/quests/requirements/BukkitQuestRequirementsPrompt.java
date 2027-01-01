@@ -417,7 +417,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (hasRequirement) {
                 new BukkitOverridePrompt(uuid, this, BukkitLang.get("overrideCreateEnter")).start();
             } else {
-                BukkitMiscUtil.getEntity(uuid).sendMessage(ChatColor.RED + BukkitLang.get("invalidOption"));
+                BukkitMiscUtil.getSender(uuid).sendMessage(ChatColor.RED + BukkitLang.get("invalidOption"));
                 new BukkitQuestRequirementsPrompt(uuid).start();
             }
             break;
@@ -482,7 +482,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -538,7 +538,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -706,7 +706,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -783,7 +783,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final String[] args = input.split(" ");
                 final LinkedList<Boolean> booleans = new LinkedList<>();
@@ -836,7 +836,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 try {
                     final int i = Integer.parseInt(input);
@@ -938,7 +938,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 final String[] args = input.split(BukkitLang.get("charSemi"));
                 final LinkedList<String> questIds = new LinkedList<>();
@@ -1127,7 +1127,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 final LinkedList<String> skills = new LinkedList<>();
                 for (final String s : input.split(" ")) {
@@ -1192,7 +1192,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 final LinkedList<Integer> amounts = new LinkedList<>();
                 for (final String s : input.split(" ")) {
@@ -1374,7 +1374,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdClear")) && !input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final HeroClass hc = plugin.getDependencies().getHeroes().getClassManager().getClass(input);
                 if (hc != null) {
@@ -1450,7 +1450,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdClear")) && !input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final HeroClass hc = plugin.getDependencies().getHeroes().getClassManager().getClass(input);
                 if (hc != null) {
@@ -1499,7 +1499,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
                     = new BukkitQuestsEditorPostOpenStringPromptEvent(uuid, this);
             plugin.getServer().getPluginManager().callEvent(event);
 
-            if (!(BukkitMiscUtil.getEntity(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
+            if (!(BukkitMiscUtil.getSender(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
                 final StringBuilder text = new StringBuilder(ChatColor.LIGHT_PURPLE + getTitle() + "\n");
                 if (plugin.getCustomRequirements().isEmpty()) {
                     text.append(ChatColor.DARK_AQUA).append(ChatColor.UNDERLINE)
@@ -1534,13 +1534,13 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             }
             component.addExtra(line);
             component.addExtra(ChatColor.YELLOW + getQueryText());
-            BukkitMiscUtil.getEntity(uuid).spigot().sendMessage(component);
+            BukkitMiscUtil.getSender(uuid).spigot().sendMessage(component);
             return "";
         }
 
         @Override
         public void acceptInput(@Nullable final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1612,7 +1612,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
                     = new BukkitQuestsEditorPostOpenStringPromptEvent(uuid, this);
             plugin.getServer().getPluginManager().callEvent(event);
 
-            if (!(BukkitMiscUtil.getEntity(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
+            if (!(BukkitMiscUtil.getSender(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
                 final StringBuilder text = new StringBuilder(ChatColor.LIGHT_PURPLE + getTitle() + "\n");
                 if (plugin.getCustomRequirements().isEmpty()) {
                     text.append(ChatColor.DARK_AQUA).append(ChatColor.UNDERLINE)
@@ -1649,7 +1649,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             }
             component.addExtra(line);
             component.addExtra(ChatColor.YELLOW + getQueryText());
-            BukkitMiscUtil.getEntity(uuid).spigot().sendMessage(component);
+            BukkitMiscUtil.getSender(uuid).spigot().sendMessage(component);
             return "";
         }
 
@@ -1659,7 +1659,7 @@ public class BukkitQuestRequirementsPrompt extends BukkitQuestsEditorIntegerProm
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 CustomRequirement found = null;
                 for (final CustomRequirement cr : plugin.getCustomRequirements()) {

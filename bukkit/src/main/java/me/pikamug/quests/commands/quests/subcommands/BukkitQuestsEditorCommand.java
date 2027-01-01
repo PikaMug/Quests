@@ -15,6 +15,7 @@ import me.pikamug.quests.commands.BukkitQuestsSubCommand;
 import me.pikamug.quests.convo.quests.menu.BukkitQuestMenuPrompt;
 import me.pikamug.quests.events.command.BukkitQuestsCommandPreEditorEvent;
 import me.pikamug.quests.player.BukkitQuester;
+import me.pikamug.quests.util.BukkitConsole;
 import me.pikamug.quests.util.BukkitLang;
 import me.pikamug.quests.util.SessionData;
 import org.browsit.conversations.api.Conversations;
@@ -66,21 +67,19 @@ public class BukkitQuestsEditorCommand extends BukkitQuestsSubCommand {
     public void execute(final CommandSender cs, final String[] args) {
         if (cs.hasPermission("quests.editor.*") || cs.hasPermission("quests.editor.editor")
                 || cs.hasPermission("quests.mode.trial")) {
-            if (cs instanceof Player) { // TODO - determine how to also run from console
-                final UUID uuid = ((Player)cs).getUniqueId();
-                if (Conversations.getConversationOf(uuid).isPresent()) {
-                    cs.sendMessage(ChatColor.RED + BukkitLang.get(cs, "duplicateEditor"));
-                    return;
-                }
-                final BukkitQuester quester = plugin.getQuester(uuid);
-                final BukkitQuestsCommandPreEditorEvent event = new BukkitQuestsCommandPreEditorEvent(quester);
-                plugin.getServer().getPluginManager().callEvent(event);
-                if (event.isCancelled()) {
-                    return;
-                }
-                SessionData.clear(uuid);
-                new BukkitQuestMenuPrompt(uuid).start();
+            final UUID uuid = cs instanceof Player ? ((Player)cs).getUniqueId() : BukkitConsole.CONSOLE_UUID;
+            if (Conversations.getConversationOf(uuid).isPresent()) {
+                cs.sendMessage(ChatColor.RED + BukkitLang.get(cs, "duplicateEditor"));
+                return;
             }
+            final BukkitQuester quester = plugin.getQuester(uuid);
+            final BukkitQuestsCommandPreEditorEvent event = new BukkitQuestsCommandPreEditorEvent(quester);
+            plugin.getServer().getPluginManager().callEvent(event);
+            if (event.isCancelled()) {
+                return;
+            }
+            SessionData.clear(uuid);
+            new BukkitQuestMenuPrompt(uuid).start();
         } else {
             cs.sendMessage(ChatColor.RED + BukkitLang.get(cs, "noPermission"));
         }

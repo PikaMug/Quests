@@ -176,7 +176,7 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
 
     @Override
     public void acceptInput(final Number input) {
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (sender == null) {
             return;
         }
@@ -240,7 +240,7 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 new BukkitQuestPlannerPrompt(uuid).start();
                 return;
@@ -299,7 +299,7 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 new BukkitQuestPlannerPrompt(uuid).start();
                 return;
@@ -385,7 +385,7 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (!input.equalsIgnoreCase(BukkitLang.get("cmdCancel")) && !input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 if (input.startsWith("t") || input.equalsIgnoreCase(BukkitLang.get("true"))
                         || input.equalsIgnoreCase(BukkitLang.get("yesWord"))) {

@@ -176,7 +176,7 @@ public class BukkitActionTimerPrompt extends BukkitActionsEditorIntegerPrompt {
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             try {
                 final int i = Integer.parseInt(input);
                 if (i < 1) {

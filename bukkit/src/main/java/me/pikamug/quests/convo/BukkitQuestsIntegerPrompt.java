@@ -58,10 +58,10 @@ public abstract class BukkitQuestsIntegerPrompt implements QuestsPrompt {
      * @return        plain text to deliver
      */
     public static String sendClickableSelection(final String input, final BukkitQuester quester) {
-        if (quester == null || quester.getPlugin() == null || quester.getPlayer() == null) {
+        if (quester == null || quester.getPlugin() == null) {
             return "ERROR";
         }
-        if (!quester.getPlugin().getConfigSettings().canClickablePrompts()) {
+        if (quester.getPlayer() == null || !quester.getPlugin().getConfigSettings().canClickablePrompts()) {
             return input;
         }
         final String[] basicText = input.split("\n");

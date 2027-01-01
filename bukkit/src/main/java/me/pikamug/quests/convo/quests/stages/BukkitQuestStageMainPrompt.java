@@ -469,7 +469,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
     }
 
     public void acceptInput(final Number input) {
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (sender == null) {
             return;
         }
@@ -622,7 +622,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -775,7 +775,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
         @SuppressWarnings("unchecked")
         @Override
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -885,7 +885,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -969,7 +969,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1142,7 +1142,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final Number input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1513,7 +1513,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1581,7 +1581,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1649,7 +1649,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1717,7 +1717,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1785,7 +1785,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1853,7 +1853,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -1994,7 +1994,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2135,7 +2135,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2195,7 +2195,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2262,7 +2262,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2308,7 +2308,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2353,7 +2353,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2435,7 +2435,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
 
         @Override
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2474,7 +2474,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
                     = new BukkitQuestsEditorPostOpenStringPromptEvent(uuid, this);
             plugin.getServer().getPluginManager().callEvent(event);
 
-            if (!(BukkitMiscUtil.getEntity(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
+            if (!(BukkitMiscUtil.getSender(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
                 final StringBuilder text = new StringBuilder(ChatColor.LIGHT_PURPLE + getTitle() + "\n");
                 if (plugin.getCustomObjectives().isEmpty()) {
                     text.append(ChatColor.DARK_AQUA).append(ChatColor.UNDERLINE)
@@ -2509,13 +2509,13 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
             }
             component.addExtra(line);
             component.addExtra(ChatColor.YELLOW + getQueryText());
-            BukkitMiscUtil.getEntity(uuid).spigot().sendMessage(component);
+            BukkitMiscUtil.getSender(uuid).spigot().sendMessage(component);
             return "";
         }
 
         @Override
         public void acceptInput(@Nullable final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2587,7 +2587,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
                     = new BukkitQuestsEditorPostOpenStringPromptEvent(uuid, this);
             plugin.getServer().getPluginManager().callEvent(event);
 
-            if (!(BukkitMiscUtil.getEntity(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
+            if (!(BukkitMiscUtil.getSender(uuid) instanceof Player) || !plugin.getConfigSettings().canClickablePrompts()) {
                 final StringBuilder text = new StringBuilder(ChatColor.LIGHT_PURPLE + "- " + getTitle()
                         + " -\n");
                 if (plugin.getCustomObjectives().isEmpty()) {
@@ -2625,14 +2625,14 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
             }
             component.addExtra(line);
             component.addExtra(ChatColor.YELLOW + getQueryText());
-            BukkitMiscUtil.getEntity(uuid).spigot().sendMessage(component);
+            BukkitMiscUtil.getSender(uuid).spigot().sendMessage(component);
             return "";
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void acceptInput(final String input) {
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -2777,7 +2777,7 @@ public class BukkitQuestStageMainPrompt extends BukkitQuestsEditorIntegerPrompt 
                     return;
                 }
             } catch (final NumberFormatException e) {
-                BukkitMiscUtil.getEntity(uuid).sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
+                BukkitMiscUtil.getSender(uuid).sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                         .replace("<input>", input));
                 new QuestCustomObjectiveCountPrompt(uuid).start();
                 return;

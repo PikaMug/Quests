@@ -144,7 +144,7 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
 
     @Override
     public void acceptInput(final Number input) {
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (sender == null) {
             return;
         }
@@ -216,7 +216,7 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }
@@ -269,7 +269,7 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
                     = new BukkitConditionsEditorPostOpenStringPromptEvent(uuid, this);
             plugin.getServer().getPluginManager().callEvent(event);
             
-            if (BukkitMiscUtil.getEntity(uuid) instanceof Player) {
+            if (BukkitMiscUtil.getSender(uuid) instanceof Player) {
                 final Collection<UUID> selectingNpcs = plugin.getQuestFactory().getSelectingNpcs();
                 selectingNpcs.add(uuid);
                 plugin.getQuestFactory().setSelectingNpcs(selectingNpcs);
@@ -285,7 +285,7 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
             if (input == null) {
                 return;
             }
-            final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+            final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (sender == null) {
                 return;
             }

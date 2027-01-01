@@ -512,7 +512,7 @@ public class BukkitQuestFactory implements QuestFactory {
     public void deleteQuest(final UUID uuid) {
         final FileConfiguration data = new YamlConfiguration();
         final File questsFile = new File(plugin.getDataFolder(), "storage" + File.separatorChar + "quests.yml");
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (sender == null) {
             return;
         }
@@ -598,7 +598,7 @@ public class BukkitQuestFactory implements QuestFactory {
         savePlanner(uuid, section);
         saveOptions(uuid, section);
         if (plugin.getConfigSettings().getConsoleLogging() > 0) {
-            final String identifier =  BukkitMiscUtil.getEntity(uuid) instanceof Player ? "Player " + uuid : "CONSOLE";
+            final String identifier =  BukkitMiscUtil.getSender(uuid) instanceof Player ? "Player " + uuid : "CONSOLE";
             plugin.getLogger().info(identifier + " saved quest " + SessionData.get(uuid, Key.Q_NAME));
         }
         SessionData.clear(uuid);

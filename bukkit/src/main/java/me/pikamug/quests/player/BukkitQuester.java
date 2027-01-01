@@ -49,6 +49,7 @@ import me.pikamug.quests.quests.components.Planner;
 import me.pikamug.quests.quests.components.Stage;
 import me.pikamug.quests.tasks.BukkitStageTimer;
 import me.pikamug.quests.util.BukkitConfigUtil;
+import me.pikamug.quests.util.BukkitConsole;
 import me.pikamug.quests.util.BukkitInventoryUtil;
 import me.pikamug.quests.util.BukkitItemUtil;
 import me.pikamug.quests.util.BukkitLang;
@@ -246,7 +247,9 @@ public class BukkitQuester implements Quester {
     public BukkitQuester(final BukkitQuestsPlugin plugin, final UUID uuid) {
         this.plugin = plugin;
         this.id = uuid;
-        if (getPlayer() != null) {
+        if (BukkitConsole.isConsole(uuid)) {
+            this.lastKnownName = BukkitConsole.NAME;
+        } else if (getPlayer() != null) {
             this.lastKnownName = getPlayer().getName();
         } else {
             this.lastKnownName = getOfflinePlayer().getName();
@@ -426,7 +429,14 @@ public class BukkitQuester implements Quester {
 
     @Override
     public void sendMessage(final String message) {
-        if (getPlayer() == null || !getPlayer().isOnline() || message.trim().isEmpty()) {
+        if (message == null || message.trim().isEmpty()) {
+            return;
+        }
+        if (BukkitConsole.isConsole(id)) {
+            BukkitConsole.sendMessage(message);
+            return;
+        }
+        if (getPlayer() == null || !getPlayer().isOnline()) {
             return;
         }
         getPlayer().sendMessage(message);

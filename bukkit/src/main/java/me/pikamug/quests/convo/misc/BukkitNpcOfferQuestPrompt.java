@@ -138,7 +138,8 @@ public class BukkitNpcOfferQuestPrompt extends BukkitMiscStringPrompt {
         final BukkitMiscPostNpcOfferQuestEvent event = new BukkitMiscPostNpcOfferQuestEvent(uuid, this);
         plugin.getServer().getPluginManager().callEvent(event);
 
-        if (Bukkit.getPlayer(uuid) == null || !plugin.getConfigSettings().canClickablePrompts()) {
+        if (!(BukkitMiscUtil.getSender(uuid) instanceof Player)
+                || !plugin.getConfigSettings().canClickablePrompts()) {
             final StringBuilder text = new StringBuilder(ChatColor.WHITE + getTitle());
             size = quests.size();
             for (int i = 1; i <= size + 1; i++) {
@@ -175,7 +176,7 @@ public class BukkitNpcOfferQuestPrompt extends BukkitMiscStringPrompt {
         if (plugin == null || quests == null) {
             return;
         }
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         final BukkitQuester quester = plugin.getQuester(uuid);
         int numInput = -1;
         try {

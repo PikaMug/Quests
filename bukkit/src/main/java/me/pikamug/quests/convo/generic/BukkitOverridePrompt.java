@@ -68,7 +68,7 @@ public class BukkitOverridePrompt extends BukkitQuestsEditorStringPrompt {
         if (input == null) {
             return;
         }
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
             sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorMessageCleared"));
             SessionData.set(uuid, classPrefix + "-override", BukkitLang.get("cmdClear"));

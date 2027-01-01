@@ -202,7 +202,7 @@ public class BukkitActionFactory implements ActionFactory {
     public void deleteAction(final UUID uuid) {
         final YamlConfiguration data = new YamlConfiguration();
         final File actionsFile = new File(plugin.getDataFolder(), "storage" + File.separatorChar + "actions.yml");
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         try {
             data.load(actionsFile);
         } catch (final IOException | InvalidConfigurationException e) {
@@ -250,7 +250,7 @@ public class BukkitActionFactory implements ActionFactory {
     public void saveAction(final UUID uuid) {
         final YamlConfiguration data = new YamlConfiguration();
         final File actionsFile = new File(plugin.getDataFolder(), "storage" + File.separatorChar + "actions.yml");
-        final CommandSender sender = BukkitMiscUtil.getEntity(uuid);
+        final CommandSender sender = BukkitMiscUtil.getSender(uuid);
         if (sender == null) {
             return;
         }
