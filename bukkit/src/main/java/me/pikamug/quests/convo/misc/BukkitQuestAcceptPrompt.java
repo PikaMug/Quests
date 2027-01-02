@@ -6,7 +6,7 @@ import me.pikamug.quests.player.Quester;
 import me.pikamug.quests.util.BukkitLang;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
-import org.browsit.conversations.api.Conversations;
+import me.pikamug.quests.util.BukkitConversationBridge;
 import org.browsit.conversations.api.clause.TimeClause;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -127,7 +127,7 @@ public class BukkitQuestAcceptPrompt extends BukkitMiscStringPrompt {
     }
 
     public void start() {
-        Conversations.create(uuid).title(getName())
+        BukkitConversationBridge.createConversation(uuid).title(getName())
                 .prompt(getPromptText(), String.class, prompt -> prompt
                         .converter(String::valueOf)
                         .conversionFailText(ChatColor.RED + BukkitLang.get("itemCreateCriticalError"))

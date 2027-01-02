@@ -43,7 +43,7 @@ public class FabricQuestCommandHandler {
 
     public int check(final CommandSourceStack source) {
         if (!source.isPlayer()) {
-            reply(source,() -> Component.literal(ChatFormatting.RED + FabricLang.get("consoleError")));
+            reply(source,() -> Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));
             return 0;
         }
         final ServerPlayer player = Objects.requireNonNull(source.getPlayer());
@@ -78,7 +78,7 @@ public class FabricQuestCommandHandler {
 
     public int showQuestDetails(final CommandSourceStack source, final String name) {
         if (!source.isPlayer()) {
-            reply(source,() -> Component.literal(ChatFormatting.RED + FabricLang.get("consoleError")));
+            reply(source,() -> Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));
             return 0;
         }
         final ServerPlayer player = Objects.requireNonNull(source.getPlayer());

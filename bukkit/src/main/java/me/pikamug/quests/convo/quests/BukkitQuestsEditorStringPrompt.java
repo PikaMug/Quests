@@ -14,7 +14,7 @@ import me.pikamug.quests.BukkitQuestsPlugin;
 import me.pikamug.quests.convo.BukkitQuestsStringPrompt;
 import me.pikamug.quests.quests.QuestFactory;
 import me.pikamug.quests.util.BukkitLang;
-import org.browsit.conversations.api.Conversations;
+import me.pikamug.quests.util.BukkitConversationBridge;
 import org.bukkit.ChatColor;
 import org.jetbrains.annotations.NotNull;
 
@@ -46,7 +46,7 @@ public abstract class BukkitQuestsEditorStringPrompt extends BukkitQuestsStringP
     public abstract void acceptInput(String input);
 
     public void start() {
-        Conversations.create(uuid).title(getName()).prompt(getPromptText(), String.class, prompt -> prompt
+        BukkitConversationBridge.createConversation(uuid).title(getName()).prompt(getPromptText(), String.class, prompt -> prompt
                 .attempts(99).conversionFailText(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"))
                 .converter(String::valueOf).fetch((input, sender) -> acceptInput(input))).start();
     }

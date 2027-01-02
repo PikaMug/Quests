@@ -8,7 +8,20 @@ import java.util.UUID;
 
 public final class FabricConversationBridge {
 
-    private static final ConversationAudience CONSOLE_AUDIENCE = new ConversationAudience() {
+    private FabricConversationBridge() {
+    }
+
+    public static Conversation createConversation(final UUID uuid) {
+        if (FabricConsole.isConsole(uuid)) {
+            return Conversations.createConsole(new ConsoleAudience());
+        }
+        return Conversations.create(uuid);
+    }
+
+    private static final class ConsoleAudience implements ConversationAudience {
+
+        private boolean firstMessage = true;
+
         @Override
         public UUID getUniqueId() {
             return FabricConsole.CONSOLE_UUID;
@@ -16,17 +29,11 @@ public final class FabricConversationBridge {
 
         @Override
         public void sendMessage(final String message) {
-            FabricConsole.sendMessage(message);
+            if (message == null || message.isEmpty()) {
+                return;
+            }
+            FabricConsole.sendMessage(firstMessage ? "\n" + message : message);
+            firstMessage = false;
         }
-    };
-
-    private FabricConversationBridge() {
-    }
-
-    public static Conversation createConversation(final UUID uuid) {
-        if (FabricConsole.isConsole(uuid)) {
-            return Conversations.createConsole(CONSOLE_AUDIENCE);
-        }
-        return Conversations.create(uuid);
     }
 }

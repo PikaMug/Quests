@@ -13,7 +13,7 @@ package me.pikamug.quests.convo.actions;
 import me.pikamug.quests.BukkitQuestsPlugin;
 import me.pikamug.quests.actions.ActionFactory;
 import me.pikamug.quests.convo.BukkitQuestsIntegerPrompt;
-import org.browsit.conversations.api.Conversations;
+import me.pikamug.quests.util.BukkitConversationBridge;
 import org.bukkit.ChatColor;
 import org.jetbrains.annotations.NotNull;
 
@@ -51,7 +51,7 @@ public abstract class BukkitActionsEditorIntegerPrompt extends BukkitQuestsInteg
     public abstract void acceptInput(final Number input);
 
     public void start() {
-        Conversations.create(uuid).title(getName()).prompt(getPromptText(), Number.class, prompt -> prompt
+        BukkitConversationBridge.createConversation(uuid).title(getName()).prompt(getPromptText(), Number.class, prompt -> prompt
                 .converter(Integer::parseInt).fetch((input, sender) -> acceptInput(input))).start();
     }
 }

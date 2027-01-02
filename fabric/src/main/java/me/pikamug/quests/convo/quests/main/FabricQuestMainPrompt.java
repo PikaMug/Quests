@@ -1034,7 +1034,7 @@ public class FabricQuestMainPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             if (input.equalsIgnoreCase("1") || input.equalsIgnoreCase(FabricLang.get("yesWord"))) {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.BOLD + "" + ChatFormatting.YELLOW + FabricLang.get("exited")));
-                plugin.getQuestFactory().returnToMenu(uuid);
+                plugin.getQuestFactory().clearData(uuid);
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(FabricLang.get("noWord"))) {
                 new FabricQuestMainPrompt(uuid).start();
             } else {

@@ -13,7 +13,7 @@ package me.pikamug.quests.convo.conditions;
 import me.pikamug.quests.BukkitQuestsPlugin;
 import me.pikamug.quests.conditions.ConditionFactory;
 import me.pikamug.quests.convo.BukkitQuestsStringPrompt;
-import org.browsit.conversations.api.Conversations;
+import me.pikamug.quests.util.BukkitConversationBridge;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -44,7 +44,7 @@ public abstract class BukkitConditionsEditorStringPrompt extends BukkitQuestsStr
     public abstract void acceptInput(String input);
 
     public void start() {
-        Conversations.create(uuid).title(getName()).prompt(getPromptText(), String.class, prompt -> prompt
+        BukkitConversationBridge.createConversation(uuid).title(getName()).prompt(getPromptText(), String.class, prompt -> prompt
                 .converter(String::valueOf).fetch((input, sender) -> acceptInput(input))).start();
     }
 }
