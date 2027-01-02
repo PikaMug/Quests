@@ -194,16 +194,16 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
         switch(input.intValue()) {
         case 1:
-            new QuestBlocksBreakListPrompt(uuid).start();
+            new BukkitQuestBlocksBreakListPrompt(uuid).start();
             break;
         case 2:
-            new QuestBlocksDamageListPrompt(uuid).start();
+            new BukkitQuestBlocksDamageListPrompt(uuid).start();
             break;
         case 3:
-            new QuestBlocksPlaceListPrompt(uuid).start();
+            new BukkitQuestBlocksPlaceListPrompt(uuid).start();
             break;
         case 4:
-            new QuestBlocksUseListPrompt(uuid).start();
+            new BukkitQuestBlocksUseListPrompt(uuid).start();
             break;
         case 5:
             try {
@@ -219,9 +219,9 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestBlocksBreakListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestBlocksBreakListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestBlocksBreakListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlocksBreakListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -349,20 +349,20 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestBlockBreakNamesPrompt(uuid).start();
+                new BukkitQuestBlockBreakNamesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestBlockBreakAmountsPrompt(uuid).start();
+                new BukkitQuestBlockBreakAmountsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestBlockBreakDurabilityPrompt(uuid).start();
+                new BukkitQuestBlockBreakDurabilityPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_BREAK_NAMES, null);
                 SessionData.set(uuid, pref + Key.S_BREAK_AMOUNTS, null);
                 SessionData.set(uuid, pref + Key.S_BREAK_DURABILITY, null);
-                new QuestBlocksBreakListPrompt(uuid).start();
+                new BukkitQuestBlocksBreakListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -396,7 +396,7 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                     new BukkitQuestBlocksPrompt(stageNum, uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new QuestBlocksBreakListPrompt(uuid).start();
+                    new BukkitQuestBlocksBreakListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -406,9 +406,9 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestBlockBreakNamesPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockBreakNamesPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockBreakNamesPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockBreakNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -450,19 +450,19 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                             } else {
                                 sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotSolid")
                                         .replace("<input>", s));
-                                new QuestBlockBreakNamesPrompt(uuid).start();
+                                new BukkitQuestBlockBreakNamesPrompt(uuid).start();
                                 return;
                             }
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidBlockName")
                                     .replace("<input>", s));
-                            new QuestBlockBreakNamesPrompt(uuid).start();
+                            new BukkitQuestBlockBreakNamesPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockBreakNamesPrompt(uuid).start();
+                        new BukkitQuestBlockBreakNamesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -481,13 +481,13 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_BREAK_AMOUNTS, amounts);
             }
-            new QuestBlocksBreakListPrompt(uuid).start();
+            new BukkitQuestBlocksBreakListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockBreakAmountsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockBreakAmountsPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockBreakAmountsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockBreakAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -526,25 +526,25 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED 
                                     + BukkitLang.get("invalidMinimum").replace("<number>", "1"));
-                            new QuestBlockBreakAmountsPrompt(uuid).start();
+                            new BukkitQuestBlockBreakAmountsPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockBreakAmountsPrompt(uuid).start();
+                        new BukkitQuestBlockBreakAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_BREAK_AMOUNTS, amounts);
             }
-            new QuestBlocksBreakListPrompt(uuid).start();
+            new BukkitQuestBlocksBreakListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockBreakDurabilityPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockBreakDurabilityPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockBreakDurabilityPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockBreakDurabilityPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -583,25 +583,25 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED 
                                     + BukkitLang.get("invalidMinimum").replace("<number>", "0"));
-                            new QuestBlockBreakDurabilityPrompt(uuid).start();
+                            new BukkitQuestBlockBreakDurabilityPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockBreakDurabilityPrompt(uuid).start();
+                        new BukkitQuestBlockBreakDurabilityPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_BREAK_DURABILITY, durability);
             }
-            new QuestBlocksBreakListPrompt(uuid).start();
+            new BukkitQuestBlocksBreakListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlocksDamageListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestBlocksDamageListPrompt extends BukkitQuestsEditorIntegerPrompt {
         
-        public QuestBlocksDamageListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlocksDamageListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -729,20 +729,20 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestBlockDamageNamesPrompt(uuid).start();
+                new BukkitQuestBlockDamageNamesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestBlockDamageAmountsPrompt(uuid).start();
+                new BukkitQuestBlockDamageAmountsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestBlockDamageDurabilityPrompt(uuid).start();
+                new BukkitQuestBlockDamageDurabilityPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_DAMAGE_NAMES, null);
                 SessionData.set(uuid, pref + Key.S_DAMAGE_AMOUNTS, null);
                 SessionData.set(uuid, pref + Key.S_DAMAGE_DURABILITY, null);
-                new QuestBlocksDamageListPrompt(uuid).start();
+                new BukkitQuestBlocksDamageListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -776,7 +776,7 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                     new BukkitQuestBlocksPrompt(stageNum, uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new QuestBlocksDamageListPrompt(uuid).start();
+                    new BukkitQuestBlocksDamageListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -786,9 +786,9 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestBlockDamageNamesPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockDamageNamesPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockDamageNamesPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockDamageNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -830,19 +830,19 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                             } else {
                                 sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotSolid")
                                         .replace("<input>", s));
-                                new QuestBlockDamageNamesPrompt(uuid).start();
+                                new BukkitQuestBlockDamageNamesPrompt(uuid).start();
                                 return;
                             }
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidBlockName")
                                     .replace("<input>", s));
-                            new QuestBlockDamageNamesPrompt(uuid).start();
+                            new BukkitQuestBlockDamageNamesPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockDamageNamesPrompt(uuid).start();
+                        new BukkitQuestBlockDamageNamesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -861,13 +861,13 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_DAMAGE_AMOUNTS, amounts);
             }
-            new QuestBlocksDamageListPrompt(uuid).start();
+            new BukkitQuestBlocksDamageListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockDamageAmountsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockDamageAmountsPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockDamageAmountsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockDamageAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -906,25 +906,25 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED 
                                     + BukkitLang.get("invalidMinimum").replace("<number>", "1"));
-                            new QuestBlockDamageAmountsPrompt(uuid).start();
+                            new BukkitQuestBlockDamageAmountsPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockDamageAmountsPrompt(uuid).start();
+                        new BukkitQuestBlockDamageAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_DAMAGE_AMOUNTS, amounts);
             }
-            new QuestBlocksDamageListPrompt(uuid).start();
+            new BukkitQuestBlocksDamageListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockDamageDurabilityPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockDamageDurabilityPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockDamageDurabilityPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockDamageDurabilityPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -963,25 +963,25 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED 
                                     + BukkitLang.get("invalidMinimum").replace("<number>", "0"));
-                            new QuestBlockDamageDurabilityPrompt(uuid).start();
+                            new BukkitQuestBlockDamageDurabilityPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockDamageDurabilityPrompt(uuid).start();
+                        new BukkitQuestBlockDamageDurabilityPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_DAMAGE_DURABILITY, durability);
             }
-            new QuestBlocksDamageListPrompt(uuid).start();
+            new BukkitQuestBlocksDamageListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlocksPlaceListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestBlocksPlaceListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestBlocksPlaceListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlocksPlaceListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1109,20 +1109,20 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestBlockPlaceNamesPrompt(uuid).start();
+                new BukkitQuestBlockPlaceNamesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestBlockPlaceAmountsPrompt(uuid).start();
+                new BukkitQuestBlockPlaceAmountsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestBlockPlaceDurabilityPrompt(uuid).start();
+                new BukkitQuestBlockPlaceDurabilityPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_PLACE_NAMES, null);
                 SessionData.set(uuid, pref + Key.S_PLACE_AMOUNTS, null);
                 SessionData.set(uuid, pref + Key.S_PLACE_DURABILITY, null);
-                new QuestBlocksPlaceListPrompt(uuid).start();
+                new BukkitQuestBlocksPlaceListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -1156,7 +1156,7 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                     new BukkitQuestBlocksPrompt(stageNum, uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new QuestBlocksPlaceListPrompt(uuid).start();
+                    new BukkitQuestBlocksPlaceListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -1166,9 +1166,9 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestBlockPlaceNamesPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockPlaceNamesPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockPlaceNamesPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockPlaceNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1210,19 +1210,19 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                             } else {
                                 sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotSolid")
                                         .replace("<input>", s));
-                                new QuestBlockPlaceNamesPrompt(uuid).start();
+                                new BukkitQuestBlockPlaceNamesPrompt(uuid).start();
                                 return;
                             }
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidBlockName")
                                     .replace("<input>", s));
-                            new QuestBlockPlaceNamesPrompt(uuid).start();
+                            new BukkitQuestBlockPlaceNamesPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockPlaceNamesPrompt(uuid).start();
+                        new BukkitQuestBlockPlaceNamesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -1241,13 +1241,13 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_PLACE_AMOUNTS, amounts);
             }
-            new QuestBlocksPlaceListPrompt(uuid).start();
+            new BukkitQuestBlocksPlaceListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockPlaceAmountsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockPlaceAmountsPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockPlaceAmountsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockPlaceAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1286,25 +1286,25 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED 
                                     + BukkitLang.get("invalidMinimum").replace("<number>", "1"));
-                            new QuestBlockPlaceAmountsPrompt(uuid).start();
+                            new BukkitQuestBlockPlaceAmountsPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockPlaceAmountsPrompt(uuid).start();
+                        new BukkitQuestBlockPlaceAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_PLACE_AMOUNTS, amounts);
             }
-            new QuestBlocksPlaceListPrompt(uuid).start();
+            new BukkitQuestBlocksPlaceListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockPlaceDurabilityPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockPlaceDurabilityPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockPlaceDurabilityPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockPlaceDurabilityPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1343,25 +1343,25 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED 
                                     + BukkitLang.get("invalidMinimum").replace("<number>", "0"));
-                            new QuestBlockPlaceDurabilityPrompt(uuid).start();
+                            new BukkitQuestBlockPlaceDurabilityPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockPlaceDurabilityPrompt(uuid).start();
+                        new BukkitQuestBlockPlaceDurabilityPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_PLACE_DURABILITY, durability);
             }
-            new QuestBlocksPlaceListPrompt(uuid).start();
+            new BukkitQuestBlocksPlaceListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlocksUseListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestBlocksUseListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestBlocksUseListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlocksUseListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1487,20 +1487,20 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestBlockUseNamesPrompt(uuid).start();
+                new BukkitQuestBlockUseNamesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestBlockUseAmountsPrompt(uuid).start();
+                new BukkitQuestBlockUseAmountsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestBlockUseDurabilityPrompt(uuid).start();
+                new BukkitQuestBlockUseDurabilityPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_USE_NAMES, null);
                 SessionData.set(uuid, pref + Key.S_USE_AMOUNTS, null);
                 SessionData.set(uuid, pref + Key.S_USE_DURABILITY, null);
-                new QuestBlocksUseListPrompt(uuid).start();
+                new BukkitQuestBlocksUseListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -1534,7 +1534,7 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                     new BukkitQuestBlocksPrompt(stageNum, uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new QuestBlocksUseListPrompt(uuid).start();
+                    new BukkitQuestBlocksUseListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -1544,9 +1544,9 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestBlockUseNamesPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockUseNamesPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockUseNamesPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockUseNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1588,19 +1588,19 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                             } else {
                                 sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotSolid")
                                         .replace("<input>", s));
-                                new QuestBlockUseNamesPrompt(uuid).start();
+                                new BukkitQuestBlockUseNamesPrompt(uuid).start();
                                 return;
                             }
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidBlockName")
                                     .replace("<input>", s));
-                            new QuestBlockUseNamesPrompt(uuid).start();
+                            new BukkitQuestBlockUseNamesPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockUseNamesPrompt(uuid).start();
+                        new BukkitQuestBlockUseNamesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -1619,13 +1619,13 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_USE_AMOUNTS, amounts);
             }
-            new QuestBlocksUseListPrompt(uuid).start();
+            new BukkitQuestBlocksUseListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockUseAmountsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockUseAmountsPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockUseAmountsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockUseAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1664,25 +1664,25 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED 
                                     + BukkitLang.get("invalidMinimum").replace("<number>", "1"));
-                            new QuestBlockUseAmountsPrompt(uuid).start();
+                            new BukkitQuestBlockUseAmountsPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockUseAmountsPrompt(uuid).start();
+                        new BukkitQuestBlockUseAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_USE_AMOUNTS, amounts);
             }
-            new QuestBlocksUseListPrompt(uuid).start();
+            new BukkitQuestBlocksUseListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockUseDurabilityPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockUseDurabilityPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestBlockUseDurabilityPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockUseDurabilityPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1721,19 +1721,19 @@ public class BukkitQuestBlocksPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED 
                                     + BukkitLang.get("invalidMinimum").replace("<number>", "0"));
-                            new QuestBlockUseDurabilityPrompt(uuid).start();
+                            new BukkitQuestBlockUseDurabilityPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfNumbers")
                                 .replace("<data>", s));
-                        new QuestBlockUseDurabilityPrompt(uuid).start();
+                        new BukkitQuestBlockUseDurabilityPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_USE_DURABILITY, durability);
             }
-            new QuestBlocksUseListPrompt(uuid).start();
+            new BukkitQuestBlocksUseListPrompt(uuid).start();
         }
     }
 }

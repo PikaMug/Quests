@@ -112,7 +112,7 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
         switch (input.intValue()) {
         case 1:
             if (sender.hasPermission("quests.editor.*") || sender.hasPermission("quests.editor.create")) {
-                new QuestSelectCreatePrompt(uuid).start();
+                new BukkitQuestSelectCreatePrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
                 new BukkitQuestMenuPrompt(uuid).start();
@@ -120,7 +120,7 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 2:
             if (sender.hasPermission("quests.editor.*") || sender.hasPermission("quests.editor.edit")) {
-                new QuestSelectEditPrompt(uuid).start();
+                new BukkitQuestSelectEditPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
                 new BukkitQuestMenuPrompt(uuid).start();
@@ -128,7 +128,7 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 3:
             if (sender.hasPermission("quests.editor.*") || sender.hasPermission("quests.editor.delete")) {
-                new QuestSelectDeletePrompt(uuid).start();
+                new BukkitQuestSelectDeletePrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
                 new BukkitQuestMenuPrompt(uuid).start();
@@ -143,9 +143,9 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestSelectCreatePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestSelectCreatePrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestSelectCreatePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestSelectCreatePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -173,7 +173,7 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
             final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                new QuestSelectCreatePrompt(uuid).start();
+                new BukkitQuestSelectCreatePrompt(uuid).start();
                 return;
             }
             input = input.trim();
@@ -181,24 +181,24 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
                 for (final Quest q : plugin.getLoadedQuests()) {
                     if (q.getName().equalsIgnoreCase(input)) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorNameExists"));
-                        new QuestSelectCreatePrompt(uuid).start();
+                        new BukkitQuestSelectCreatePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> questNames = plugin.getQuestFactory().getNamesOfQuestsBeingEdited();
                 if (questNames.contains(input)) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorBeingEdited"));
-                    new QuestSelectCreatePrompt(uuid).start();
+                    new BukkitQuestSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(".") || input.contains(",")) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorInvalidQuestName"));
-                    new QuestSelectCreatePrompt(uuid).start();
+                    new BukkitQuestSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.isEmpty()) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestSelectCreatePrompt(uuid).start();
+                    new BukkitQuestSelectCreatePrompt(uuid).start();
                     return;
                 }
                 SessionData.set(uuid, Key.Q_NAME, input);
@@ -213,9 +213,9 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestSelectEditPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestSelectEditPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestSelectEditPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestSelectEditPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -254,16 +254,16 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
                 }
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("questNotFound")
                         .replace("<input>", input));
-                new QuestSelectEditPrompt(uuid).start();
+                new BukkitQuestSelectEditPrompt(uuid).start();
             } else {
                 new BukkitQuestMenuPrompt(uuid).start();
             }
         }
     }
     
-    public class QuestSelectDeletePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestSelectDeletePrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestSelectDeletePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestSelectDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -305,7 +305,7 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
                     }
                     if (used.isEmpty()) {
                         SessionData.set(uuid, Key.ED_QUEST_DELETE, found.getName());
-                        new QuestConfirmDeletePrompt(uuid).start();
+                        new BukkitQuestConfirmDeletePrompt(uuid).start();
                         return;
                     } else {
                         sender.sendMessage(ChatColor.RED 
@@ -317,22 +317,22 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
                         }
                         sender.sendMessage(ChatColor.RED 
                                 + BukkitLang.get("questEditorQuestAsRequirement3"));
-                        new QuestSelectDeletePrompt(uuid).start();
+                        new BukkitQuestSelectDeletePrompt(uuid).start();
                         return;
                     }
                 }
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("questNotFound")
                         .replace("<input>", input));
-                new QuestSelectDeletePrompt(uuid).start();
+                new BukkitQuestSelectDeletePrompt(uuid).start();
             } else {
                 new BukkitQuestMenuPrompt(uuid).start();
             }
         }
     }
     
-    public class QuestConfirmDeletePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestConfirmDeletePrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestConfirmDeletePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestConfirmDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -401,7 +401,7 @@ public class BukkitQuestMenuPrompt extends BukkitQuestsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitQuestMenuPrompt(uuid).start();
             } else {
-                new QuestConfirmDeletePrompt(uuid).start();
+                new BukkitQuestConfirmDeletePrompt(uuid).start();
             }
         }
     }

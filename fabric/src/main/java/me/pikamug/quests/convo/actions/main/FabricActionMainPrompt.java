@@ -179,7 +179,7 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
     public void acceptInput(final Number input) {
         switch (input.intValue()) {
         case 1:
-            new ActionNamePrompt(uuid).start();
+            new FabricActionNamePrompt(uuid).start();
             break;
         case 2:
             new FabricActionPlayerPrompt(uuid).start();
@@ -194,7 +194,7 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
             new FabricActionWeatherPrompt(uuid).start();
             break;
         case 6:
-            new ActionMobListPrompt(uuid).start();
+            new FabricActionMobListPrompt(uuid).start();
             break;
         case 7:
             final Boolean b = (Boolean) SessionData.get(uuid, Key.A_FAIL_QUEST);
@@ -207,13 +207,13 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
             break;
         case 8:
             if (SessionData.get(uuid, Key.A_OLD_ACTION) != null) {
-                new ActionSavePrompt(uuid, (String) SessionData.get(uuid, Key.A_OLD_ACTION)).start();
+                new FabricActionSavePrompt(uuid, (String) SessionData.get(uuid, Key.A_OLD_ACTION)).start();
             } else {
-                new ActionSavePrompt(uuid, null).start();
+                new FabricActionSavePrompt(uuid, null).start();
             }
             break;
         case 9:
-            new ActionExitPrompt(uuid).start();
+            new FabricActionExitPrompt(uuid).start();
             break;
         default:
             new FabricActionMainPrompt(uuid).start();
@@ -221,9 +221,9 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionNamePrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionNamePrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionNamePrompt(final @NotNull UUID uuid) {
+        public FabricActionNamePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -259,19 +259,19 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                 for (final Action a : plugin.getLoadedActions()) {
                     if (a.getName().equalsIgnoreCase(input)) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorExists")));
-                        new ActionNamePrompt(uuid).start();
+                        new FabricActionNamePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> actionNames = plugin.getActionFactory().getNamesOfActionsBeingEdited();
                 if (actionNames.contains(input)) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("questEditorBeingEdited")));
-                    new ActionNamePrompt(uuid).start();
+                    new FabricActionNamePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(",")) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("questEditorInvalidQuestName")));
-                    new ActionNamePrompt(uuid).start();
+                    new FabricActionNamePrompt(uuid).start();
                     return;
                 }
                 actionNames.remove((String) SessionData.get(uuid, Key.A_NAME));
@@ -283,9 +283,9 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionMobListPrompt extends FabricActionsEditorIntegerPrompt {
+    public class FabricActionMobListPrompt extends FabricActionsEditorIntegerPrompt {
 
-        public ActionMobListPrompt(final @NotNull UUID uuid) {
+        public FabricActionMobListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -381,28 +381,28 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new ActionMobPrompt(uuid, null).start();
+                new FabricActionMobPrompt(uuid, null).start();
                 break;
             case 2:
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("eventEditorMobSpawnsCleared")));
                 SessionData.set(uuid, Key.A_MOBS, null);
-                new ActionMobListPrompt(uuid).start();
+                new FabricActionMobListPrompt(uuid).start();
                 break;
             case 3:
                 new FabricActionMainPrompt(uuid).start();
                 break;
             default:
-                new ActionMobListPrompt(uuid).start();
+                new FabricActionMobListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionMobPrompt extends FabricActionsEditorIntegerPrompt {
+    public class FabricActionMobPrompt extends FabricActionsEditorIntegerPrompt {
 
         private FabricQuestMob questMob;
 
-        public ActionMobPrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
+        public FabricActionMobPrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -516,49 +516,49 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new ActionMobNamePrompt(uuid, questMob).start();
+                new FabricActionMobNamePrompt(uuid, questMob).start();
                 break;
             case 2:
-                new ActionMobTypePrompt(uuid, questMob).start();
+                new FabricActionMobTypePrompt(uuid, questMob).start();
                 break;
             case 3:
-                new ActionMobAmountPrompt(uuid, questMob).start();
+                new FabricActionMobAmountPrompt(uuid, questMob).start();
                 break;
             case 4:
                 if (sender != null && sender.isPlayer()) {
                     final MinecraftServer server = plugin.getServer();
                     if (server == null) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("unknownError")));
-                        new ActionMobLocationPrompt(uuid, questMob).start();
+                        new FabricActionMobLocationPrompt(uuid, questMob).start();
                         break;
                     }
                     plugin.getActionFactory().getSelectedMobLocations()
                             .put(uuid, new FabricLocation(sender.level(), BlockPos.ZERO));
-                    new ActionMobLocationPrompt(uuid, questMob).start();
+                    new FabricActionMobLocationPrompt(uuid, questMob).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));
                     new FabricActionMainPrompt(uuid).start();
                 }
                 break;
             case 5:
-                new ActionMobEquipmentPrompt(uuid, questMob).start();
+                new FabricActionMobEquipmentPrompt(uuid, questMob).start();
                 break;
             case 6:
-                new ActionMobListPrompt(uuid).start();
+                new FabricActionMobListPrompt(uuid).start();
                 break;
             case 7:
                 if (questMob.getType() == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("eventEditorMustSetMobTypesFirst")));
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new FabricActionMobPrompt(uuid, questMob).start();
                 } else if (questMob.getSpawnLocation() == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("eventEditorMustSetMobLocationFirst")));
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new FabricActionMobPrompt(uuid, questMob).start();
                 } else if (questMob.getSpawnAmounts() == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("eventEditorMustSetMobAmountsFirst")));
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new FabricActionMobPrompt(uuid, questMob).start();
                 }
                 final LinkedList<QuestMob> list = SessionData.get(uuid, Key.A_MOBS) == null ? new LinkedList<>()
                         : (LinkedList<QuestMob>) SessionData.get(uuid, Key.A_MOBS);
@@ -566,21 +566,21 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                     list.add(questMob);
                     SessionData.set(uuid, Key.A_MOBS, list);
                 }
-                new ActionMobListPrompt(uuid).start();
+                new FabricActionMobListPrompt(uuid).start();
                 break;
             default:
-                new ActionMobPrompt(uuid, questMob).start();
+                new FabricActionMobPrompt(uuid, questMob).start();
                 break;
             }
         }
     }
 
-    public class ActionMobEquipmentPrompt extends FabricActionsEditorIntegerPrompt {
+    public class FabricActionMobEquipmentPrompt extends FabricActionsEditorIntegerPrompt {
 
         private FabricQuestMob questMob;
         private Integer itemIndex = -1;
 
-        public ActionMobEquipmentPrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
+        public FabricActionMobEquipmentPrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -716,55 +716,55 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
             switch (input.intValue()) {
             case 1:
                 itemIndex = 0;
-                new FabricItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricActionMobEquipmentPrompt.this).start();
                 break;
             case 2:
-                new ActionMobDropPrompt(uuid, 0, questMob).start();
+                new FabricActionMobDropPrompt(uuid, 0, questMob).start();
                 break;
             case 3:
                 itemIndex = 1;
-                new FabricItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricActionMobEquipmentPrompt.this).start();
                 break;
             case 4:
-                new ActionMobDropPrompt(uuid, 1, questMob).start();
+                new FabricActionMobDropPrompt(uuid, 1, questMob).start();
                 break;
             case 5:
                 itemIndex = 2;
-                new FabricItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricActionMobEquipmentPrompt.this).start();
                 break;
             case 6:
-                new ActionMobDropPrompt(uuid, 2, questMob).start();
+                new FabricActionMobDropPrompt(uuid, 2, questMob).start();
                 break;
             case 7:
                 itemIndex = 3;
-                new FabricItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricActionMobEquipmentPrompt.this).start();
                 break;
             case 8:
-                new ActionMobDropPrompt(uuid, 3, questMob).start();
+                new FabricActionMobDropPrompt(uuid, 3, questMob).start();
                 break;
             case 9:
                 itemIndex = 4;
-                new FabricItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricActionMobEquipmentPrompt.this).start();
                 break;
             case 10:
-                new ActionMobDropPrompt(uuid, 4, questMob).start();
+                new FabricActionMobDropPrompt(uuid, 4, questMob).start();
                 break;
             case 11:
-                new ActionMobListPrompt(uuid).start();
+                new FabricActionMobListPrompt(uuid).start();
                 break;
             default:
-                new ActionMobPrompt(uuid, questMob).start();
+                new FabricActionMobPrompt(uuid, questMob).start();
                 break;
             }
         }
     }
 
-    public class ActionMobDropPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionMobDropPrompt extends FabricActionsEditorStringPrompt {
 
         private final FabricQuestMob questMob;
         private final Integer invIndex;
 
-        public ActionMobDropPrompt(final @NotNull UUID uuid, final int invIndex, final FabricQuestMob questMob) {
+        public FabricActionMobDropPrompt(final @NotNull UUID uuid, final int invIndex, final FabricQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
             this.invIndex = invIndex;
@@ -800,7 +800,7 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                 return;
             }
             if (input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
-                new ActionMobPrompt(uuid, questMob).start();
+                new FabricActionMobPrompt(uuid, questMob).start();
                 return;
             }
             final float chance;
@@ -809,25 +809,25 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
             } catch (final NumberFormatException e) {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidRange")
                         .replace("<least>", "0.0").replace("<greatest>", "1.0")));
-                new ActionMobDropPrompt(uuid, invIndex, questMob).start();
+                new FabricActionMobDropPrompt(uuid, invIndex, questMob).start();
                 return;
             }
             if (chance > 1 || chance < 0) {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidRange")
                         .replace("<least>", "0.0").replace("<greatest>", "1.0")));
-                new ActionMobDropPrompt(uuid, invIndex, questMob).start();
+                new FabricActionMobDropPrompt(uuid, invIndex, questMob).start();
                 return;
             }
             questMob.getDropChances()[invIndex] = chance;
-            new ActionMobEquipmentPrompt(uuid, questMob).start();
+            new FabricActionMobEquipmentPrompt(uuid, questMob).start();
         }
     }
 
-    public class ActionMobNamePrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionMobNamePrompt extends FabricActionsEditorStringPrompt {
 
         private final FabricQuestMob questMob;
 
-        public ActionMobNamePrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
+        public FabricActionMobNamePrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -857,22 +857,22 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                 return;
             }
             if (input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
-                new ActionMobPrompt(uuid, questMob).start();
+                new FabricActionMobPrompt(uuid, questMob).start();
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 questMob.setName(null);
-                new ActionMobPrompt(uuid, questMob).start();
+                new FabricActionMobPrompt(uuid, questMob).start();
             } else {
                 questMob.setName(input);
-                new ActionMobPrompt(uuid, questMob).start();
+                new FabricActionMobPrompt(uuid, questMob).start();
             }
         }
     }
 
-    public class ActionMobTypePrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionMobTypePrompt extends FabricActionsEditorStringPrompt {
 
         private final FabricQuestMob questMob;
 
-        public ActionMobTypePrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
+        public FabricActionMobTypePrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -925,19 +925,19 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("stageEditorInvalidMob")
                             .replace("<input>", input)));
-                    new ActionMobTypePrompt(uuid, questMob).start();
+                    new FabricActionMobTypePrompt(uuid, questMob).start();
                     return;
                 }
             }
-            new ActionMobPrompt(uuid, questMob).start();
+            new FabricActionMobPrompt(uuid, questMob).start();
         }
     }
 
-    public class ActionMobAmountPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionMobAmountPrompt extends FabricActionsEditorStringPrompt {
 
         private final FabricQuestMob questMob;
 
-        public ActionMobAmountPrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
+        public FabricActionMobAmountPrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -976,28 +976,28 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                     if (i < 1) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidMinimum")
                                 .replace("<number>", "1")));
-                        new ActionMobAmountPrompt(uuid, questMob).start();
+                        new FabricActionMobAmountPrompt(uuid, questMob).start();
                         return;
                     }
                     questMob.setSpawnAmounts(i);
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new FabricActionMobPrompt(uuid, questMob).start();
                     return;
                 } catch (final NumberFormatException e) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                             .replace("<input>", input)));
-                    new ActionMobAmountPrompt(uuid, questMob).start();
+                    new FabricActionMobAmountPrompt(uuid, questMob).start();
                     return;
                 }
             }
-            new ActionMobPrompt(uuid, questMob).start();
+            new FabricActionMobPrompt(uuid, questMob).start();
         }
     }
 
-    public class ActionMobLocationPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionMobLocationPrompt extends FabricActionsEditorStringPrompt {
 
         private final FabricQuestMob questMob;
 
-        public ActionMobLocationPrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
+        public FabricActionMobLocationPrompt(final @NotNull UUID uuid, final FabricQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -1037,25 +1037,25 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
                     plugin.getActionFactory().getSelectedMobLocations().remove(uuid);
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorSelectBlockFirst")));
-                    new ActionMobLocationPrompt(uuid, questMob).start();
+                    new FabricActionMobLocationPrompt(uuid, questMob).start();
                     return;
                 }
-                new ActionMobPrompt(uuid, questMob).start();
+                new FabricActionMobPrompt(uuid, questMob).start();
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 plugin.getActionFactory().getSelectedMobLocations().remove(uuid);
-                new ActionMobPrompt(uuid, questMob).start();
+                new FabricActionMobPrompt(uuid, questMob).start();
             } else {
-                new ActionMobLocationPrompt(uuid, questMob).start();
+                new FabricActionMobLocationPrompt(uuid, questMob).start();
             }
         }
     }
 
-    public class ActionSavePrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionSavePrompt extends FabricActionsEditorStringPrompt {
 
         String modName = null;
         LinkedList<String> modified = new LinkedList<>();
 
-        public ActionSavePrompt(final @NotNull UUID uuid, final String modifiedName) {
+        public FabricActionSavePrompt(final @NotNull UUID uuid, final String modifiedName) {
             super(uuid);
             if (modifiedName != null) {
                 modName = modifiedName;
@@ -1152,14 +1152,14 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(FabricLang.get("noWord"))) {
                 new FabricActionMainPrompt(uuid).start();
             } else {
-                new ActionSavePrompt(uuid, modName).start();
+                new FabricActionSavePrompt(uuid, modName).start();
             }
         }
     }
 
-    public class ActionExitPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionExitPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionExitPrompt(final @NotNull UUID uuid) {
+        public FabricActionExitPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1232,7 +1232,7 @@ public class FabricActionMainPrompt extends FabricActionsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(FabricLang.get("noWord"))) {
                 new FabricActionMainPrompt(uuid).start();
             } else {
-                new ActionExitPrompt(uuid).start();
+                new FabricActionExitPrompt(uuid).start();
             }
         }
     }

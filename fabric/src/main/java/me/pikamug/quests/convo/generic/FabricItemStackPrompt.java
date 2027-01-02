@@ -326,11 +326,11 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 break;
             case 1:
                 SessionData.set(uuid, "tempMeta", null);
-                new ItemNamePrompt(uuid).start();
+                new FabricItemNamePrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, "tempName") != null) {
-                    new ItemAmountPrompt(uuid).start();
+                    new FabricItemAmountPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("itemCreateNoName")));
                     new FabricItemStackPrompt(uuid, oldPrompt).start();
@@ -338,7 +338,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 break;
             case 3:
                 if (SessionData.get(uuid, "tempName") != null && SessionData.get(uuid, "tempAmount") != null) {
-                    new ItemDataPrompt(uuid).start();
+                    new FabricItemDataPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(
                             ChatFormatting.RED + FabricLang.get("itemCreateNoNameAmount")));
@@ -347,7 +347,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 break;
             case 4:
                 if (SessionData.get(uuid, "tempName") != null && SessionData.get(uuid, "tempAmount") != null) {
-                    new ItemEnchantmentPrompt(uuid).start();
+                    new FabricItemEnchantmentPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(
                             ChatFormatting.RED + FabricLang.get("itemCreateNoNameAmount")));
@@ -356,7 +356,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 break;
             case 5:
                 if (SessionData.get(uuid, "tempName") != null && SessionData.get(uuid, "tempAmount") != null) {
-                    new ItemDisplayPrompt(uuid).start();
+                    new FabricItemDisplayPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(
                             ChatFormatting.RED + FabricLang.get("itemCreateNoNameAmount")));
@@ -365,7 +365,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 break;
             case 6:
                 if (SessionData.get(uuid, "tempName") != null && SessionData.get(uuid, "tempAmount") != null) {
-                    new ItemLorePrompt(uuid).start();
+                    new FabricItemLorePrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(
                             ChatFormatting.RED + FabricLang.get("itemCreateNoNameAmount")));
@@ -458,9 +458,9 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemNamePrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricItemNamePrompt extends FabricQuestsEditorStringPrompt {
 
-        public ItemNamePrompt(final @NotNull UUID uuid) {
+        public FabricItemNamePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -492,7 +492,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 if (mat == Items.AIR || mat == null) {
                     sender.sendSystemMessage(Component.literal(
                             ChatFormatting.RED + FabricLang.get("itemCreateInvalidName")));
-                    new ItemNamePrompt(uuid).start();
+                    new FabricItemNamePrompt(uuid).start();
                 } else {
                     SessionData.set(uuid, "tempName", resLoc.toString());
                     SessionData.set(uuid, "tempAmount", 1);
@@ -504,9 +504,9 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemAmountPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricItemAmountPrompt extends FabricQuestsEditorStringPrompt {
 
-        public ItemAmountPrompt(final @NotNull UUID uuid) {
+        public FabricItemAmountPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -538,7 +538,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                                 + FabricLang.get("invalidRange")
                                 .replace("<least>", "1").replace("<greatest>", "64")));
-                        new ItemAmountPrompt(uuid).start();
+                        new FabricItemAmountPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempAmount", Integer.parseInt(input));
                         new FabricItemStackPrompt(uuid, oldPrompt).start();
@@ -546,7 +546,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 } catch (final NumberFormatException e) {
                     sender.sendSystemMessage(Component.literal(
                             ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput")));
-                    new ItemAmountPrompt(uuid).start();
+                    new FabricItemAmountPrompt(uuid).start();
                 }
             } else {
                 new FabricItemStackPrompt(uuid, oldPrompt).start();
@@ -554,9 +554,9 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemDataPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricItemDataPrompt extends FabricQuestsEditorStringPrompt {
 
-        public ItemDataPrompt(final @NotNull UUID uuid) {
+        public FabricItemDataPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -588,7 +588,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                     if (amt < 1) {
                         sender.sendSystemMessage(Component.literal(
                                 ChatFormatting.RED + FabricLang.get("itemCreateInvalidDurab")));
-                        new ItemDataPrompt(uuid).start();
+                        new FabricItemDataPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempData", Short.parseShort(input));
                         new FabricItemStackPrompt(uuid, oldPrompt).start();
@@ -600,7 +600,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                     }
                     sender.sendSystemMessage(Component.literal(
                             ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput")));
-                    new ItemDataPrompt(uuid).start();
+                    new FabricItemDataPrompt(uuid).start();
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 SessionData.set(uuid, "tempData", null);
@@ -609,9 +609,9 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemEnchantmentPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricItemEnchantmentPrompt extends FabricQuestsEditorStringPrompt {
 
-        public ItemEnchantmentPrompt(final @NotNull UUID uuid) {
+        public FabricItemEnchantmentPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -646,11 +646,11 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 final Holder.Reference<Enchantment> e = getEnchantmentFromPrettyName(capitalize(s));
                 if (e != null) {
                     SessionData.set(uuid, "tempEnchant", e);
-                    new ItemEnchantmentLevelPrompt(uuid, getPrettyEnchantmentName(e)).start();
+                    new FabricItemEnchantmentLevelPrompt(uuid, getPrettyEnchantmentName(e)).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(
                             ChatFormatting.RED + FabricLang.get("itemCreateInvalidEnch")));
-                    new ItemEnchantmentPrompt(uuid).start();
+                    new FabricItemEnchantmentPrompt(uuid).start();
                 }
             } else if (s.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 SessionData.set(uuid, "tempEnchantments", null);
@@ -659,11 +659,11 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemEnchantmentLevelPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricItemEnchantmentLevelPrompt extends FabricQuestsEditorStringPrompt {
 
         final String enchantment;
 
-        protected ItemEnchantmentLevelPrompt(final @NotNull UUID uuid, final String ench) {
+        protected FabricItemEnchantmentLevelPrompt(final @NotNull UUID uuid, final String ench) {
             super(uuid);
             enchantment = ench;
         }
@@ -691,7 +691,7 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
                 if (num < 1) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("invalidMinimum").replace("<number>", "1")));
-                    new ItemEnchantmentLevelPrompt(uuid, enchantment).start();
+                    new FabricItemEnchantmentLevelPrompt(uuid, enchantment).start();
                 } else {
                     if (SessionData.get(uuid, "tempEnchantments") != null) {
                         @SuppressWarnings("unchecked")
@@ -711,14 +711,14 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
             } catch (final NumberFormatException e) {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                         + FabricLang.get("reqNotANumber").replace("<input>", input)));
-                new ItemEnchantmentLevelPrompt(uuid, enchantment).start();
+                new FabricItemEnchantmentLevelPrompt(uuid, enchantment).start();
             }
         }
     }
 
-    public class ItemDisplayPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricItemDisplayPrompt extends FabricQuestsEditorStringPrompt {
 
-        public ItemDisplayPrompt(final @NotNull UUID uuid) {
+        public FabricItemDisplayPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -754,9 +754,9 @@ public class FabricItemStackPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemLorePrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricItemLorePrompt extends FabricQuestsEditorStringPrompt {
 
-        public ItemLorePrompt(final @NotNull UUID uuid) {
+        public FabricItemLorePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 

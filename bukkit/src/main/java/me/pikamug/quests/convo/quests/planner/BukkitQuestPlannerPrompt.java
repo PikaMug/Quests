@@ -189,17 +189,17 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 3:
             if (SessionData.get(uuid, Key.PLN_START_DATE) != null && SessionData.get(uuid, Key.PLN_END_DATE) != null) {
-                new QuestPlannerRepeatPrompt(uuid).start();
+                new BukkitQuestPlannerRepeatPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidOption"));
                 new BukkitQuestPlannerPrompt(uuid).start();
             }
             break;
         case 4:
-            new QuestPlannerCooldownPrompt(uuid).start();
+            new BukkitQuestPlannerCooldownPrompt(uuid).start();
             break;
         case 5:
-            new QuestPlannerOverridePrompt(uuid).start();
+            new BukkitQuestPlannerOverridePrompt(uuid).start();
             break;
         case 6:
             plugin.getQuestFactory().returnToMenu(uuid);
@@ -210,9 +210,9 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestPlannerRepeatPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestPlannerRepeatPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestPlannerRepeatPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestPlannerRepeatPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -262,16 +262,16 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
             } catch (final NumberFormatException e) {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                         .replace("<input>", input));
-                new QuestPlannerRepeatPrompt(uuid).start();
+                new BukkitQuestPlannerRepeatPrompt(uuid).start();
                 return;
             }
             new BukkitQuestPlannerPrompt(uuid).start();
         }
     }
     
-    public class QuestPlannerCooldownPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestPlannerCooldownPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestPlannerCooldownPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestPlannerCooldownPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -321,15 +321,15 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
             } catch (final NumberFormatException e) {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                         .replace("<input>", input));
-                new QuestPlannerCooldownPrompt(uuid).start();
+                new BukkitQuestPlannerCooldownPrompt(uuid).start();
                 return;
             }
             new BukkitQuestPlannerPrompt(uuid).start();
         }
     }
     
-    public class QuestPlannerOverridePrompt extends BukkitQuestsEditorStringPrompt {
-        public QuestPlannerOverridePrompt(final @NotNull UUID uuid) {
+    public class BukkitQuestPlannerOverridePrompt extends BukkitQuestsEditorStringPrompt {
+        public BukkitQuestPlannerOverridePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -395,7 +395,7 @@ public class BukkitQuestPlannerPrompt extends BukkitQuestsEditorIntegerPrompt {
                     SessionData.set(uuid, Key.PLN_OVERRIDE, false);
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestPlannerOverridePrompt(uuid).start();
+                    new BukkitQuestPlannerOverridePrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {

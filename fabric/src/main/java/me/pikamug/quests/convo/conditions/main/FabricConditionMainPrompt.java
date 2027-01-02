@@ -145,7 +145,7 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
     public void acceptInput(final Number input) {
         switch (input.intValue()) {
         case 1:
-            new ConditionNamePrompt(uuid).start();
+            new FabricConditionNamePrompt(uuid).start();
             break;
         case 2:
             new FabricConditionEntityPrompt(uuid).start();
@@ -157,7 +157,7 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
             new FabricConditionWorldPrompt(uuid).start();
             break;
         case 5:
-            new ConditionPlaceholderListPrompt(uuid).start();
+            new FabricConditionPlaceholderListPrompt(uuid).start();
             break;
         case 6:
             final Boolean b = (Boolean) SessionData.get(uuid, Key.C_FAIL_QUEST);
@@ -170,13 +170,13 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
             break;
         case 7:
             if (SessionData.get(uuid, Key.C_OLD_CONDITION) != null) {
-                new ConditionSavePrompt(uuid, (String) SessionData.get(uuid, Key.C_OLD_CONDITION)).start();
+                new FabricConditionSavePrompt(uuid, (String) SessionData.get(uuid, Key.C_OLD_CONDITION)).start();
             } else {
-                new ConditionSavePrompt(uuid, null).start();
+                new FabricConditionSavePrompt(uuid, null).start();
             }
             break;
         case 8:
-            new ConditionExitPrompt(uuid).start();
+            new FabricConditionExitPrompt(uuid).start();
             break;
         default:
             new FabricConditionMainPrompt(uuid).start();
@@ -184,9 +184,9 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
         }
     }
 
-    public class ConditionNamePrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionNamePrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionNamePrompt(final @NotNull UUID uuid) {
+        public FabricConditionNamePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -222,19 +222,19 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
                 for (final Condition c : plugin.getLoadedConditions()) {
                     if (c.getName().equalsIgnoreCase(input)) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("conditionEditorExists")));
-                        new ConditionNamePrompt(uuid).start();
+                        new FabricConditionNamePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> conditionNames = plugin.getConditionFactory().getNamesOfConditionsBeingEdited();
                 if (conditionNames.contains(input)) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("questEditorBeingEdited")));
-                    new ConditionNamePrompt(uuid).start();
+                    new FabricConditionNamePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(",")) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("questEditorInvalidQuestName")));
-                    new ConditionNamePrompt(uuid).start();
+                    new FabricConditionNamePrompt(uuid).start();
                     return;
                 }
                 conditionNames.remove((String) SessionData.get(uuid, Key.C_NAME));
@@ -246,9 +246,9 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
         }
     }
 
-    public class ConditionPlaceholderListPrompt extends FabricConditionsEditorIntegerPrompt {
+    public class FabricConditionPlaceholderListPrompt extends FabricConditionsEditorIntegerPrompt {
 
-        public ConditionPlaceholderListPrompt(final @NotNull UUID uuid) {
+        public FabricConditionPlaceholderListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -367,16 +367,16 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
             }
             switch(input.intValue()) {
             case 1:
-                new ConditionPlaceholderIdentifierPrompt(uuid).start();
+                new FabricConditionPlaceholderIdentifierPrompt(uuid).start();
                 break;
             case 2:
-                new ConditionPlaceholderValuePrompt(uuid).start();
+                new FabricConditionPlaceholderValuePrompt(uuid).start();
                 break;
             case 3:
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("conditionEditorPlaceholderCleared")));
                 SessionData.set(uuid, Key.C_WHILE_PLACEHOLDER_ID, null);
                 SessionData.set(uuid, Key.C_WHILE_PLACEHOLDER_VAL, null);
-                new ConditionPlaceholderListPrompt(uuid).start();
+                new FabricConditionPlaceholderListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -397,19 +397,19 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
                     new FabricConditionMainPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new ConditionPlaceholderListPrompt(uuid).start();
+                    new FabricConditionPlaceholderListPrompt(uuid).start();
                 }
                 break;
             default:
-                new ConditionPlaceholderListPrompt(uuid).start();
+                new FabricConditionPlaceholderListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ConditionPlaceholderIdentifierPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionPlaceholderIdentifierPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionPlaceholderIdentifierPrompt(final @NotNull UUID uuid) {
+        public FabricConditionPlaceholderIdentifierPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -451,13 +451,13 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
                 }
                 SessionData.set(uuid, Key.C_WHILE_PLACEHOLDER_ID, identifiers);
             }
-            new ConditionPlaceholderListPrompt(uuid).start();
+            new FabricConditionPlaceholderListPrompt(uuid).start();
         }
     }
 
-    public class ConditionPlaceholderValuePrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionPlaceholderValuePrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionPlaceholderValuePrompt(final @NotNull UUID uuid) {
+        public FabricConditionPlaceholderValuePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -490,16 +490,16 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
                final List<String> values = new LinkedList<>(Arrays.asList(args));
                SessionData.set(uuid, Key.C_WHILE_PLACEHOLDER_VAL, values);
             }
-            new ConditionPlaceholderListPrompt(uuid).start();
+            new FabricConditionPlaceholderListPrompt(uuid).start();
         }
     }
 
-    public class ConditionSavePrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionSavePrompt extends FabricConditionsEditorStringPrompt {
 
         String modName = null;
         LinkedList<String> modified = new LinkedList<>();
 
-        public ConditionSavePrompt(final @NotNull UUID uuid, final String modifiedName) {
+        public FabricConditionSavePrompt(final @NotNull UUID uuid, final String modifiedName) {
             super(uuid);
             if (modifiedName != null) {
                 modName = modifiedName;
@@ -597,14 +597,14 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(FabricLang.get("noWord"))) {
                 new FabricConditionMainPrompt(uuid).start();
             } else {
-                new ConditionSavePrompt(uuid, modName).start();
+                new FabricConditionSavePrompt(uuid, modName).start();
             }
         }
     }
 
-    public class ConditionExitPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionExitPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionExitPrompt(final @NotNull UUID uuid) {
+        public FabricConditionExitPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -677,7 +677,7 @@ public class FabricConditionMainPrompt extends FabricConditionsEditorIntegerProm
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(FabricLang.get("noWord"))) {
                 new FabricConditionMainPrompt(uuid).start();
             } else {
-                new ConditionExitPrompt(uuid).start();
+                new FabricConditionExitPrompt(uuid).start();
             }
         }
     }

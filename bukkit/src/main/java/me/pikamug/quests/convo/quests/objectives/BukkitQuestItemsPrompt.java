@@ -224,19 +224,19 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
         switch(input.intValue()) {
         case 1:
-            new QuestItemsCraftListPrompt(uuid).start();
+            new BukkitQuestItemsCraftListPrompt(uuid).start();
             break;
         case 2:
-            new QuestItemsSmeltListPrompt(uuid).start();
+            new BukkitQuestItemsSmeltListPrompt(uuid).start();
             break;
         case 3:
-            new QuestItemsEnchantListPrompt(uuid).start();
+            new BukkitQuestItemsEnchantListPrompt(uuid).start();
             break;
         case 4:
-            new QuestItemsBrewListPrompt(uuid).start();
+            new BukkitQuestItemsBrewListPrompt(uuid).start();
             break;
         case 5:
-            new QuestItemsConsumeListPrompt(uuid).start();
+            new BukkitQuestItemsConsumeListPrompt(uuid).start();
             break;
         case 6:
             try {
@@ -251,9 +251,9 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestItemsCraftListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestItemsCraftListPrompt extends BukkitQuestsEditorIntegerPrompt {
         
-        public QuestItemsCraftListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestItemsCraftListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -364,12 +364,12 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, QuestItemsCraftListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitQuestItemsCraftListPrompt.this).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_CRAFT_ITEMS, null);
-                new QuestItemsCraftListPrompt(uuid).start();
+                new BukkitQuestItemsCraftListPrompt(uuid).start();
                 break;
             default:
                 new BukkitQuestItemsPrompt(stageNum, uuid).start();
@@ -378,9 +378,9 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestItemsSmeltListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestItemsSmeltListPrompt extends BukkitQuestsEditorIntegerPrompt {
         
-        public QuestItemsSmeltListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestItemsSmeltListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -491,12 +491,12 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, QuestItemsSmeltListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitQuestItemsSmeltListPrompt.this).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_SMELT_ITEMS, null);
-                new QuestItemsSmeltListPrompt(uuid).start();
+                new BukkitQuestItemsSmeltListPrompt(uuid).start();
                 break;
             default:
                 new BukkitQuestItemsPrompt(stageNum, uuid).start();
@@ -505,9 +505,9 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestItemsEnchantListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestItemsEnchantListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestItemsEnchantListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestItemsEnchantListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -618,12 +618,12 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, QuestItemsEnchantListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitQuestItemsEnchantListPrompt.this).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_ENCHANT_ITEMS, null);
-                new QuestItemsEnchantListPrompt(uuid).start();
+                new BukkitQuestItemsEnchantListPrompt(uuid).start();
                 break;
             default:
                 new BukkitQuestItemsPrompt(stageNum, uuid).start();
@@ -632,9 +632,9 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestItemsBrewListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestItemsBrewListPrompt extends BukkitQuestsEditorIntegerPrompt {
         
-        public QuestItemsBrewListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestItemsBrewListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -744,12 +744,12 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, QuestItemsBrewListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitQuestItemsBrewListPrompt.this).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_BREW_ITEMS, null);
-                new QuestItemsBrewListPrompt(uuid).start();
+                new BukkitQuestItemsBrewListPrompt(uuid).start();
                 break;
             default:
                 new BukkitQuestItemsPrompt(stageNum, uuid).start();
@@ -758,9 +758,9 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestItemsConsumeListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestItemsConsumeListPrompt extends BukkitQuestsEditorIntegerPrompt {
         
-        public QuestItemsConsumeListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestItemsConsumeListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -871,12 +871,12 @@ public class BukkitQuestItemsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, QuestItemsConsumeListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitQuestItemsConsumeListPrompt.this).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_CONSUME_ITEMS, null);
-                new QuestItemsConsumeListPrompt(uuid).start();
+                new BukkitQuestItemsConsumeListPrompt(uuid).start();
                 break;
             default:
                 new BukkitQuestItemsPrompt(stageNum, uuid).start();

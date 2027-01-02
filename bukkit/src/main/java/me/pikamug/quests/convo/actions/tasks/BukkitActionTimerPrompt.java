@@ -129,7 +129,7 @@ public class BukkitActionTimerPrompt extends BukkitActionsEditorIntegerPrompt {
     public void acceptInput(final Number input) {
         switch (input.intValue()) {
         case 1:
-            new ActionTimerFailPrompt(uuid).start();
+            new BukkitActionTimerFailPrompt(uuid).start();
             break;
         case 2:
             final Boolean b = (Boolean) SessionData.get(uuid, Key.A_CANCEL_TIMER);
@@ -149,9 +149,9 @@ public class BukkitActionTimerPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
     
-    public class ActionTimerFailPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionTimerFailPrompt extends BukkitActionsEditorStringPrompt {
         
-        public ActionTimerFailPrompt(final @NotNull UUID uuid) {
+        public BukkitActionTimerFailPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -187,7 +187,7 @@ public class BukkitActionTimerPrompt extends BukkitActionsEditorIntegerPrompt {
             } catch (final NumberFormatException e) {
                 sender.sendMessage(ChatColor.RED
                         + BukkitLang.get("reqNotANumber").replace("<input>", input));
-                new ActionTimerFailPrompt(uuid).start();
+                new BukkitActionTimerFailPrompt(uuid).start();
                 return;
             }
             new BukkitActionTimerPrompt(uuid).start();

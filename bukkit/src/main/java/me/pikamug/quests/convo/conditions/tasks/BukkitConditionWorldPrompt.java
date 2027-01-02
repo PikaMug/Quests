@@ -181,17 +181,17 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
         }
         switch(input.intValue()) {
         case 1:
-            new ConditionWorldsPrompt(uuid).start();
+            new BukkitConditionWorldsPrompt(uuid).start();
             break;
         case 2:
-            new ConditionTicksListPrompt(uuid).start();
+            new BukkitConditionTicksListPrompt(uuid).start();
             break;
         case 3:
-            new ConditionBiomesPrompt(uuid).start();
+            new BukkitConditionBiomesPrompt(uuid).start();
             break;
         case 4:
             if (plugin.getDependencies().getWorldGuardApi() != null) {
-                new ConditionRegionsPrompt(uuid).start();
+                new BukkitConditionRegionsPrompt(uuid).start();
             } else {
                 new BukkitConditionWorldPrompt(uuid).start();
             }
@@ -210,9 +210,9 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
         }
     }
     
-    public class ConditionWorldsPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionWorldsPrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionWorldsPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionWorldsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -258,7 +258,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("conditionEditorInvalidWorld")
                                 .replace("<input>", s));
-                        new ConditionWorldsPrompt(uuid).start();
+                        new BukkitConditionWorldsPrompt(uuid).start();
                         break;
                     }
                 }
@@ -268,9 +268,9 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
         }
     }
 
-    public class ConditionTicksListPrompt extends BukkitConditionsEditorIntegerPrompt {
+    public class BukkitConditionTicksListPrompt extends BukkitConditionsEditorIntegerPrompt {
 
-        public ConditionTicksListPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionTicksListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -364,10 +364,10 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
             }
             switch (input.intValue()) {
                 case 1:
-                    new ConditionTickStartPrompt(uuid).start();
+                    new BukkitConditionTickStartPrompt(uuid).start();
                     break;
                 case 2:
-                    new ConditionTickEndPrompt(uuid).start();
+                    new BukkitConditionTickEndPrompt(uuid).start();
                     break;
                 case 3:
                     sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("conditionEditorConditionCleared"));
@@ -383,19 +383,19 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
                         new BukkitConditionMainPrompt(uuid).start();
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                        new ConditionTicksListPrompt(uuid).start();
+                        new BukkitConditionTicksListPrompt(uuid).start();
                     }
                     break;
                 default:
-                    new ConditionTicksListPrompt(uuid).start();
+                    new BukkitConditionTicksListPrompt(uuid).start();
                     break;
             }
         }
     }
 
-    public class ConditionTickStartPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionTickStartPrompt extends BukkitConditionsEditorStringPrompt {
 
-        public ConditionTickStartPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionTickStartPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -430,23 +430,23 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
                     if (i < 0 || i > 24000) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "0").replace("<greatest>", "24000"));
-                        new ConditionTickStartPrompt(uuid).start();
+                        new BukkitConditionTickStartPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, Key.C_WHILE_WITHIN_TICKS_START, i);
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                             .replace("<input>", input));
-                    new ConditionTickStartPrompt(uuid).start();
+                    new BukkitConditionTickStartPrompt(uuid).start();
                 }
             }
-            new ConditionTicksListPrompt(uuid).start();
+            new BukkitConditionTicksListPrompt(uuid).start();
         }
     }
 
-    public class ConditionTickEndPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionTickEndPrompt extends BukkitConditionsEditorStringPrompt {
 
-        public ConditionTickEndPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionTickEndPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -481,23 +481,23 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
                     if (i < 0 || i > 24000) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "0").replace("<greatest>", "24000"));
-                        new ConditionTickEndPrompt(uuid).start();
+                        new BukkitConditionTickEndPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, Key.C_WHILE_WITHIN_TICKS_END, i);
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                             .replace("<input>", input));
-                    new ConditionTickEndPrompt(uuid).start();
+                    new BukkitConditionTickEndPrompt(uuid).start();
                 }
             }
-            new ConditionTicksListPrompt(uuid).start();
+            new BukkitConditionTicksListPrompt(uuid).start();
         }
     }
     
-    public class ConditionBiomesPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionBiomesPrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionBiomesPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionBiomesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -543,7 +543,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("conditionEditorInvalidBiome")
                                 .replace("<input>", s));
-                        new ConditionBiomesPrompt(uuid).start();
+                        new BukkitConditionBiomesPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, Key.C_WHILE_WITHIN_BIOME, biomes);
@@ -552,9 +552,9 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
         }
     }
     
-    public class ConditionRegionsPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionRegionsPrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionRegionsPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionRegionsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -627,7 +627,7 @@ public class BukkitConditionWorldPrompt extends BukkitConditionsEditorIntegerPro
                         String error = BukkitLang.get("questWGInvalidRegion");
                         error = error.replace("<region>", ChatColor.RED + r + ChatColor.YELLOW);
                         sender.sendMessage(ChatColor.YELLOW + error);
-                        new ConditionRegionsPrompt(uuid).start();
+                        new BukkitConditionRegionsPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, Key.C_WHILE_WITHIN_REGION, regions);

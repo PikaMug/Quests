@@ -193,7 +193,7 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
         switch(input.intValue()) {
         case 1:
             if (plugin.getDependencies().hasAnyNpcDependencies()) {
-                new QuestNpcsDeliveryListPrompt(uuid).start();
+                new BukkitQuestNpcsDeliveryListPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNoCitizens"));
                 new BukkitQuestStageMainPrompt(stageNum, uuid).start();
@@ -201,7 +201,7 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 2:
             if (plugin.getDependencies().hasAnyNpcDependencies()) {
-                new QuestNpcsIdsToTalkToPrompt(uuid).start();
+                new BukkitQuestNpcsIdsToTalkToPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNoCitizens"));
                 new BukkitQuestStageMainPrompt(stageNum, uuid).start();
@@ -209,7 +209,7 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 3:
             if (plugin.getDependencies().hasAnyNpcDependencies()) {
-                new QuestNpcsKillListPrompt(uuid).start();
+                new BukkitQuestNpcsKillListPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNoCitizens"));
                 new BukkitQuestStageMainPrompt(stageNum, uuid).start();
@@ -229,9 +229,9 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestNpcsDeliveryListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestNpcsDeliveryListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestNpcsDeliveryListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNpcsDeliveryListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -381,20 +381,20 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, QuestNpcsDeliveryListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitQuestNpcsDeliveryListPrompt.this).start();
                 break;
             case 2:
-                new QuestNpcDeliveryNpcsPrompt(uuid).start();
+                new BukkitQuestNpcDeliveryNpcsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestNpcDeliveryMessagesPrompt(uuid).start();
+                new BukkitQuestNpcDeliveryMessagesPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("cleared"));
                 SessionData.set(uuid, pref + Key.S_DELIVERY_ITEMS, null);
                 SessionData.set(uuid, pref + Key.S_DELIVERY_NPCS, null);
                 SessionData.set(uuid, pref + Key.S_DELIVERY_MESSAGES, null);
-                new QuestNpcsDeliveryListPrompt(uuid).start();
+                new BukkitQuestNpcsDeliveryListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -415,13 +415,13 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (SessionData.get(uuid, pref + Key.S_DELIVERY_MESSAGES) == null && one != 0) {
                         sender.sendMessage(ChatColor.RED
                                 + BukkitLang.get("stageEditorNoDeliveryMessage"));
-                        new QuestNpcsDeliveryListPrompt(uuid).start();
+                        new BukkitQuestNpcsDeliveryListPrompt(uuid).start();
                     } else {
                         new BukkitQuestNpcsPrompt(stageNum, uuid).start();
                     }
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new QuestNpcsDeliveryListPrompt(uuid).start();
+                    new BukkitQuestNpcsDeliveryListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -431,9 +431,9 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestNpcDeliveryNpcsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestNpcDeliveryNpcsPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestNpcDeliveryNpcsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNpcDeliveryNpcsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -484,13 +484,13 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidNPC")
                                     .replace("<input>", s));
-                            new QuestNpcDeliveryNpcsPrompt(uuid).start();
+                            new BukkitQuestNpcDeliveryNpcsPrompt(uuid).start();
                         }
                     } catch (final IllegalArgumentException e) {
                         sender.sendMessage(ChatColor.RED
                                 + BukkitLang.get("stageEditorNotListOfUniqueIds")
                                 .replace("<data>", input));
-                        new QuestNpcDeliveryNpcsPrompt(uuid).start();
+                        new BukkitQuestNpcDeliveryNpcsPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_DELIVERY_NPCS, npcs);
@@ -513,13 +513,13 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
                 selectingNpcs.remove(uuid);
                 plugin.getQuestFactory().setSelectingNpcs(selectingNpcs);
             }
-            new QuestNpcsDeliveryListPrompt(uuid).start();
+            new BukkitQuestNpcsDeliveryListPrompt(uuid).start();
         }
     }
 
-    public class QuestNpcDeliveryMessagesPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestNpcDeliveryMessagesPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestNpcDeliveryMessagesPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNpcDeliveryMessagesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -553,13 +553,13 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
                 final LinkedList<String> messages = new LinkedList<>(Arrays.asList(args));
                 SessionData.set(uuid, pref + Key.S_DELIVERY_MESSAGES, messages);
             }
-            new QuestNpcsDeliveryListPrompt(uuid).start();
+            new BukkitQuestNpcsDeliveryListPrompt(uuid).start();
         }
     }
 
-    public class QuestNpcsIdsToTalkToPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestNpcsIdsToTalkToPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestNpcsIdsToTalkToPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNpcsIdsToTalkToPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -612,12 +612,12 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidNPC")
                                     .replace("<input>", s));
-                            new QuestNpcsIdsToTalkToPrompt(uuid).start();
+                            new BukkitQuestNpcsIdsToTalkToPrompt(uuid).start();
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED
                                 + BukkitLang.get("stageEditorNotListOfUniqueIds").replace("<data>", s));
-                        new QuestNpcsIdsToTalkToPrompt(uuid).start();
+                        new BukkitQuestNpcsIdsToTalkToPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_TALK_TO, npcs);
@@ -633,9 +633,9 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestNpcsKillListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestNpcsKillListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestNpcsKillListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNpcsKillListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -752,16 +752,16 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestNpcIdsToKillPrompt(uuid).start();
+                new BukkitQuestNpcIdsToKillPrompt(uuid).start();
                 break;
             case 2:
-                new QuestNpcAmountsToKillPrompt(uuid).start();
+                new BukkitQuestNpcAmountsToKillPrompt(uuid).start();
                 break;
             case 3:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("stageEditorObjectiveCleared"));
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_KILL, null);
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_KILL_AMOUNTS, null);
-                new QuestNpcsKillListPrompt(uuid).start();
+                new BukkitQuestNpcsKillListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -783,7 +783,7 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     new BukkitQuestStageMainPrompt(stageNum, uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new QuestNpcsKillListPrompt(uuid).start();
+                    new BukkitQuestNpcsKillListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -793,9 +793,9 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestNpcIdsToKillPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestNpcIdsToKillPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestNpcIdsToKillPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNpcIdsToKillPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -847,12 +847,12 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidNPC")
                                     .replace("<input>", s));
-                            new QuestNpcIdsToKillPrompt(uuid).start();
+                            new BukkitQuestNpcIdsToKillPrompt(uuid).start();
                         }
                     } catch (final IllegalArgumentException e) {
                         sender.sendMessage(ChatColor.RED
                                 + BukkitLang.get("stageEditorNotListOfUniqueIds").replace("<data>", s));
-                        new QuestNpcIdsToKillPrompt(uuid).start();
+                        new BukkitQuestNpcIdsToKillPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_KILL, npcs);
@@ -873,13 +873,13 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
             final Collection<UUID> selectingNpcs = plugin.getQuestFactory().getSelectingNpcs();
             selectingNpcs.remove(uuid);
             plugin.getQuestFactory().setSelectingNpcs(selectingNpcs);
-            new QuestNpcsKillListPrompt(uuid).start();
+            new BukkitQuestNpcsKillListPrompt(uuid).start();
         }
     }
 
-    public class QuestNpcAmountsToKillPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestNpcAmountsToKillPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestNpcAmountsToKillPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNpcAmountsToKillPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -921,17 +921,17 @@ public class BukkitQuestNpcsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidMinimum")
                                     .replace("<number>", "1"));
-                            new QuestNpcAmountsToKillPrompt(uuid).start();
+                            new BukkitQuestNpcAmountsToKillPrompt(uuid).start();
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED
                                 + BukkitLang.get("stageEditorNotListOfUniqueIds").replace("<data>", s));
-                        new QuestNpcAmountsToKillPrompt(uuid).start();
+                        new BukkitQuestNpcAmountsToKillPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_KILL_AMOUNTS, amounts);
             }
-            new QuestNpcsKillListPrompt(uuid).start();
+            new BukkitQuestNpcsKillListPrompt(uuid).start();
         }
     }
 }

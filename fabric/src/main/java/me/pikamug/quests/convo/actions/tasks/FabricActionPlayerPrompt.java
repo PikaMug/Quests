@@ -240,22 +240,22 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
         }
         switch (input.intValue()) {
         case 1:
-            new ActionPlayerMessagePrompt(uuid).start();
+            new FabricActionPlayerMessagePrompt(uuid).start();
             break;
         case 2:
-            new ActionPlayerItemListPrompt(uuid).start();
+            new FabricActionPlayerItemListPrompt(uuid).start();
             break;
         case 3:
-            new ActionPlayerPotionListPrompt(uuid).start();
+            new FabricActionPlayerPotionListPrompt(uuid).start();
             break;
         case 4:
-            new ActionPlayerHungerPrompt(uuid).start();
+            new FabricActionPlayerHungerPrompt(uuid).start();
             break;
         case 5:
-            new ActionPlayerSaturationPrompt(uuid).start();
+            new FabricActionPlayerSaturationPrompt(uuid).start();
             break;
         case 6:
-            new ActionPlayerHealthPrompt(uuid).start();
+            new FabricActionPlayerHealthPrompt(uuid).start();
             break;
         case 7:
             if (sender != null && sender.isPlayer()) {
@@ -267,7 +267,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                 }
                 plugin.getActionFactory().getSelectedTeleportLocations()
                         .put(uuid, new FabricLocation(sender.level(), BlockPos.ZERO));
-                new ActionPlayerTeleportPrompt(uuid).start();
+                new FabricActionPlayerTeleportPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));
                 new FabricActionPlayerPrompt(uuid).start();
@@ -275,7 +275,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
             break;
         case 8:
             if (!plugin.hasLimitedAccess(uuid)) {
-                new ActionPlayerCommandsPrompt(uuid).start();
+                new FabricActionPlayerCommandsPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
                 new FabricActionPlayerPrompt(uuid).start();
@@ -299,9 +299,9 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionPlayerMessagePrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerMessagePrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerMessagePrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerMessagePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -338,9 +338,9 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionPlayerItemListPrompt extends FabricActionsEditorIntegerPrompt {
+    public class FabricActionPlayerItemListPrompt extends FabricActionsEditorIntegerPrompt {
 
-        public ActionPlayerItemListPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerItemListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -446,26 +446,26 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, ActionPlayerItemListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricActionPlayerItemListPrompt.this).start();
                 break;
             case 2:
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("eventEditorItemsCleared")));
                 SessionData.set(uuid, Key.A_ITEMS, null);
-                new ActionPlayerItemListPrompt(uuid).start();
+                new FabricActionPlayerItemListPrompt(uuid).start();
                 break;
             case 3:
                 new FabricActionMainPrompt(uuid).start();
                 break;
             default:
-                new ActionPlayerItemListPrompt(uuid).start();
+                new FabricActionPlayerItemListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionPlayerPotionListPrompt extends FabricActionsEditorIntegerPrompt {
+    public class FabricActionPlayerPotionListPrompt extends FabricActionsEditorIntegerPrompt {
 
-        public ActionPlayerPotionListPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerPotionListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -586,27 +586,27 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new ActionPlayerPotionTypesPrompt(uuid).start();
+                new FabricActionPlayerPotionTypesPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.A_POTION_TYPES) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorMustSetPotionTypesFirst")));
-                    new ActionPlayerPotionListPrompt(uuid).start();
+                    new FabricActionPlayerPotionListPrompt(uuid).start();
                 } else {
-                    new ActionPlayerPotionDurationsPrompt(uuid).start();
+                    new FabricActionPlayerPotionDurationsPrompt(uuid).start();
                 }
                 break;
             case 3:
                 if (SessionData.get(uuid, Key.A_POTION_TYPES) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("eventEditorMustSetPotionTypesAndDurationsFirst")));
-                    new ActionPlayerPotionListPrompt(uuid).start();
+                    new FabricActionPlayerPotionListPrompt(uuid).start();
                 } else if (SessionData.get(uuid, Key.A_POTION_DURATIONS) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("eventEditorMustSetPotionDurationsFirst")));
-                    new ActionPlayerPotionListPrompt(uuid).start();
+                    new FabricActionPlayerPotionListPrompt(uuid).start();
                 } else {
-                    new ActionPlayerPotionMagnitudesPrompt(uuid).start();
+                    new FabricActionPlayerPotionMagnitudesPrompt(uuid).start();
                 }
                 break;
             case 4:
@@ -614,7 +614,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                 SessionData.set(uuid, Key.A_POTION_TYPES, null);
                 SessionData.set(uuid, Key.A_POTION_DURATIONS, null);
                 SessionData.set(uuid, Key.A_POTION_STRENGTH, null);
-                new ActionPlayerPotionListPrompt(uuid).start();
+                new FabricActionPlayerPotionListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -642,19 +642,19 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                     new FabricActionMainPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new ActionPlayerPotionListPrompt(uuid).start();
+                    new FabricActionPlayerPotionListPrompt(uuid).start();
                 }
                 break;
             default:
-                new ActionPlayerPotionListPrompt(uuid).start();
+                new FabricActionPlayerPotionListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionPlayerPotionTypesPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerPotionTypesPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerPotionTypesPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerPotionTypesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -711,18 +711,18 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                     } else {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorInvalidPotionType")
                                 .replace("<input>", s)));
-                        new ActionPlayerPotionTypesPrompt(uuid).start();
+                        new FabricActionPlayerPotionTypesPrompt(uuid).start();
                         return;
                     }
                 }
             }
-            new ActionPlayerPotionListPrompt(uuid).start();
+            new FabricActionPlayerPotionListPrompt(uuid).start();
         }
     }
 
-    public class ActionPlayerPotionDurationsPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerPotionDurationsPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerPotionDurationsPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerPotionDurationsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -763,26 +763,26 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                         if (l < 1000) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidMinimum")
                                     .replace("<number>", "1")));
-                            new ActionPlayerPotionDurationsPrompt(uuid).start();
+                            new FabricActionPlayerPotionDurationsPrompt(uuid).start();
                             return;
                         }
                         effDurations.add(l / 50L);
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                 .replace("<input>", s)));
-                        new ActionPlayerPotionDurationsPrompt(uuid).start();
+                        new FabricActionPlayerPotionDurationsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, Key.A_POTION_DURATIONS, effDurations);
             }
-            new ActionPlayerPotionListPrompt(uuid).start();
+            new FabricActionPlayerPotionListPrompt(uuid).start();
         }
     }
 
-    public class ActionPlayerPotionMagnitudesPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerPotionMagnitudesPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerPotionMagnitudesPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerPotionMagnitudesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -822,26 +822,26 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                         if (i < 1) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidMinimum")
                                     .replace("<number>", "1")));
-                            new ActionPlayerPotionMagnitudesPrompt(uuid).start();
+                            new FabricActionPlayerPotionMagnitudesPrompt(uuid).start();
                             return;
                         }
                         magAmounts.add(i);
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                 .replace("<input>", s)));
-                        new ActionPlayerPotionMagnitudesPrompt(uuid).start();
+                        new FabricActionPlayerPotionMagnitudesPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, Key.A_POTION_STRENGTH, magAmounts);
             }
-            new ActionPlayerPotionListPrompt(uuid).start();
+            new FabricActionPlayerPotionListPrompt(uuid).start();
         }
     }
 
-    public class ActionPlayerHungerPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerHungerPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerHungerPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerHungerPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -879,7 +879,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                     if (i < 0) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                                 + FabricLang.get("invalidMinimum").replace("<number>", "0")));
-                        new ActionPlayerHungerPrompt(uuid).start();
+                        new FabricActionPlayerHungerPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.A_HUNGER, i);
@@ -887,7 +887,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                 } catch (final NumberFormatException e) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("reqNotANumber").replace("<input>", input)));
-                    new ActionPlayerHungerPrompt(uuid).start();
+                    new FabricActionPlayerHungerPrompt(uuid).start();
                     return;
                 }
             } else {
@@ -897,9 +897,9 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionPlayerSaturationPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerSaturationPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerSaturationPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerSaturationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -937,7 +937,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                     if (i < 0) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                                 + FabricLang.get("invalidMinimum").replace("<number>", "0")));
-                        new ActionPlayerSaturationPrompt(uuid).start();
+                        new FabricActionPlayerSaturationPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.A_SATURATION, i);
@@ -945,7 +945,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                 } catch (final NumberFormatException e) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("reqNotANumber").replace("<input>", input)));
-                    new ActionPlayerSaturationPrompt(uuid).start();
+                    new FabricActionPlayerSaturationPrompt(uuid).start();
                     return;
                 }
             } else {
@@ -955,9 +955,9 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionPlayerHealthPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerHealthPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerHealthPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerHealthPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -995,7 +995,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                     if (i < 0) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                                 + FabricLang.get("invalidMinimum").replace("<number>", "0")));
-                        new ActionPlayerHealthPrompt(uuid).start();
+                        new FabricActionPlayerHealthPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.A_HEALTH, i);
@@ -1003,7 +1003,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                 } catch (final NumberFormatException e) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("reqNotANumber").replace("<input>", input)));
-                    new ActionPlayerHealthPrompt(uuid).start();
+                    new FabricActionPlayerHealthPrompt(uuid).start();
                     return;
                 }
             } else {
@@ -1013,9 +1013,9 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionPlayerTeleportPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerTeleportPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerTeleportPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerTeleportPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1055,7 +1055,7 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                     plugin.getActionFactory().getSelectedTeleportLocations().remove(uuid);
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorSelectBlockFirst")));
-                    new ActionPlayerTeleportPrompt(uuid).start();
+                    new FabricActionPlayerTeleportPrompt(uuid).start();
                     return;
                 }
                 new FabricActionMainPrompt(uuid).start();
@@ -1067,14 +1067,14 @@ public class FabricActionPlayerPrompt extends FabricActionsEditorIntegerPrompt {
                 plugin.getActionFactory().getSelectedTeleportLocations().remove(uuid);
                 new FabricActionMainPrompt(uuid).start();
             } else {
-                new ActionPlayerTeleportPrompt(uuid).start();
+                new FabricActionPlayerTeleportPrompt(uuid).start();
             }
         }
     }
 
-    public class ActionPlayerCommandsPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionPlayerCommandsPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionPlayerCommandsPrompt(final @NotNull UUID uuid) {
+        public FabricActionPlayerCommandsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 

@@ -312,23 +312,23 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         switch (input.intValue()) {
         case 1:
             if (plugin.getDependencies().getEconomyCraftEconomy() != null) {
-                new QuestRewardsMoneyPrompt(uuid).start();
+                new FabricQuestRewardsMoneyPrompt(uuid).start();
             } else {
                 new FabricQuestRewardsPrompt(uuid).start();
             }
             break;
         case 2:
-            new QuestRewardsQuestPointsPrompt(uuid).start();
+            new FabricQuestRewardsQuestPointsPrompt(uuid).start();
             break;
         case 3:
-            new QuestRewardsItemListPrompt(uuid).start();
+            new FabricQuestRewardsItemListPrompt(uuid).start();
             break;
         case 4:
-            new QuestRewardsExperiencePrompt(uuid).start();
+            new FabricQuestRewardsExperiencePrompt(uuid).start();
             break;
         case 5:
             if (!plugin.hasLimitedAccess(uuid)) {
-                new QuestRewardsCommandsPrompt(uuid).start();
+                new FabricQuestRewardsCommandsPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
                 new FabricQuestRewardsPrompt(uuid).start();
@@ -336,14 +336,14 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
             break;
         case 6:
             if (!plugin.hasLimitedAccess(uuid)) {
-                new QuestRewardsPermissionsListPrompt(uuid).start();
+                new FabricQuestRewardsPermissionsListPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
                 new FabricQuestRewardsPrompt(uuid).start();
             }
             break;
         case 7:
-            new QuestCustomRewardModulePrompt(uuid).start();
+            new FabricQuestCustomRewardModulePrompt(uuid).start();
             break;
         case 8:
             if (hasReward) {
@@ -376,9 +376,9 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         return false;
     }
 
-    public class QuestRewardsMoneyPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRewardsMoneyPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestRewardsMoneyPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRewardsMoneyPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -421,7 +421,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("inputPosNum")));
                         }
-                        new QuestRewardsMoneyPrompt(uuid).start();
+                        new FabricQuestRewardsMoneyPrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
@@ -429,7 +429,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                 .replace("<input>", input)));
                     }
-                    new QuestRewardsMoneyPrompt(uuid).start();
+                    new FabricQuestRewardsMoneyPrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -441,9 +441,9 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestRewardsQuestPointsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRewardsQuestPointsPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestRewardsQuestPointsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRewardsQuestPointsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -481,7 +481,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("inputPosNum")));
                         }
-                        new QuestRewardsQuestPointsPrompt(uuid).start();
+                        new FabricQuestRewardsQuestPointsPrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
@@ -489,7 +489,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                 .replace("<input>", input)));
                     }
-                    new QuestRewardsQuestPointsPrompt(uuid).start();
+                    new FabricQuestRewardsQuestPointsPrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -501,9 +501,9 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestRewardsItemListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestRewardsItemListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestRewardsItemListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRewardsItemListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -613,26 +613,26 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, QuestRewardsItemListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricQuestRewardsItemListPrompt.this).start();
                 break;
             case 2:
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("rewItemsCleared")));
                 SessionData.set(uuid, Key.REW_ITEMS, null);
-                new QuestRewardsItemListPrompt(uuid).start();
+                new FabricQuestRewardsItemListPrompt(uuid).start();
                 break;
             case 3:
                 new FabricQuestRewardsPrompt(uuid).start();
                 break;
             default:
-                new QuestRewardsItemListPrompt(uuid).start();
+                new FabricQuestRewardsItemListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class QuestRewardsExperiencePrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRewardsExperiencePrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestRewardsExperiencePrompt(final @NotNull UUID uuid) {
+        public FabricQuestRewardsExperiencePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -670,7 +670,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("inputPosNum")));
                         }
-                        new QuestRewardsExperiencePrompt(uuid).start();
+                        new FabricQuestRewardsExperiencePrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
@@ -678,7 +678,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                 .replace("<input>", input)));
                     }
-                    new QuestRewardsExperiencePrompt(uuid).start();
+                    new FabricQuestRewardsExperiencePrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -690,9 +690,9 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestRewardsCommandsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRewardsCommandsPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestRewardsCommandsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRewardsCommandsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -760,9 +760,9 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestRewardsPermissionsListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestRewardsPermissionsListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestRewardsPermissionsListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRewardsPermissionsListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -885,16 +885,16 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new QuestPermissionsPrompt(uuid).start();
+                new FabricQuestPermissionsPrompt(uuid).start();
                 break;
             case 2:
-                new QuestPermissionsWorldsPrompt(uuid).start();
+                new FabricQuestPermissionsWorldsPrompt(uuid).start();
                 break;
             case 3:
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("rewPermissionsCleared")));
                 SessionData.set(uuid, Key.REW_PERMISSION, null);
                 SessionData.set(uuid, Key.REW_PERMISSION_WORLDS, null);
-                new QuestRewardsPermissionsListPrompt(uuid).start();
+                new FabricQuestRewardsPermissionsListPrompt(uuid).start();
                 break;
             case 4:
                 new FabricQuestRewardsPrompt(uuid).start();
@@ -907,9 +907,9 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         
     }
 
-    public class QuestPermissionsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestPermissionsPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestPermissionsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestPermissionsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -973,13 +973,13 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.REW_PERMISSION, null);
             }
-            new QuestRewardsPermissionsListPrompt(uuid).start();
+            new FabricQuestRewardsPermissionsListPrompt(uuid).start();
         }
     }
     
-    public class QuestPermissionsWorldsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestPermissionsWorldsPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestPermissionsWorldsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestPermissionsWorldsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1015,13 +1015,13 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.REW_PERMISSION_WORLDS, null);
             }
-            new QuestRewardsPermissionsListPrompt(uuid).start();
+            new FabricQuestRewardsPermissionsListPrompt(uuid).start();
         }
     }
 
-    public class QuestCustomRewardModulePrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestCustomRewardModulePrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestCustomRewardModulePrompt(final @NotNull UUID uuid) {
+        public FabricQuestCustomRewardModulePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1103,7 +1103,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                     }
                 }
                 if (found != null) {
-                    new QuestCustomRewardsPrompt(found, uuid).start();
+                    new FabricQuestCustomRewardsPrompt(found, uuid).start();
                     return;
                 }
             } else if (input != null && input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
@@ -1118,15 +1118,15 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                 return;
             }
             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("rewCustomNotFound")));
-            new QuestCustomRewardModulePrompt(uuid).start();
+            new FabricQuestCustomRewardModulePrompt(uuid).start();
         }
     }
 
-    public class QuestCustomRewardsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestCustomRewardsPrompt extends FabricQuestsEditorStringPrompt {
 
         private final String moduleName;
         
-        public QuestCustomRewardsPrompt(final String moduleName, final UUID uuid) {
+        public FabricQuestCustomRewardsPrompt(final String moduleName, final UUID uuid) {
             super(uuid);
             this.moduleName = moduleName;
         }
@@ -1221,7 +1221,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                             if (sender != null) {
                                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("rewCustomAlreadyAdded")));
                             }
-                            new QuestCustomRewardsPrompt(moduleName, uuid).start();
+                            new FabricQuestCustomRewardsPrompt(moduleName, uuid).start();
                             return;
                         }
                     } else {
@@ -1234,14 +1234,14 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                     }
                     if (!found.getData().isEmpty()) {
                         SessionData.set(uuid, Key.REW_CUSTOM_DATA_DESCRIPTIONS, found.getDescriptions());
-                        new QuestRewardCustomDataListPrompt(uuid).start();
+                        new FabricQuestRewardCustomDataListPrompt(uuid).start();
                         return;
                     }
                 } else {
                     if (sender != null) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("rewCustomNotFound")));
                     }
-                    new QuestCustomRewardsPrompt(moduleName, uuid).start();
+                    new FabricQuestCustomRewardsPrompt(moduleName, uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -1256,9 +1256,9 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    private class QuestRewardCustomDataListPrompt extends FabricQuestsEditorStringPrompt {
+    private class FabricQuestRewardCustomDataListPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestRewardCustomDataListPrompt(final UUID uuid) {
+        public FabricQuestRewardCustomDataListPrompt(final UUID uuid) {
             super(uuid);
         }
 
@@ -1316,11 +1316,11 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                 try {
                     numInput = Integer.parseInt(input);
                 } catch (final NumberFormatException nfe) {
-                    new QuestRewardCustomDataListPrompt(uuid).start();
+                    new FabricQuestRewardCustomDataListPrompt(uuid).start();
                     return;
                 }
                 if (numInput < 1 || numInput > dataMap.size() + 1) {
-                    new QuestRewardCustomDataListPrompt(uuid).start();
+                    new FabricQuestRewardCustomDataListPrompt(uuid).start();
                     return;
                 }
                 if (numInput < dataMap.size() + 1) {
@@ -1328,11 +1328,11 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                     Collections.sort(dataMapKeys);
                     final String selectedKey = dataMapKeys.get(numInput - 1);
                     SessionData.set(uuid, Key.REW_CUSTOM_DATA_TEMP, selectedKey);
-                    new QuestRewardCustomDataPrompt(uuid).start();
+                    new FabricQuestRewardCustomDataPrompt(uuid).start();
                     return;
                 } else {
                     if (dataMap.containsValue(null)) {
-                        new QuestRewardCustomDataListPrompt(uuid).start();
+                        new FabricQuestRewardCustomDataListPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.REW_CUSTOM_DATA_DESCRIPTIONS, null);
@@ -1343,9 +1343,9 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    private class QuestRewardCustomDataPrompt extends FabricQuestsEditorStringPrompt {
+    private class FabricQuestRewardCustomDataPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestRewardCustomDataPrompt(final UUID uuid) {
+        public FabricQuestRewardCustomDataPrompt(final UUID uuid) {
             super(uuid);
         }
 
@@ -1387,7 +1387,7 @@ public class FabricQuestRewardsPrompt extends FabricQuestsEditorIntegerPrompt {
                 dataMap.put((String) SessionData.get(uuid, Key.REW_CUSTOM_DATA_TEMP), input);
                 SessionData.set(uuid, Key.REW_CUSTOM_DATA_TEMP, null);
             }
-            new QuestRewardCustomDataListPrompt(uuid).start();
+            new FabricQuestRewardCustomDataListPrompt(uuid).start();
         }
     }
 }

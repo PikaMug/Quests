@@ -130,7 +130,7 @@ public class FabricActionTimerPrompt extends FabricActionsEditorIntegerPrompt {
     public void acceptInput(final Number input) {
         switch (input.intValue()) {
         case 1:
-            new ActionTimerFailPrompt(uuid).start();
+            new FabricActionTimerFailPrompt(uuid).start();
             break;
         case 2:
             final Boolean b = (Boolean) SessionData.get(uuid, Key.A_CANCEL_TIMER);
@@ -150,9 +150,9 @@ public class FabricActionTimerPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionTimerFailPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionTimerFailPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionTimerFailPrompt(final @NotNull UUID uuid) {
+        public FabricActionTimerFailPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -191,7 +191,7 @@ public class FabricActionTimerPrompt extends FabricActionsEditorIntegerPrompt {
             } catch (final NumberFormatException e) {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                         + FabricLang.get("reqNotANumber").replace("<input>", input)));
-                new ActionTimerFailPrompt(uuid).start();
+                new FabricActionTimerFailPrompt(uuid).start();
                 return;
             }
             new FabricActionTimerPrompt(uuid).start();

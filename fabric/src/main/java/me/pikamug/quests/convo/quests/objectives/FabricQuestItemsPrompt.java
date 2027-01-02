@@ -242,19 +242,19 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
         switch(input.intValue()) {
         case 1:
-            new QuestItemsCraftListPrompt(uuid).start();
+            new FabricQuestItemsCraftListPrompt(uuid).start();
             break;
         case 2:
-            new QuestItemsSmeltListPrompt(uuid).start();
+            new FabricQuestItemsSmeltListPrompt(uuid).start();
             break;
         case 3:
-            new QuestItemsEnchantListPrompt(uuid).start();
+            new FabricQuestItemsEnchantListPrompt(uuid).start();
             break;
         case 4:
-            new QuestItemsBrewListPrompt(uuid).start();
+            new FabricQuestItemsBrewListPrompt(uuid).start();
             break;
         case 5:
-            new QuestItemsConsumeListPrompt(uuid).start();
+            new FabricQuestItemsConsumeListPrompt(uuid).start();
             break;
         case 6:
             try {
@@ -270,9 +270,9 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestItemsCraftListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestItemsCraftListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestItemsCraftListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestItemsCraftListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -383,13 +383,13 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, QuestItemsCraftListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricQuestItemsCraftListPrompt.this).start();
                 break;
             case 2:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("stageEditorObjectiveCleared")));
                 SessionData.set(uuid, pref + Key.S_CRAFT_ITEMS, null);
-                new QuestItemsCraftListPrompt(uuid).start();
+                new FabricQuestItemsCraftListPrompt(uuid).start();
                 break;
             default:
                 new FabricQuestItemsPrompt(stageNum, uuid).start();
@@ -398,9 +398,9 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestItemsSmeltListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestItemsSmeltListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestItemsSmeltListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestItemsSmeltListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -511,13 +511,13 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, QuestItemsSmeltListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricQuestItemsSmeltListPrompt.this).start();
                 break;
             case 2:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("stageEditorObjectiveCleared")));
                 SessionData.set(uuid, pref + Key.S_SMELT_ITEMS, null);
-                new QuestItemsSmeltListPrompt(uuid).start();
+                new FabricQuestItemsSmeltListPrompt(uuid).start();
                 break;
             default:
                 new FabricQuestItemsPrompt(stageNum, uuid).start();
@@ -526,9 +526,9 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestItemsEnchantListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestItemsEnchantListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestItemsEnchantListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestItemsEnchantListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -639,13 +639,13 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, QuestItemsEnchantListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricQuestItemsEnchantListPrompt.this).start();
                 break;
             case 2:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("stageEditorObjectiveCleared")));
                 SessionData.set(uuid, pref + Key.S_ENCHANT_ITEMS, null);
-                new QuestItemsEnchantListPrompt(uuid).start();
+                new FabricQuestItemsEnchantListPrompt(uuid).start();
                 break;
             default:
                 new FabricQuestItemsPrompt(stageNum, uuid).start();
@@ -654,9 +654,9 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestItemsBrewListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestItemsBrewListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestItemsBrewListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestItemsBrewListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -766,13 +766,13 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, QuestItemsBrewListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricQuestItemsBrewListPrompt.this).start();
                 break;
             case 2:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("stageEditorObjectiveCleared")));
                 SessionData.set(uuid, pref + Key.S_BREW_ITEMS, null);
-                new QuestItemsBrewListPrompt(uuid).start();
+                new FabricQuestItemsBrewListPrompt(uuid).start();
                 break;
             default:
                 new FabricQuestItemsPrompt(stageNum, uuid).start();
@@ -781,9 +781,9 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestItemsConsumeListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestItemsConsumeListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestItemsConsumeListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestItemsConsumeListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -894,13 +894,13 @@ public class FabricQuestItemsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, QuestItemsConsumeListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricQuestItemsConsumeListPrompt.this).start();
                 break;
             case 2:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("stageEditorObjectiveCleared")));
                 SessionData.set(uuid, pref + Key.S_CONSUME_ITEMS, null);
-                new QuestItemsConsumeListPrompt(uuid).start();
+                new FabricQuestItemsConsumeListPrompt(uuid).start();
                 break;
             default:
                 new FabricQuestItemsPrompt(stageNum, uuid).start();

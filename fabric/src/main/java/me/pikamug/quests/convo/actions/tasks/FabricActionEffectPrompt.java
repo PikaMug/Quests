@@ -151,7 +151,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
         }
         switch (input.intValue()) {
         case 1:
-            new ActionEffectSoundListPrompt(uuid).start();
+            new FabricActionEffectSoundListPrompt(uuid).start();
             break;
         case 2:
             if (sender != null && sender.isPlayer()) {
@@ -163,7 +163,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                 }
                 plugin.getActionFactory().getSelectedExplosionLocations()
                         .put(uuid, new FabricLocation(sender.level(), BlockPos.ZERO));
-                new ActionEffectExplosionPrompt(uuid).start();
+                new FabricActionEffectExplosionPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));
                 new FabricActionEffectPrompt(uuid).start();
@@ -196,9 +196,9 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
         return id != null ? id.toString() : fallback;
     }
 
-    public class ActionEffectSoundListPrompt extends FabricActionsEditorIntegerPrompt {
+    public class FabricActionEffectSoundListPrompt extends FabricActionsEditorIntegerPrompt {
 
-        public ActionEffectSoundListPrompt(final @NotNull UUID uuid) {
+        public FabricActionEffectSoundListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -302,26 +302,26 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new ActionEffectSoundPrompt(uuid).start();
+                new FabricActionEffectSoundPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.A_EFFECTS) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorMustAddEffects")));
-                    new ActionEffectSoundListPrompt(uuid).start();
+                    new FabricActionEffectSoundListPrompt(uuid).start();
                 } else {
                     if (sender != null && sender.isPlayer()) {
                         final MinecraftServer server = plugin.getServer();
                         if (server == null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("unknownError")));
-                            new ActionEffectSoundListPrompt(uuid).start();
+                            new FabricActionEffectSoundListPrompt(uuid).start();
                             break;
                         }
                         plugin.getActionFactory().getSelectedEffectLocations()
                                 .put(uuid, new FabricLocation(sender.level(), BlockPos.ZERO));
-                        new ActionEffectSoundLocationPrompt(uuid).start();
+                        new FabricActionEffectSoundLocationPrompt(uuid).start();
                     } else {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));
-                        new ActionEffectSoundListPrompt(uuid).start();
+                        new FabricActionEffectSoundListPrompt(uuid).start();
                     }
                 }
                 break;
@@ -329,7 +329,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("eventEditorEffectsCleared")));
                 SessionData.set(uuid, Key.A_EFFECTS, null);
                 SessionData.set(uuid, Key.A_EFFECTS_LOCATIONS, null);
-                new ActionEffectSoundListPrompt(uuid).start();
+                new FabricActionEffectSoundListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -350,19 +350,19 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                     new FabricActionMainPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new ActionEffectSoundListPrompt(uuid).start();
+                    new FabricActionEffectSoundListPrompt(uuid).start();
                 }
                 break;
             default:
-                new ActionEffectSoundListPrompt(uuid).start();
+                new FabricActionEffectSoundListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionEffectSoundPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionEffectSoundPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionEffectSoundPrompt(final @NotNull UUID uuid) {
+        public FabricActionEffectSoundPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -411,7 +411,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                 if (effect == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("eventEditorInvalidEffect").replace("<input>", input)));
-                    new ActionEffectSoundPrompt(uuid).start();
+                    new FabricActionEffectSoundPrompt(uuid).start();
                     return;
                 }
                 final LinkedList<String> effects;
@@ -425,17 +425,17 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, Key.A_EFFECTS, effects);
                 plugin.getActionFactory().getSelectedEffectLocations().remove(uuid);
-                new ActionEffectSoundListPrompt(uuid).start();
+                new FabricActionEffectSoundListPrompt(uuid).start();
             } else {
                 plugin.getActionFactory().getSelectedEffectLocations().remove(uuid);
-                new ActionEffectSoundListPrompt(uuid).start();
+                new FabricActionEffectSoundListPrompt(uuid).start();
             }
         }
     }
 
-    public class ActionEffectSoundLocationPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionEffectSoundLocationPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionEffectSoundLocationPrompt(final @NotNull UUID uuid) {
+        public FabricActionEffectSoundLocationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -483,23 +483,23 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                     }
                     SessionData.set(uuid, Key.A_EFFECTS_LOCATIONS, locations);
                     plugin.getActionFactory().getSelectedEffectLocations().remove(uuid);
-                    new ActionEffectSoundListPrompt(uuid).start();
+                    new FabricActionEffectSoundListPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorSelectBlockFirst")));
-                    new ActionEffectSoundLocationPrompt(uuid).start();
+                    new FabricActionEffectSoundLocationPrompt(uuid).start();
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 plugin.getActionFactory().getSelectedEffectLocations().remove(uuid);
-                new ActionEffectSoundListPrompt(uuid).start();
+                new FabricActionEffectSoundListPrompt(uuid).start();
             } else {
-                new ActionEffectSoundLocationPrompt(uuid).start();
+                new FabricActionEffectSoundLocationPrompt(uuid).start();
             }
         }
     }
 
-    public class ActionEffectExplosionPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionEffectExplosionPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionEffectExplosionPrompt(final @NotNull UUID uuid) {
+        public FabricActionEffectExplosionPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -550,7 +550,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                     new FabricActionMainPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorSelectBlockFirst")));
-                    new ActionEffectExplosionPrompt(uuid).start();
+                    new FabricActionEffectExplosionPrompt(uuid).start();
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.A_EXPLOSIONS, null);
@@ -560,7 +560,7 @@ public class FabricActionEffectPrompt extends FabricActionsEditorIntegerPrompt {
                 plugin.getActionFactory().getSelectedExplosionLocations().remove(uuid);
                 new FabricActionMainPrompt(uuid).start();
             } else {
-                new ActionEffectExplosionPrompt(uuid).start();
+                new FabricActionEffectExplosionPrompt(uuid).start();
             }
         }
     }

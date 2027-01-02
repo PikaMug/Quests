@@ -397,23 +397,23 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         switch (input.intValue()) {
         case 1:
             if (plugin.getDependencies().getVaultEconomy() != null) {
-                new QuestRewardsMoneyPrompt(uuid).start();
+                new BukkitQuestRewardsMoneyPrompt(uuid).start();
             } else {
                 new BukkitQuestRewardsPrompt(uuid).start();
             }
             break;
         case 2:
-            new QuestRewardsQuestPointsPrompt(uuid).start();
+            new BukkitQuestRewardsQuestPointsPrompt(uuid).start();
             break;
         case 3:
-            new QuestRewardsItemListPrompt(uuid).start();
+            new BukkitQuestRewardsItemListPrompt(uuid).start();
             break;
         case 4:
-            new QuestRewardsExperiencePrompt(uuid).start();
+            new BukkitQuestRewardsExperiencePrompt(uuid).start();
             break;
         case 5:
             if (!plugin.hasLimitedAccess(uuid)) {
-                new QuestRewardsCommandsPrompt(uuid).start();
+                new BukkitQuestRewardsCommandsPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
                 new BukkitQuestRewardsPrompt(uuid).start();
@@ -421,7 +421,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 6:
             if (!plugin.hasLimitedAccess(uuid)) {
-                new QuestRewardsPermissionsListPrompt(uuid).start();
+                new BukkitQuestRewardsPermissionsListPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
                 new BukkitQuestRewardsPrompt(uuid).start();
@@ -429,23 +429,23 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 7:
             if (plugin.getDependencies().getMcmmoClassic() != null) {
-                new QuestRewardsMcMMOListPrompt(uuid).start();
+                new BukkitQuestRewardsMcMMOListPrompt(uuid).start();
             } else {
                 new BukkitQuestRewardsPrompt(uuid).start();
             }
             break;
         case 8:
             if (plugin.getDependencies().getHeroes() != null) {
-                new QuestRewardsHeroesListPrompt(uuid).start();
+                new BukkitQuestRewardsHeroesListPrompt(uuid).start();
             } else {
                 new BukkitQuestRewardsPrompt(uuid).start();
             }
             break;
         case 9:
-            new QuestRewardsPartiesExperiencePrompt(uuid).start();
+            new BukkitQuestRewardsPartiesExperiencePrompt(uuid).start();
             break;
         case 10:
-            new QuestCustomRewardModulePrompt(uuid).start();
+            new BukkitQuestCustomRewardModulePrompt(uuid).start();
             break;
         case 11:
             if (hasReward) {
@@ -482,9 +482,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         return false;
     }
 
-    public class QuestRewardsMoneyPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestRewardsMoneyPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestRewardsMoneyPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsMoneyPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -524,13 +524,13 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         SessionData.set(uuid, Key.REW_MONEY, i);
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("inputPosNum"));
-                        new QuestRewardsMoneyPrompt(uuid).start();
+                        new BukkitQuestRewardsMoneyPrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                             .replace("<input>", input));
-                    new QuestRewardsMoneyPrompt(uuid).start();
+                    new BukkitQuestRewardsMoneyPrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
@@ -542,9 +542,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestRewardsQuestPointsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestRewardsQuestPointsPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestRewardsQuestPointsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsQuestPointsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -580,13 +580,13 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         SessionData.set(uuid, Key.REW_QUEST_POINTS, i);
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("inputPosNum"));
-                        new QuestRewardsQuestPointsPrompt(uuid).start();
+                        new BukkitQuestRewardsQuestPointsPrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                             .replace("<input>", input));
-                    new QuestRewardsQuestPointsPrompt(uuid).start();
+                    new BukkitQuestRewardsQuestPointsPrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
@@ -598,9 +598,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestRewardsItemListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestRewardsItemListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestRewardsItemListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsItemListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -710,26 +710,26 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, QuestRewardsItemListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitQuestRewardsItemListPrompt.this).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("rewItemsCleared"));
                 SessionData.set(uuid, Key.REW_ITEMS, null);
-                new QuestRewardsItemListPrompt(uuid).start();
+                new BukkitQuestRewardsItemListPrompt(uuid).start();
                 break;
             case 3:
                 new BukkitQuestRewardsPrompt(uuid).start();
                 break;
             default:
-                new QuestRewardsItemListPrompt(uuid).start();
+                new BukkitQuestRewardsItemListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class QuestRewardsExperiencePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestRewardsExperiencePrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestRewardsExperiencePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsExperiencePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -765,13 +765,13 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         SessionData.set(uuid, Key.REW_EXP, i);
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("inputPosNum"));
-                        new QuestRewardsExperiencePrompt(uuid).start();
+                        new BukkitQuestRewardsExperiencePrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                             .replace("<input>", input));
-                    new QuestRewardsExperiencePrompt(uuid).start();
+                    new BukkitQuestRewardsExperiencePrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
@@ -783,9 +783,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestRewardsCommandsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestRewardsCommandsPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestRewardsCommandsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsCommandsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -851,9 +851,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestRewardsPermissionsListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestRewardsPermissionsListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestRewardsPermissionsListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsPermissionsListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -976,16 +976,16 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new QuestPermissionsPrompt(uuid).start();
+                new BukkitQuestPermissionsPrompt(uuid).start();
                 break;
             case 2:
-                new QuestPermissionsWorldsPrompt(uuid).start();
+                new BukkitQuestPermissionsWorldsPrompt(uuid).start();
                 break;
             case 3:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("rewPermissionsCleared"));
                 SessionData.set(uuid, Key.REW_PERMISSION, null);
                 SessionData.set(uuid, Key.REW_PERMISSION_WORLDS, null);
-                new QuestRewardsPermissionsListPrompt(uuid).start();
+                new BukkitQuestRewardsPermissionsListPrompt(uuid).start();
                 break;
             case 4:
                 new BukkitQuestRewardsPrompt(uuid).start();
@@ -998,9 +998,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         
     }
 
-    public class QuestPermissionsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestPermissionsPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestPermissionsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestPermissionsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1065,13 +1065,13 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.REW_PERMISSION, null);
             }
-            new QuestRewardsPermissionsListPrompt(uuid).start();
+            new BukkitQuestRewardsPermissionsListPrompt(uuid).start();
         }
     }
     
-    public class QuestPermissionsWorldsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestPermissionsWorldsPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestPermissionsWorldsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestPermissionsWorldsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1107,7 +1107,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (!w.equals("null") && plugin.getServer().getWorld(w) == null) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorInvalidWorld")
                                 .replace("<input>", w));
-                        new QuestPermissionsWorldsPrompt(uuid).start();
+                        new BukkitQuestPermissionsWorldsPrompt(uuid).start();
                         return;
                     }
                 }
@@ -1115,13 +1115,13 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.REW_PERMISSION_WORLDS, null);
             }
-            new QuestRewardsPermissionsListPrompt(uuid).start();
+            new BukkitQuestRewardsPermissionsListPrompt(uuid).start();
         }
     }
 
-    public class QuestRewardsMcMMOListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestRewardsMcMMOListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestRewardsMcMMOListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsMcMMOListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -1230,21 +1230,21 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestMcMMOSkillsPrompt(uuid).start();
+                new BukkitQuestMcMMOSkillsPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.REW_MCMMO_SKILLS) == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("rewSetMcMMOSkillsFirst"));
-                    new QuestRewardsMcMMOListPrompt(uuid).start();
+                    new BukkitQuestRewardsMcMMOListPrompt(uuid).start();
                 } else {
-                    new QuestMcMMOAmountsPrompt(uuid).start();
+                    new BukkitQuestMcMMOAmountsPrompt(uuid).start();
                 }
                 break;
             case 3:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("rewMcMMOCleared"));
                 SessionData.set(uuid, Key.REW_MCMMO_SKILLS, null);
                 SessionData.set(uuid, Key.REW_MCMMO_AMOUNTS, null);
-                new QuestRewardsMcMMOListPrompt(uuid).start();
+                new BukkitQuestRewardsMcMMOListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -1265,19 +1265,19 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     new BukkitQuestRewardsPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new QuestRewardsMcMMOListPrompt(uuid).start();
+                    new BukkitQuestRewardsMcMMOListPrompt(uuid).start();
                 }
                 break;
             default:
-                new QuestRewardsMcMMOListPrompt(uuid).start();
+                new BukkitQuestRewardsMcMMOListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class QuestMcMMOSkillsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestMcMMOSkillsPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestMcMMOSkillsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestMcMMOSkillsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1324,26 +1324,26 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                             skills.add(BukkitMiscUtil.getCapitalized(s));
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("listDuplicate"));
-                            new QuestMcMMOSkillsPrompt(uuid).start();
+                            new BukkitQuestMcMMOSkillsPrompt(uuid).start();
                             break;
                         }
                     } else {
                         String text = BukkitLang.get("reqMcMMOError");
                         text = text.replace("<input>", s);
                         sender.sendMessage(ChatColor.RED + text);
-                        new QuestMcMMOSkillsPrompt(uuid).start();
+                        new BukkitQuestMcMMOSkillsPrompt(uuid).start();
                         break;
                     }
                 }
                 SessionData.set(uuid, Key.REW_MCMMO_SKILLS, skills);
             }
-            new QuestRewardsMcMMOListPrompt(uuid).start();
+            new BukkitQuestRewardsMcMMOListPrompt(uuid).start();
         }
     }
 
-    public class QuestMcMMOAmountsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestMcMMOAmountsPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestMcMMOAmountsPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestMcMMOAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1382,19 +1382,19 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         String text = BukkitLang.get("reqNotANumber");
                         text = text.replace("<input>", s);
                         sender.sendMessage(ChatColor.RED + text);
-                        new QuestMcMMOAmountsPrompt(uuid).start();
+                        new BukkitQuestMcMMOAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, Key.REW_MCMMO_AMOUNTS, amounts);
             }
-            new QuestRewardsMcMMOListPrompt(uuid).start();
+            new BukkitQuestRewardsMcMMOListPrompt(uuid).start();
         }
     }
 
-    public class QuestRewardsHeroesListPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestRewardsHeroesListPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestRewardsHeroesListPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsHeroesListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -1503,21 +1503,21 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestHeroesClassesPrompt(uuid).start();
+                new BukkitQuestHeroesClassesPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.REW_HEROES_CLASSES) == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("rewSetHeroesClassesFirst"));
-                    new QuestRewardsHeroesListPrompt(uuid).start();
+                    new BukkitQuestRewardsHeroesListPrompt(uuid).start();
                 } else {
-                    new QuestHeroesExperiencePrompt(uuid).start();
+                    new BukkitQuestHeroesExperiencePrompt(uuid).start();
                 }
                 break;
             case 3:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("rewHeroesCleared"));
                 SessionData.set(uuid, Key.REW_HEROES_CLASSES, null);
                 SessionData.set(uuid, Key.REW_HEROES_AMOUNTS, null);
-                new QuestRewardsHeroesListPrompt(uuid).start();
+                new BukkitQuestRewardsHeroesListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -1538,19 +1538,19 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     new BukkitQuestRewardsPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("rewHeroesListsNotSameSize"));
-                    new QuestRewardsHeroesListPrompt(uuid).start();
+                    new BukkitQuestRewardsHeroesListPrompt(uuid).start();
                 }
                 break;
             default:
-                new QuestRewardsHeroesListPrompt(uuid).start();
+                new BukkitQuestRewardsHeroesListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class QuestHeroesClassesPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestHeroesClassesPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestHeroesClassesPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestHeroesClassesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1605,7 +1605,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         String text = BukkitLang.get("rewHeroesInvalidClass");
                         text = text.replace("<input>", s);
                         sender.sendMessage(ChatColor.RED + text);
-                        new QuestHeroesClassesPrompt(uuid).start();
+                        new BukkitQuestHeroesClassesPrompt(uuid).start();
                         return;
                     } else {
                         classes.add(hc.getName());
@@ -1613,13 +1613,13 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, Key.REW_HEROES_CLASSES, classes);
             }
-            new QuestRewardsHeroesListPrompt(uuid).start();
+            new BukkitQuestRewardsHeroesListPrompt(uuid).start();
         }
     }
 
-    public class QuestHeroesExperiencePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestHeroesExperiencePrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestHeroesExperiencePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestHeroesExperiencePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1661,19 +1661,19 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         String text = BukkitLang.get("reqNotANumber");
                         text = text.replace("<input>", s);
                         sender.sendMessage(ChatColor.RED + text);
-                        new QuestHeroesExperiencePrompt(uuid).start();
+                        new BukkitQuestHeroesExperiencePrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, Key.REW_HEROES_AMOUNTS, amounts);
             }
-            new QuestRewardsHeroesListPrompt(uuid).start();
+            new BukkitQuestRewardsHeroesListPrompt(uuid).start();
         }
     }
     
-    public class QuestRewardsPartiesExperiencePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestRewardsPartiesExperiencePrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestRewardsPartiesExperiencePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRewardsPartiesExperiencePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -1709,13 +1709,13 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         SessionData.set(uuid, Key.REW_PARTIES_EXPERIENCE, i);
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("inputPosNum"));
-                        new QuestRewardsPartiesExperiencePrompt(uuid).start();
+                        new BukkitQuestRewardsPartiesExperiencePrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                             .replace("<input>", input));
-                    new QuestRewardsPartiesExperiencePrompt(uuid).start();
+                    new BukkitQuestRewardsPartiesExperiencePrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
@@ -1727,9 +1727,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestCustomRewardModulePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestCustomRewardModulePrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestCustomRewardModulePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestCustomRewardModulePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1814,7 +1814,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     }
                 }
                 if (found != null) {
-                    new QuestCustomRewardsPrompt(found, uuid).start();
+                    new BukkitQuestCustomRewardsPrompt(found, uuid).start();
                     return;
                 }
             } else if (input != null && input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
@@ -1829,15 +1829,15 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                 return;
             }
             sender.sendMessage(ChatColor.RED + BukkitLang.get("rewCustomNotFound"));
-            new QuestCustomRewardModulePrompt(uuid).start();
+            new BukkitQuestCustomRewardModulePrompt(uuid).start();
         }
     }
 
-    public class QuestCustomRewardsPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestCustomRewardsPrompt extends BukkitQuestsEditorStringPrompt {
 
         private final String moduleName;
         
-        public QuestCustomRewardsPrompt(final String moduleName, final UUID uuid) {
+        public BukkitQuestCustomRewardsPrompt(final String moduleName, final UUID uuid) {
             super(uuid);
             this.moduleName = moduleName;
         }
@@ -1936,7 +1936,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                         } else {
                             // Already added, so inform user
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("rewCustomAlreadyAdded"));
-                            new QuestCustomRewardsPrompt(moduleName, uuid).start();
+                            new BukkitQuestCustomRewardsPrompt(moduleName, uuid).start();
                             return;
                         }
                     } else {
@@ -1951,12 +1951,12 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     // Send user to the custom data prompt if there is any needed
                     if (!found.getData().isEmpty()) {
                         SessionData.set(uuid, Key.REW_CUSTOM_DATA_DESCRIPTIONS, found.getDescriptions());
-                        new QuestRewardCustomDataListPrompt(uuid).start();
+                        new BukkitQuestRewardCustomDataListPrompt(uuid).start();
                         return;
                     }
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("rewCustomNotFound"));
-                    new QuestCustomRewardsPrompt(moduleName, uuid).start();
+                    new BukkitQuestCustomRewardsPrompt(moduleName, uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
@@ -1969,9 +1969,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    private class QuestRewardCustomDataListPrompt extends BukkitQuestsEditorStringPrompt {
+    private class BukkitQuestRewardCustomDataListPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestRewardCustomDataListPrompt(final UUID uuid) {
+        public BukkitQuestRewardCustomDataListPrompt(final UUID uuid) {
             super(uuid);
         }
 
@@ -2029,11 +2029,11 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                 try {
                     numInput = Integer.parseInt(input);
                 } catch (final NumberFormatException nfe) {
-                    new QuestRewardCustomDataListPrompt(uuid).start();
+                    new BukkitQuestRewardCustomDataListPrompt(uuid).start();
                     return;
                 }
                 if (numInput < 1 || numInput > dataMap.size() + 1) {
-                    new QuestRewardCustomDataListPrompt(uuid).start();
+                    new BukkitQuestRewardCustomDataListPrompt(uuid).start();
                     return;
                 }
                 if (numInput < dataMap.size() + 1) {
@@ -2041,11 +2041,11 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     Collections.sort(dataMapKeys);
                     final String selectedKey = dataMapKeys.get(numInput - 1);
                     SessionData.set(uuid, Key.REW_CUSTOM_DATA_TEMP, selectedKey);
-                    new QuestRewardCustomDataPrompt(uuid).start();
+                    new BukkitQuestRewardCustomDataPrompt(uuid).start();
                     return;
                 } else {
                     if (dataMap.containsValue(null)) {
-                        new QuestRewardCustomDataListPrompt(uuid).start();
+                        new BukkitQuestRewardCustomDataListPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.REW_CUSTOM_DATA_DESCRIPTIONS, null);
@@ -2056,9 +2056,9 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    private class QuestRewardCustomDataPrompt extends BukkitQuestsEditorStringPrompt {
+    private class BukkitQuestRewardCustomDataPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestRewardCustomDataPrompt(final UUID uuid) {
+        public BukkitQuestRewardCustomDataPrompt(final UUID uuid) {
             super(uuid);
         }
 
@@ -2100,7 +2100,7 @@ public class BukkitQuestRewardsPrompt extends BukkitQuestsEditorIntegerPrompt {
                 dataMap.put((String) SessionData.get(uuid, Key.REW_CUSTOM_DATA_TEMP), input);
                 SessionData.set(uuid, Key.REW_CUSTOM_DATA_TEMP, null);
             }
-            new QuestRewardCustomDataListPrompt(uuid).start();
+            new BukkitQuestRewardCustomDataListPrompt(uuid).start();
         }
     }
 }

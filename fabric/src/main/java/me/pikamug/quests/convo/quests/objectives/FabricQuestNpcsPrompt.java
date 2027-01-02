@@ -192,7 +192,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
         switch(input.intValue()) {
         case 1:
             if (plugin.getDependencies().hasAnyNpcDependencies()) {
-                new QuestNpcsDeliveryListPrompt(uuid).start();
+                new FabricQuestNpcsDeliveryListPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.RED + FabricLang.get("stageEditorNoCitizens")));
@@ -201,7 +201,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             break;
         case 2:
             if (plugin.getDependencies().hasAnyNpcDependencies()) {
-                new QuestNpcsIdsToTalkToPrompt(uuid).start();
+                new FabricQuestNpcsIdsToTalkToPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.RED + FabricLang.get("stageEditorNoCitizens")));
@@ -210,7 +210,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             break;
         case 3:
             if (plugin.getDependencies().hasAnyNpcDependencies()) {
-                new QuestNpcsKillListPrompt(uuid).start();
+                new FabricQuestNpcsKillListPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.RED + FabricLang.get("stageEditorNoCitizens")));
@@ -232,9 +232,9 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestNpcsDeliveryListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestNpcsDeliveryListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestNpcsDeliveryListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestNpcsDeliveryListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -384,13 +384,13 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, QuestNpcsDeliveryListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricQuestNpcsDeliveryListPrompt.this).start();
                 break;
             case 2:
-                new QuestNpcDeliveryNpcsPrompt(uuid).start();
+                new FabricQuestNpcDeliveryNpcsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestNpcDeliveryMessagesPrompt(uuid).start();
+                new FabricQuestNpcDeliveryMessagesPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -398,7 +398,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                 SessionData.set(uuid, pref + Key.S_DELIVERY_ITEMS, null);
                 SessionData.set(uuid, pref + Key.S_DELIVERY_NPCS, null);
                 SessionData.set(uuid, pref + Key.S_DELIVERY_MESSAGES, null);
-                new QuestNpcsDeliveryListPrompt(uuid).start();
+                new FabricQuestNpcsDeliveryListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -419,14 +419,14 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                     if (SessionData.get(uuid, pref + Key.S_DELIVERY_MESSAGES) == null && one != 0) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNoDeliveryMessage")));
-                        new QuestNpcsDeliveryListPrompt(uuid).start();
+                        new FabricQuestNpcsDeliveryListPrompt(uuid).start();
                     } else {
                         new FabricQuestNpcsPrompt(stageNum, uuid).start();
                     }
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestNpcsDeliveryListPrompt(uuid).start();
+                    new FabricQuestNpcsDeliveryListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -436,9 +436,9 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestNpcDeliveryNpcsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestNpcDeliveryNpcsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestNpcDeliveryNpcsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestNpcDeliveryNpcsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -491,13 +491,13 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("stageEditorInvalidNPC")
                                             .replace("<input>", s)));
-                            new QuestNpcDeliveryNpcsPrompt(uuid).start();
+                            new FabricQuestNpcDeliveryNpcsPrompt(uuid).start();
                         }
                     } catch (final IllegalArgumentException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfUniqueIds")
                                         .replace("<data>", input)));
-                        new QuestNpcDeliveryNpcsPrompt(uuid).start();
+                        new FabricQuestNpcDeliveryNpcsPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_DELIVERY_NPCS, npcs);
@@ -520,13 +520,13 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                 selectingNpcs.remove(uuid);
                 plugin.getQuestFactory().setSelectingNpcs(selectingNpcs);
             }
-            new QuestNpcsDeliveryListPrompt(uuid).start();
+            new FabricQuestNpcsDeliveryListPrompt(uuid).start();
         }
     }
 
-    public class QuestNpcDeliveryMessagesPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestNpcDeliveryMessagesPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestNpcDeliveryMessagesPrompt(final @NotNull UUID uuid) {
+        public FabricQuestNpcDeliveryMessagesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -560,13 +560,13 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                 final LinkedList<String> messages = new LinkedList<>(Arrays.asList(args));
                 SessionData.set(uuid, pref + Key.S_DELIVERY_MESSAGES, messages);
             }
-            new QuestNpcsDeliveryListPrompt(uuid).start();
+            new FabricQuestNpcsDeliveryListPrompt(uuid).start();
         }
     }
 
-    public class QuestNpcsIdsToTalkToPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestNpcsIdsToTalkToPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestNpcsIdsToTalkToPrompt(final @NotNull UUID uuid) {
+        public FabricQuestNpcsIdsToTalkToPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -621,13 +621,13 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("stageEditorInvalidNPC")
                                             .replace("<input>", s)));
-                            new QuestNpcsIdsToTalkToPrompt(uuid).start();
+                            new FabricQuestNpcsIdsToTalkToPrompt(uuid).start();
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfUniqueIds")
                                         .replace("<data>", s)));
-                        new QuestNpcsIdsToTalkToPrompt(uuid).start();
+                        new FabricQuestNpcsIdsToTalkToPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_TALK_TO, npcs);
@@ -643,9 +643,9 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestNpcsKillListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestNpcsKillListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestNpcsKillListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestNpcsKillListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -762,17 +762,17 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestNpcIdsToKillPrompt(uuid).start();
+                new FabricQuestNpcIdsToKillPrompt(uuid).start();
                 break;
             case 2:
-                new QuestNpcAmountsToKillPrompt(uuid).start();
+                new FabricQuestNpcAmountsToKillPrompt(uuid).start();
                 break;
             case 3:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("stageEditorObjectiveCleared")));
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_KILL, null);
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_KILL_AMOUNTS, null);
-                new QuestNpcsKillListPrompt(uuid).start();
+                new FabricQuestNpcsKillListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -795,7 +795,7 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestNpcsKillListPrompt(uuid).start();
+                    new FabricQuestNpcsKillListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -805,9 +805,9 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestNpcIdsToKillPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestNpcIdsToKillPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestNpcIdsToKillPrompt(final @NotNull UUID uuid) {
+        public FabricQuestNpcIdsToKillPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -861,13 +861,13 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("stageEditorInvalidNPC")
                                             .replace("<input>", s)));
-                            new QuestNpcIdsToKillPrompt(uuid).start();
+                            new FabricQuestNpcIdsToKillPrompt(uuid).start();
                         }
                     } catch (final IllegalArgumentException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfUniqueIds")
                                         .replace("<data>", s)));
-                        new QuestNpcIdsToKillPrompt(uuid).start();
+                        new FabricQuestNpcIdsToKillPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_KILL, npcs);
@@ -888,13 +888,13 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
             final Collection<UUID> selectingNpcs = plugin.getQuestFactory().getSelectingNpcs();
             selectingNpcs.remove(uuid);
             plugin.getQuestFactory().setSelectingNpcs(selectingNpcs);
-            new QuestNpcsKillListPrompt(uuid).start();
+            new FabricQuestNpcsKillListPrompt(uuid).start();
         }
     }
 
-    public class QuestNpcAmountsToKillPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestNpcAmountsToKillPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestNpcAmountsToKillPrompt(final @NotNull UUID uuid) {
+        public FabricQuestNpcAmountsToKillPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -937,18 +937,18 @@ public class FabricQuestNpcsPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum")
                                             .replace("<number>", "1")));
-                            new QuestNpcAmountsToKillPrompt(uuid).start();
+                            new FabricQuestNpcAmountsToKillPrompt(uuid).start();
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfUniqueIds")
                                         .replace("<data>", s)));
-                        new QuestNpcAmountsToKillPrompt(uuid).start();
+                        new FabricQuestNpcAmountsToKillPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_NPCS_TO_KILL_AMOUNTS, amounts);
             }
-            new QuestNpcsKillListPrompt(uuid).start();
+            new FabricQuestNpcsKillListPrompt(uuid).start();
         }
     }
 }

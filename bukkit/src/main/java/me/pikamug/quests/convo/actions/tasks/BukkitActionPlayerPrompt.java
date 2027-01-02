@@ -241,22 +241,22 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
         }
         switch (input.intValue()) {
         case 1:
-            new ActionPlayerMessagePrompt(uuid).start();
+            new BukkitActionPlayerMessagePrompt(uuid).start();
             break;
         case 2:
-            new ActionPlayerItemListPrompt(uuid).start();
+            new BukkitActionPlayerItemListPrompt(uuid).start();
             break;
         case 3:
-            new ActionPlayerPotionListPrompt(uuid).start();
+            new BukkitActionPlayerPotionListPrompt(uuid).start();
             break;
         case 4:
-            new ActionPlayerHungerPrompt(uuid).start();
+            new BukkitActionPlayerHungerPrompt(uuid).start();
             break;
         case 5:
-            new ActionPlayerSaturationPrompt(uuid).start();
+            new BukkitActionPlayerSaturationPrompt(uuid).start();
             break;
         case 6:
-            new ActionPlayerHealthPrompt(uuid).start();
+            new BukkitActionPlayerHealthPrompt(uuid).start();
             break;
         case 7:
             if (sender instanceof Player) {
@@ -269,7 +269,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                 }
                 selectedTeleportLocations.put(uuid, Bukkit.getWorlds().get(0).getBlockAt(0,0,0));
                 plugin.getActionFactory().setSelectedTeleportLocations(selectedTeleportLocations);
-                new ActionPlayerTeleportPrompt(uuid).start();
+                new BukkitActionPlayerTeleportPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("consoleError"));
                 new BukkitActionPlayerPrompt(uuid).start();
@@ -277,7 +277,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
             break;
         case 8:
             if (!plugin.hasLimitedAccess(uuid)) {
-                new ActionPlayerCommandsPrompt(uuid).start();
+                new BukkitActionPlayerCommandsPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
                 new BukkitActionPlayerPrompt(uuid).start();
@@ -301,9 +301,9 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
     
-    public class ActionPlayerMessagePrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerMessagePrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerMessagePrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerMessagePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -340,9 +340,9 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionPlayerItemListPrompt extends BukkitActionsEditorIntegerPrompt {
+    public class BukkitActionPlayerItemListPrompt extends BukkitActionsEditorIntegerPrompt {
 
-        public ActionPlayerItemListPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerItemListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -450,26 +450,26 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, ActionPlayerItemListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitActionPlayerItemListPrompt.this).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("eventEditorItemsCleared"));
                 SessionData.set(uuid, Key.A_ITEMS, null);
-                new ActionPlayerItemListPrompt(uuid).start();
+                new BukkitActionPlayerItemListPrompt(uuid).start();
                 break;
             case 3:
                 new BukkitActionMainPrompt(uuid).start();
                 break;
             default:
-                new ActionPlayerItemListPrompt(uuid).start();
+                new BukkitActionPlayerItemListPrompt(uuid).start();
                 break;
             }
         }
     }
     
-    public class ActionPlayerPotionListPrompt extends BukkitActionsEditorIntegerPrompt {
+    public class BukkitActionPlayerPotionListPrompt extends BukkitActionsEditorIntegerPrompt {
 
-        public ActionPlayerPotionListPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerPotionListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -590,27 +590,27 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new ActionPlayerPotionTypesPrompt(uuid).start();
+                new BukkitActionPlayerPotionTypesPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.A_POTION_TYPES) == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorMustSetPotionTypesFirst"));
-                    new ActionPlayerPotionListPrompt(uuid).start();
+                    new BukkitActionPlayerPotionListPrompt(uuid).start();
                 } else {
-                    new ActionPlayerPotionDurationsPrompt(uuid).start();
+                    new BukkitActionPlayerPotionDurationsPrompt(uuid).start();
                 }
                 break;
             case 3:
                 if (SessionData.get(uuid, Key.A_POTION_TYPES) == null) {
                     sender.sendMessage(ChatColor.RED
                             + BukkitLang.get("eventEditorMustSetPotionTypesAndDurationsFirst"));
-                    new ActionPlayerPotionListPrompt(uuid).start();
+                    new BukkitActionPlayerPotionListPrompt(uuid).start();
                 } else if (SessionData.get(uuid, Key.A_POTION_DURATIONS) == null) {
                     sender.sendMessage(ChatColor.RED
                             + BukkitLang.get("eventEditorMustSetPotionDurationsFirst"));
-                    new ActionPlayerPotionListPrompt(uuid).start();
+                    new BukkitActionPlayerPotionListPrompt(uuid).start();
                 } else {
-                    new ActionPlayerPotionMagnitudesPrompt(uuid).start();
+                    new BukkitActionPlayerPotionMagnitudesPrompt(uuid).start();
                 }
                 break;
             case 4:
@@ -618,7 +618,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                 SessionData.set(uuid, Key.A_POTION_TYPES, null);
                 SessionData.set(uuid, Key.A_POTION_DURATIONS, null);
                 SessionData.set(uuid, Key.A_POTION_STRENGTH, null);
-                new ActionPlayerPotionListPrompt(uuid).start();
+                new BukkitActionPlayerPotionListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -646,19 +646,19 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                     new BukkitActionMainPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorListSizeMismatch"));
-                    new ActionPlayerPotionListPrompt(uuid).start();
+                    new BukkitActionPlayerPotionListPrompt(uuid).start();
                 }
                 break;
             default:
-                new ActionPlayerPotionListPrompt(uuid).start();
+                new BukkitActionPlayerPotionListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionPlayerPotionTypesPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerPotionTypesPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerPotionTypesPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerPotionTypesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -710,18 +710,18 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorInvalidPotionType")
                                 .replace("<input>", s));
-                        new ActionPlayerPotionTypesPrompt(uuid).start();
+                        new BukkitActionPlayerPotionTypesPrompt(uuid).start();
                         return;
                     }
                 }
             }
-            new ActionPlayerPotionListPrompt(uuid).start();
+            new BukkitActionPlayerPotionListPrompt(uuid).start();
         }
     }
 
-    public class ActionPlayerPotionDurationsPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerPotionDurationsPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerPotionDurationsPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerPotionDurationsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -762,26 +762,26 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                         if (l < 1000) {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidMinimum")
                                     .replace("<number>", "1"));
-                            new ActionPlayerPotionDurationsPrompt(uuid).start();
+                            new BukkitActionPlayerPotionDurationsPrompt(uuid).start();
                             return;
                         }
                         effDurations.add(l / 50L);
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                                 .replace("<input>", s));
-                        new ActionPlayerPotionDurationsPrompt(uuid).start();
+                        new BukkitActionPlayerPotionDurationsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, Key.A_POTION_DURATIONS, effDurations);
             }
-            new ActionPlayerPotionListPrompt(uuid).start();
+            new BukkitActionPlayerPotionListPrompt(uuid).start();
         }
     }
 
-    public class ActionPlayerPotionMagnitudesPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerPotionMagnitudesPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerPotionMagnitudesPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerPotionMagnitudesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -821,26 +821,26 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                         if (i < 1) {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidMinimum")
                                     .replace("<number>", "1"));
-                            new ActionPlayerPotionMagnitudesPrompt(uuid).start();
+                            new BukkitActionPlayerPotionMagnitudesPrompt(uuid).start();
                             return;
                         }
                         magAmounts.add(i);
                     } catch (final NumberFormatException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                                 .replace("<input>", s));
-                        new ActionPlayerPotionMagnitudesPrompt(uuid).start();
+                        new BukkitActionPlayerPotionMagnitudesPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, Key.A_POTION_STRENGTH, magAmounts);
             }
-            new ActionPlayerPotionListPrompt(uuid).start();
+            new BukkitActionPlayerPotionListPrompt(uuid).start();
         }
     }
     
-    public class ActionPlayerHungerPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerHungerPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerHungerPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerHungerPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -878,7 +878,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                     if (i < 0) {
                         sender.sendMessage(ChatColor.RED
                                 + BukkitLang.get("invalidMinimum").replace("<number>", "0"));
-                        new ActionPlayerHungerPrompt(uuid).start();
+                        new BukkitActionPlayerHungerPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.A_HUNGER, i);
@@ -886,7 +886,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED
                             + BukkitLang.get("reqNotANumber").replace("<input>", input));
-                    new ActionPlayerHungerPrompt(uuid).start();
+                    new BukkitActionPlayerHungerPrompt(uuid).start();
                     return;
                 }
             } else {
@@ -896,9 +896,9 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionPlayerSaturationPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerSaturationPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerSaturationPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerSaturationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -936,7 +936,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                     if (i < 0) {
                         sender.sendMessage(ChatColor.RED
                                 + BukkitLang.get("invalidMinimum").replace("<number>", "0"));
-                        new ActionPlayerSaturationPrompt(uuid).start();
+                        new BukkitActionPlayerSaturationPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.A_SATURATION, i);
@@ -944,7 +944,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED
                             + BukkitLang.get("reqNotANumber").replace("<input>", input));
-                    new ActionPlayerSaturationPrompt(uuid).start();
+                    new BukkitActionPlayerSaturationPrompt(uuid).start();
                     return;
                 }
             } else {
@@ -954,9 +954,9 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionPlayerHealthPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerHealthPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerHealthPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerHealthPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -994,7 +994,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                     if (i < 0) {
                         sender.sendMessage(ChatColor.RED
                                 + BukkitLang.get("invalidMinimum").replace("<number>", "0"));
-                        new ActionPlayerHealthPrompt(uuid).start();
+                        new BukkitActionPlayerHealthPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.A_HEALTH, i);
@@ -1002,7 +1002,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED
                             + BukkitLang.get("reqNotANumber").replace("<input>", input));
-                    new ActionPlayerHealthPrompt(uuid).start();
+                    new BukkitActionPlayerHealthPrompt(uuid).start();
                     return;
                 }
             } else {
@@ -1012,9 +1012,9 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
     
-    public class ActionPlayerTeleportPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerTeleportPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerTeleportPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerTeleportPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1057,7 +1057,7 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                     plugin.getActionFactory().setSelectedTeleportLocations(selectedTeleportLocations);
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorSelectBlockFirst"));
-                    new ActionPlayerTeleportPrompt(uuid).start();
+                    new BukkitActionPlayerTeleportPrompt(uuid).start();
                     return;
                 }
                 new BukkitActionMainPrompt(uuid).start();
@@ -1075,14 +1075,14 @@ public class BukkitActionPlayerPrompt extends BukkitActionsEditorIntegerPrompt {
                 plugin.getActionFactory().setSelectedTeleportLocations(selectedTeleportLocations);
                 new BukkitActionMainPrompt(uuid).start();
             } else {
-                new ActionPlayerTeleportPrompt(uuid).start();
+                new BukkitActionPlayerTeleportPrompt(uuid).start();
             }
         }
     }
 
-    public class ActionPlayerCommandsPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionPlayerCommandsPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionPlayerCommandsPrompt(final @NotNull UUID uuid) {
+        public BukkitActionPlayerCommandsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         

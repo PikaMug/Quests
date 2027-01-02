@@ -232,25 +232,25 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
             new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
             break;
         case 1:
-            new QuestYearPrompt(uuid).start();
+            new BukkitQuestYearPrompt(uuid).start();
             break;
         case 2:
-            new QuestMonthPrompt(uuid).start();
+            new BukkitQuestMonthPrompt(uuid).start();
             break;
         case 3:
-            new QuestDayPrompt(uuid).start();
+            new BukkitQuestDayPrompt(uuid).start();
             break;
         case 4:
-            new QuestHourPrompt(uuid).start();
+            new BukkitQuestHourPrompt(uuid).start();
             break;
         case 5:
-            new QuestMinutePrompt(uuid).start();
+            new BukkitQuestMinutePrompt(uuid).start();
             break;
         case 6:
-            new QuestSecondPrompt(uuid).start();
+            new BukkitQuestSecondPrompt(uuid).start();
             break;
         case 7:
-            new QuestOffsetPrompt(uuid).start();
+            new BukkitQuestOffsetPrompt(uuid).start();
             break;
         case 8:
             SessionData.set(uuid, "tempYear", null);
@@ -311,9 +311,9 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestYearPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestYearPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestYearPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestYearPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -348,14 +348,14 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (amt < 1000 || amt > 9999) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "1000").replace("<greatest>", "9999"));
-                        new QuestYearPrompt(uuid).start();
+                        new BukkitQuestYearPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempYear", Integer.parseInt(input));
                         new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestYearPrompt(uuid).start();
+                    new BukkitQuestYearPrompt(uuid).start();
                 }
             } else {
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
@@ -363,9 +363,9 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestMonthPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestMonthPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestMonthPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestMonthPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -400,14 +400,14 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (amt < 1 || amt > 12) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "1").replace("<greatest>", "12"));
-                        new QuestMonthPrompt(uuid).start();
+                        new BukkitQuestMonthPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempMonth", Integer.parseInt(input) - 1);
                         new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestMonthPrompt(uuid).start();
+                    new BukkitQuestMonthPrompt(uuid).start();
                 }
             } else {
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
@@ -415,9 +415,9 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestDayPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestDayPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestDayPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestDayPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -452,14 +452,14 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (amt < 1 || amt > 31) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "1").replace("<greatest>", "31"));
-                        new QuestDayPrompt(uuid).start();
+                        new BukkitQuestDayPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempDay", Integer.parseInt(input));
                         new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestDayPrompt(uuid).start();
+                    new BukkitQuestDayPrompt(uuid).start();
                 }
             } else {
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
@@ -467,9 +467,9 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestHourPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestHourPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestHourPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestHourPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -504,14 +504,14 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (amt < 0 || amt > 23) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "0").replace("<greatest>", "23"));
-                        new QuestHourPrompt(uuid).start();
+                        new BukkitQuestHourPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempHour", Integer.parseInt(input));
                         new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestHourPrompt(uuid).start();
+                    new BukkitQuestHourPrompt(uuid).start();
                 }
             } else {
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
@@ -519,9 +519,9 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestMinutePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestMinutePrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestMinutePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestMinutePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -556,14 +556,14 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (amt < 0 || amt > 59) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "0").replace("<greatest>", "59"));
-                        new QuestMinutePrompt(uuid).start();
+                        new BukkitQuestMinutePrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempMinute", Integer.parseInt(input));
                         new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestMinutePrompt(uuid).start();
+                    new BukkitQuestMinutePrompt(uuid).start();
                 }
             } else {
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
@@ -571,9 +571,9 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestSecondPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestSecondPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestSecondPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestSecondPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -608,14 +608,14 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (amt < 0 || amt > 59) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "0").replace("<greatest>", "59"));
-                        new QuestSecondPrompt(uuid).start();
+                        new BukkitQuestSecondPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempSecond", Integer.parseInt(input));
                         new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestSecondPrompt(uuid).start();
+                    new BukkitQuestSecondPrompt(uuid).start();
                 }
             } else {
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
@@ -623,9 +623,9 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestOffsetPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestOffsetPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestOffsetPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestOffsetPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -660,11 +660,11 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (amt < -12.0 || amt > 14.0) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                             .replace("<least>", "-12:00").replace("<greatest>", "14:00"));
-                        new QuestOffsetPrompt(uuid).start();
+                        new BukkitQuestOffsetPrompt(uuid).start();
                     } else {
                         final String[] t = TimeZone.getAvailableIDs((int) Math.round(amt * 60.0 * 60.0 * 1000.0));
                         if (t.length > 1) {
-                            new QuestZonePrompt(uuid, t).start();
+                            new BukkitQuestZonePrompt(uuid, t).start();
                         } else if (t.length > 0) {
                             SessionData.set(uuid, "tempZone", t[0]);
                         }  else {
@@ -674,7 +674,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestOffsetPrompt(uuid).start();
+                    new BukkitQuestOffsetPrompt(uuid).start();
                 }
             } else {
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
@@ -682,11 +682,11 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestZonePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestZonePrompt extends BukkitQuestsEditorStringPrompt {
         
         String[] zones;
         
-        public QuestZonePrompt(final @NotNull UUID uuid, final String[] timezones) {
+        public BukkitQuestZonePrompt(final @NotNull UUID uuid, final String[] timezones) {
             super(uuid);
             zones = timezones;
         }
@@ -729,7 +729,7 @@ public class BukkitQuestDateTimePrompt extends BukkitQuestsEditorIntegerPrompt {
                     }
                 }
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                new QuestZonePrompt(uuid, zones).start();
+                new BukkitQuestZonePrompt(uuid, zones).start();
             } else {
                 new BukkitQuestDateTimePrompt(uuid, oldPrompt, source).start();
             }

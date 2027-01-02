@@ -153,7 +153,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
         }
         switch (input.intValue()) {
         case 1:
-            new ActionEffectSoundListPrompt(uuid).start();
+            new BukkitActionEffectSoundListPrompt(uuid).start();
             break;
         case 2:
             if (sender instanceof Player) {
@@ -166,7 +166,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
                 }
                 selectedExplosionLocations.put(uuid, Bukkit.getWorlds().get(0).getBlockAt(0,0,0));
                 plugin.getActionFactory().setSelectedExplosionLocations(selectedExplosionLocations);
-                new ActionEffectExplosionPrompt(uuid).start();
+                new BukkitActionEffectExplosionPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("consoleError"));
                 new BukkitActionEffectPrompt(uuid).start();
@@ -181,9 +181,9 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
     
-    public class ActionEffectSoundListPrompt extends BukkitActionsEditorIntegerPrompt {
+    public class BukkitActionEffectSoundListPrompt extends BukkitActionsEditorIntegerPrompt {
 
-        public ActionEffectSoundListPrompt(final @NotNull UUID uuid) {
+        public BukkitActionEffectSoundListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -286,27 +286,27 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new ActionEffectSoundPrompt(uuid).start();
+                new BukkitActionEffectSoundPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.A_EFFECTS) == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorMustAddEffects"));
-                    new ActionEffectSoundListPrompt(uuid).start();
+                    new BukkitActionEffectSoundListPrompt(uuid).start();
                 } else {
                     if (sender instanceof Player) {
                         final ConcurrentHashMap<UUID, Block> selectedEffectLocations
                                 = plugin.getActionFactory().getSelectedEffectLocations();
                         if (BukkitMiscUtil.getWorlds().isEmpty()) {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("unknownError"));
-                            new ActionEffectSoundListPrompt(uuid).start();
+                            new BukkitActionEffectSoundListPrompt(uuid).start();
                             break;
                         }
                         selectedEffectLocations.put(uuid, Bukkit.getWorlds().get(0).getBlockAt(0,0,0));
                         plugin.getActionFactory().setSelectedEffectLocations(selectedEffectLocations);
-                        new ActionEffectSoundLocationPrompt(uuid).start();
+                        new BukkitActionEffectSoundLocationPrompt(uuid).start();
                     } else {
                         sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("consoleError"));
-                        new ActionEffectSoundListPrompt(uuid).start();
+                        new BukkitActionEffectSoundListPrompt(uuid).start();
                     }
                 }
                 break;
@@ -314,7 +314,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("eventEditorEffectsCleared"));
                 SessionData.set(uuid, Key.A_EFFECTS, null);
                 SessionData.set(uuid, Key.A_EFFECTS_LOCATIONS, null);
-                new ActionEffectSoundListPrompt(uuid).start();
+                new BukkitActionEffectSoundListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -335,19 +335,19 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
                     new BukkitActionMainPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new ActionEffectSoundListPrompt(uuid).start();
+                    new BukkitActionEffectSoundListPrompt(uuid).start();
                 }
                 break;
             default:
-                new ActionEffectSoundListPrompt(uuid).start();
+                new BukkitActionEffectSoundListPrompt(uuid).start();
                 break;
             }
         }
     }
     
-    public class ActionEffectSoundPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionEffectSoundPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionEffectSoundPrompt(final @NotNull UUID uuid) {
+        public BukkitActionEffectSoundPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -408,11 +408,11 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
                         selectedEffectLocations.remove(uuid);
                         plugin.getActionFactory().setSelectedEffectLocations(selectedEffectLocations);
                     }
-                    new ActionEffectSoundListPrompt(uuid).start();
+                    new BukkitActionEffectSoundListPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorInvalidEffect")
                             .replace("<input>", input));
-                    new ActionEffectSoundPrompt(uuid).start();
+                    new BukkitActionEffectSoundPrompt(uuid).start();
                 }
             } else {
                 if (sender instanceof Player) {
@@ -421,14 +421,14 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
                     selectedEffectLocations.remove(uuid);
                     plugin.getActionFactory().setSelectedEffectLocations(selectedEffectLocations);
                 }
-                new ActionEffectSoundListPrompt(uuid).start();
+                new BukkitActionEffectSoundListPrompt(uuid).start();
             }
         }
     }
     
-    public class ActionEffectSoundLocationPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionEffectSoundLocationPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionEffectSoundLocationPrompt(final @NotNull UUID uuid) {
+        public BukkitActionEffectSoundLocationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -477,26 +477,26 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
                     }
                     SessionData.set(uuid, Key.A_EFFECTS_LOCATIONS, locations);
                     selectedEffectLocations.remove(uuid);
-                    new ActionEffectSoundListPrompt(uuid).start();
+                    new BukkitActionEffectSoundListPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorSelectBlockFirst"));
-                    new ActionEffectSoundLocationPrompt(uuid).start();
+                    new BukkitActionEffectSoundLocationPrompt(uuid).start();
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final ConcurrentHashMap<UUID, Block> selectedEffectLocations
                         = plugin.getActionFactory().getSelectedEffectLocations();
                 selectedEffectLocations.remove(uuid);
                 plugin.getActionFactory().setSelectedEffectLocations(selectedEffectLocations);
-                new ActionEffectSoundListPrompt(uuid).start();
+                new BukkitActionEffectSoundListPrompt(uuid).start();
             } else {
-                new ActionEffectSoundLocationPrompt(uuid).start();
+                new BukkitActionEffectSoundLocationPrompt(uuid).start();
             }
         }
     }
     
-    public class ActionEffectExplosionPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionEffectExplosionPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionEffectExplosionPrompt(final @NotNull UUID uuid) {
+        public BukkitActionEffectExplosionPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -550,7 +550,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
                     new BukkitActionMainPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorSelectBlockFirst"));
-                    new ActionEffectExplosionPrompt(uuid).start();
+                    new BukkitActionEffectExplosionPrompt(uuid).start();
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.A_EXPLOSIONS, null);
@@ -566,7 +566,7 @@ public class BukkitActionEffectPrompt extends BukkitActionsEditorIntegerPrompt {
                 plugin.getActionFactory().setSelectedExplosionLocations(selectedExplosionLocations);
                 new BukkitActionMainPrompt(uuid).start();
             } else {
-                new ActionEffectExplosionPrompt(uuid).start();
+                new BukkitActionEffectExplosionPrompt(uuid).start();
             }
         }
     }

@@ -185,17 +185,17 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
         }
         switch(input.intValue()) {
         case 1:
-            new ConditionWorldsPrompt(uuid).start();
+            new FabricConditionWorldsPrompt(uuid).start();
             break;
         case 2:
-            new ConditionTicksListPrompt(uuid).start();
+            new FabricConditionTicksListPrompt(uuid).start();
             break;
         case 3:
-            new ConditionBiomesPrompt(uuid).start();
+            new FabricConditionBiomesPrompt(uuid).start();
             break;
         case 4:
             if (plugin.getDependencies().hasRegionSupport()) {
-                new ConditionRegionsPrompt(uuid).start();
+                new FabricConditionRegionsPrompt(uuid).start();
             } else {
                 new FabricConditionWorldPrompt(uuid).start();
             }
@@ -214,9 +214,9 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
         }
     }
 
-    public class ConditionWorldsPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionWorldsPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionWorldsPrompt(final @NotNull UUID uuid) {
+        public FabricConditionWorldsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -274,7 +274,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
                     if (!found) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("conditionEditorInvalidWorld")
                                 .replace("<input>", s)));
-                        new ConditionWorldsPrompt(uuid).start();
+                        new FabricConditionWorldsPrompt(uuid).start();
                         break;
                     }
                 }
@@ -284,9 +284,9 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
         }
     }
 
-    public class ConditionTicksListPrompt extends FabricConditionsEditorIntegerPrompt {
+    public class FabricConditionTicksListPrompt extends FabricConditionsEditorIntegerPrompt {
 
-        public ConditionTicksListPrompt(final @NotNull UUID uuid) {
+        public FabricConditionTicksListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -380,10 +380,10 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
             }
             switch (input.intValue()) {
                 case 1:
-                    new ConditionTickStartPrompt(uuid).start();
+                    new FabricConditionTickStartPrompt(uuid).start();
                     break;
                 case 2:
-                    new ConditionTickEndPrompt(uuid).start();
+                    new FabricConditionTickEndPrompt(uuid).start();
                     break;
                 case 3:
                     sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("conditionEditorConditionCleared")));
@@ -399,19 +399,19 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
                         new FabricConditionMainPrompt(uuid).start();
                     } else {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                        new ConditionTicksListPrompt(uuid).start();
+                        new FabricConditionTicksListPrompt(uuid).start();
                     }
                     break;
                 default:
-                    new ConditionTicksListPrompt(uuid).start();
+                    new FabricConditionTicksListPrompt(uuid).start();
                     break;
             }
         }
     }
 
-    public class ConditionTickStartPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionTickStartPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionTickStartPrompt(final @NotNull UUID uuid) {
+        public FabricConditionTickStartPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -449,23 +449,23 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
                     if (i < 0 || i > 24000) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidRange")
                                 .replace("<least>", "0").replace("<greatest>", "24000")));
-                        new ConditionTickStartPrompt(uuid).start();
+                        new FabricConditionTickStartPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, Key.C_WHILE_WITHIN_TICKS_START, i);
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                             .replace("<input>", input)));
-                    new ConditionTickStartPrompt(uuid).start();
+                    new FabricConditionTickStartPrompt(uuid).start();
                 }
             }
-            new ConditionTicksListPrompt(uuid).start();
+            new FabricConditionTicksListPrompt(uuid).start();
         }
     }
 
-    public class ConditionTickEndPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionTickEndPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionTickEndPrompt(final @NotNull UUID uuid) {
+        public FabricConditionTickEndPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -503,23 +503,23 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
                     if (i < 0 || i > 24000) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidRange")
                                 .replace("<least>", "0").replace("<greatest>", "24000")));
-                        new ConditionTickEndPrompt(uuid).start();
+                        new FabricConditionTickEndPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, Key.C_WHILE_WITHIN_TICKS_END, i);
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                             .replace("<input>", input)));
-                    new ConditionTickEndPrompt(uuid).start();
+                    new FabricConditionTickEndPrompt(uuid).start();
                 }
             }
-            new ConditionTicksListPrompt(uuid).start();
+            new FabricConditionTicksListPrompt(uuid).start();
         }
     }
 
-    public class ConditionBiomesPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionBiomesPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionBiomesPrompt(final @NotNull UUID uuid) {
+        public FabricConditionBiomesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -575,7 +575,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
                     } else {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("conditionEditorInvalidBiome")
                                 .replace("<input>", s)));
-                        new ConditionBiomesPrompt(uuid).start();
+                        new FabricConditionBiomesPrompt(uuid).start();
                     }
                 }
                 SessionData.set(uuid, Key.C_WHILE_WITHIN_BIOME, biomes);
@@ -584,9 +584,9 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
         }
     }
 
-    public class ConditionRegionsPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionRegionsPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionRegionsPrompt(final @NotNull UUID uuid) {
+        public FabricConditionRegionsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -647,7 +647,7 @@ public class FabricConditionWorldPrompt extends FabricConditionsEditorIntegerPro
                         String error = FabricLang.get("questWGInvalidRegion");
                         error = error.replace("<region>", ChatFormatting.RED + r + ChatFormatting.YELLOW);
                         sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + error));
-                        new ConditionRegionsPrompt(uuid).start();
+                        new FabricConditionRegionsPrompt(uuid).start();
                         return;
                     }
                     regions.add(found);

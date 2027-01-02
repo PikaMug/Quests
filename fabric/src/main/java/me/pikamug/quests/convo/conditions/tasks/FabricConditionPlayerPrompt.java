@@ -179,13 +179,13 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
         }
         switch(input.intValue()) {
         case 1:
-            new ConditionPermissionsPrompt(uuid).start();
+            new FabricConditionPermissionsPrompt(uuid).start();
             break;
         case 2:
-            new ConditionItemsInMainHandListPrompt(uuid).start();
+            new FabricConditionItemsInMainHandListPrompt(uuid).start();
             break;
         case 3:
-            new ConditionItemsWearListPrompt(uuid).start();
+            new FabricConditionItemsWearListPrompt(uuid).start();
             break;
         case 4:
             try {
@@ -200,9 +200,9 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
         }
     }
 
-    public class ConditionPermissionsPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionPermissionsPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionPermissionsPrompt(final @NotNull UUID uuid) {
+        public FabricConditionPermissionsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -241,9 +241,9 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
         }
     }
 
-    public class ConditionItemsInMainHandListPrompt extends FabricConditionsEditorIntegerPrompt {
+    public class FabricConditionItemsInMainHandListPrompt extends FabricConditionsEditorIntegerPrompt {
 
-        public ConditionItemsInMainHandListPrompt(final @NotNull UUID uuid) {
+        public FabricConditionItemsInMainHandListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -355,26 +355,26 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
             }
             switch(input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, ConditionItemsInMainHandListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricConditionItemsInMainHandListPrompt.this).start();
                 break;
             case 2:
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("conditionEditorConditionCleared")));
                 SessionData.set(uuid, Key.C_WHILE_HOLDING_MAIN_HAND, null);
-                new ConditionItemsInMainHandListPrompt(uuid).start();
+                new FabricConditionItemsInMainHandListPrompt(uuid).start();
                 break;
             case 3:
                 new FabricConditionPlayerPrompt(uuid).start();
                 break;
             default:
-                new ConditionItemsInMainHandListPrompt(uuid).start();
+                new FabricConditionItemsInMainHandListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ConditionItemsWearListPrompt extends FabricConditionsEditorIntegerPrompt {
+    public class FabricConditionItemsWearListPrompt extends FabricConditionsEditorIntegerPrompt {
 
-        public ConditionItemsWearListPrompt(final @NotNull UUID uuid) {
+        public FabricConditionItemsWearListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -486,18 +486,18 @@ public class FabricConditionPlayerPrompt extends FabricConditionsEditorIntegerPr
             }
             switch(input.intValue()) {
                 case 1:
-                    new FabricItemStackPrompt(uuid, ConditionItemsWearListPrompt.this).start();
+                    new FabricItemStackPrompt(uuid, FabricConditionItemsWearListPrompt.this).start();
                     break;
                 case 2:
                     sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("conditionEditorConditionCleared")));
                     SessionData.set(uuid, Key.C_WHILE_WEARING, null);
-                    new ConditionItemsWearListPrompt(uuid).start();
+                    new FabricConditionItemsWearListPrompt(uuid).start();
                     break;
                 case 3:
                     new FabricConditionPlayerPrompt(uuid).start();
                     break;
                 default:
-                    new ConditionItemsWearListPrompt(uuid).start();
+                    new FabricConditionItemsWearListPrompt(uuid).start();
                     break;
             }
         }

@@ -309,31 +309,31 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         switch (input.intValue()) {
         case 1:
             if (plugin.getDependencies().getEconomyCraftEconomy() != null) {
-                new QuestRequirementsMoneyPrompt(uuid).start();
+                new FabricQuestRequirementsMoneyPrompt(uuid).start();
             } else {
                 new FabricQuestRequirementsPrompt(uuid).start();
             }
             break;
         case 2:
-            new QuestRequirementsQuestPointsPrompt(uuid).start();
+            new FabricQuestRequirementsQuestPointsPrompt(uuid).start();
             break;
         case 3:
-            new QuestRequirementsItemListPrompt(uuid).start();
+            new FabricQuestRequirementsItemListPrompt(uuid).start();
             break;
         case 4:
-            new QuestRequirementsExperiencePrompt(uuid).start();
+            new FabricQuestRequirementsExperiencePrompt(uuid).start();
             break;
         case 5:
-            new QuestRequirementsPermissionsPrompt(uuid).start();
+            new FabricQuestRequirementsPermissionsPrompt(uuid).start();
             break;
         case 6:
-            new QuestRequirementsQuestListPrompt(uuid, true).start();
+            new FabricQuestRequirementsQuestListPrompt(uuid, true).start();
             break;
         case 7:
-            new QuestRequirementsQuestListPrompt(uuid, false).start();
+            new FabricQuestRequirementsQuestListPrompt(uuid, false).start();
             break;
         case 8:
-            new QuestCustomRequirementModulePrompt(uuid).start();
+            new FabricQuestCustomRequirementModulePrompt(uuid).start();
             break;
         case 9:
             if (hasRequirement) {
@@ -370,9 +370,9 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         return false;
     }
 
-    public class QuestRequirementsMoneyPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRequirementsMoneyPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestRequirementsMoneyPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRequirementsMoneyPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -415,7 +415,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("inputPosNum")));
                         }
-                        new QuestRequirementsMoneyPrompt(uuid).start();
+                        new FabricQuestRequirementsMoneyPrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
@@ -423,7 +423,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                 .replace("<input>", input)));
                     }
-                    new QuestRequirementsMoneyPrompt(uuid).start();
+                    new FabricQuestRequirementsMoneyPrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -435,9 +435,9 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         }
     }
 
-    public class QuestRequirementsQuestPointsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRequirementsQuestPointsPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestRequirementsQuestPointsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRequirementsQuestPointsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -475,7 +475,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("inputPosNum")));
                         }
-                        new QuestRequirementsQuestPointsPrompt(uuid).start();
+                        new FabricQuestRequirementsQuestPointsPrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
@@ -483,7 +483,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                 .replace("<input>", input)));
                     }
-                    new QuestRequirementsQuestPointsPrompt(uuid).start();
+                    new FabricQuestRequirementsQuestPointsPrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -495,9 +495,9 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         }
     }
 
-    public class QuestRequirementsItemListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestRequirementsItemListPrompt extends FabricQuestsEditorIntegerPrompt {
         
-        public QuestRequirementsItemListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRequirementsItemListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -643,21 +643,21 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
             }
             switch (input.intValue()) {
             case 1:
-                new FabricItemStackPrompt(uuid, QuestRequirementsItemListPrompt.this).start();
+                new FabricItemStackPrompt(uuid, FabricQuestRequirementsItemListPrompt.this).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.REQ_ITEMS) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqMustAddItem")));
-                    new QuestRequirementsItemListPrompt(uuid).start();
+                    new FabricQuestRequirementsItemListPrompt(uuid).start();
                 } else {
-                    new QuestRemoveItemsPrompt(uuid).start();
+                    new FabricQuestRemoveItemsPrompt(uuid).start();
                 }
                 break;
             case 3:
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("reqItemCleared")));
                 SessionData.set(uuid, Key.REQ_ITEMS, null);
                 SessionData.set(uuid, Key.REQ_ITEMS_REMOVE, null);
-                new QuestRequirementsItemListPrompt(uuid).start();
+                new FabricQuestRequirementsItemListPrompt(uuid).start();
                 break;
             case 4:
                 final int missing;
@@ -684,9 +684,9 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         }
     }
 
-    public class QuestRemoveItemsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRemoveItemsPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestRemoveItemsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRemoveItemsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -729,19 +729,19 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput")));
                         }
-                        new QuestRemoveItemsPrompt(uuid).start();
+                        new FabricQuestRemoveItemsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, Key.REQ_ITEMS_REMOVE, booleans);
             }
-            new QuestRequirementsItemListPrompt(uuid).start();
+            new FabricQuestRequirementsItemListPrompt(uuid).start();
         }
     }
 
-    public class QuestRequirementsExperiencePrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRequirementsExperiencePrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestRequirementsExperiencePrompt(final @NotNull UUID uuid) {
+        public FabricQuestRequirementsExperiencePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -779,7 +779,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("inputPosNum")));
                         }
-                        new QuestRequirementsExperiencePrompt(uuid).start();
+                        new FabricQuestRequirementsExperiencePrompt(uuid).start();
                         return;
                     }
                 } catch (final NumberFormatException e) {
@@ -787,7 +787,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                 .replace("<input>", input)));
                     }
-                    new QuestRequirementsExperiencePrompt(uuid).start();
+                    new FabricQuestRequirementsExperiencePrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -799,9 +799,9 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         }
     }
 
-    public class QuestRequirementsPermissionsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRequirementsPermissionsPrompt extends FabricQuestsEditorStringPrompt {
         
-        public QuestRequirementsPermissionsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestRequirementsPermissionsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -840,11 +840,11 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         }
     }
 
-    public class QuestRequirementsQuestListPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestRequirementsQuestListPrompt extends FabricQuestsEditorStringPrompt {
 
         private final boolean isRequiredQuest;
 
-        public QuestRequirementsQuestListPrompt(final @NotNull UUID uuid, final boolean isRequired) {
+        public FabricQuestRequirementsQuestListPrompt(final @NotNull UUID uuid, final boolean isRequired) {
             super(uuid);
             this.isRequiredQuest = isRequired;
         }
@@ -887,14 +887,14 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(text));
                         }
-                        new QuestRequirementsQuestListPrompt(uuid, isRequiredQuest).start();
+                        new FabricQuestRequirementsQuestListPrompt(uuid, isRequiredQuest).start();
                         return;
                     }
                     if (questIds.contains(plugin.getQuest(s).getId())) {
                         if (sender != null) {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("listDuplicate")));
                         }
-                        new QuestRequirementsQuestListPrompt(uuid, isRequiredQuest).start();
+                        new FabricQuestRequirementsQuestListPrompt(uuid, isRequiredQuest).start();
                         return;
                     }
                     questIds.add(plugin.getQuest(s).getId());
@@ -915,9 +915,9 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         }
     }
 
-    public class QuestCustomRequirementModulePrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestCustomRequirementModulePrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestCustomRequirementModulePrompt(final @NotNull UUID uuid) {
+        public FabricQuestCustomRequirementModulePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -999,7 +999,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                     }
                 }
                 if (found != null) {
-                    new QuestCustomRequirementsPrompt(found, uuid).start();
+                    new FabricQuestCustomRequirementsPrompt(found, uuid).start();
                     return;
                 }
             } else if (input != null && input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
@@ -1014,15 +1014,15 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                 return;
             }
             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqCustomNotFound")));
-            new QuestCustomRequirementModulePrompt(uuid).start();
+            new FabricQuestCustomRequirementModulePrompt(uuid).start();
         }
     }
 
-    public class QuestCustomRequirementsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestCustomRequirementsPrompt extends FabricQuestsEditorStringPrompt {
 
         private final String moduleName;
 
-        public QuestCustomRequirementsPrompt(final String moduleName, final UUID uuid) {
+        public FabricQuestCustomRequirementsPrompt(final String moduleName, final UUID uuid) {
             super(uuid);
             this.moduleName = moduleName;
         }
@@ -1116,7 +1116,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                             if (sender != null) {
                                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqCustomAlreadyAdded")));
                             }
-                            new QuestCustomRequirementsPrompt(moduleName, uuid).start();
+                            new FabricQuestCustomRequirementsPrompt(moduleName, uuid).start();
                             return;
                         }
                     } else {
@@ -1129,14 +1129,14 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                     }
                     if (!found.getData().isEmpty()) {
                         SessionData.set(uuid, Key.REQ_CUSTOM_DATA_DESCRIPTIONS, found.getDescriptions());
-                        new QuestRequirementCustomDataListPrompt(uuid).start();
+                        new FabricQuestRequirementCustomDataListPrompt(uuid).start();
                         return;
                     }
                 } else {
                     if (sender != null) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("reqCustomNotFound")));
                     }
-                    new QuestCustomRequirementsPrompt(moduleName, uuid).start();
+                    new FabricQuestCustomRequirementsPrompt(moduleName, uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -1151,9 +1151,9 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         }
     }
 
-    private class QuestRequirementCustomDataListPrompt extends FabricQuestsEditorStringPrompt {
+    private class FabricQuestRequirementCustomDataListPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestRequirementCustomDataListPrompt(final UUID uuid) {
+        public FabricQuestRequirementCustomDataListPrompt(final UUID uuid) {
             super(uuid);
         }
 
@@ -1211,11 +1211,11 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                 try {
                     numInput = Integer.parseInt(input);
                 } catch (final NumberFormatException nfe) {
-                    new QuestRequirementCustomDataListPrompt(uuid).start();
+                    new FabricQuestRequirementCustomDataListPrompt(uuid).start();
                     return;
                 }
                 if (numInput < 1 || numInput > dataMap.size() + 1) {
-                    new QuestRequirementCustomDataListPrompt(uuid).start();
+                    new FabricQuestRequirementCustomDataListPrompt(uuid).start();
                     return;
                 }
                 if (numInput < dataMap.size() + 1) {
@@ -1223,11 +1223,11 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                     Collections.sort(dataMapKeys);
                     final String selectedKey = dataMapKeys.get(numInput - 1);
                     SessionData.set(uuid, Key.REQ_CUSTOM_DATA_TEMP, selectedKey);
-                    new QuestRequirementCustomDataPrompt(uuid).start();
+                    new FabricQuestRequirementCustomDataPrompt(uuid).start();
                     return;
                 } else {
                     if (dataMap.containsValue(null)) {
-                        new QuestRequirementCustomDataListPrompt(uuid).start();
+                        new FabricQuestRequirementCustomDataListPrompt(uuid).start();
                         return;
                     } else {
                         SessionData.set(uuid, Key.REQ_CUSTOM_DATA_DESCRIPTIONS, null);
@@ -1238,9 +1238,9 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
         }
     }
 
-    private class QuestRequirementCustomDataPrompt extends FabricQuestsEditorStringPrompt {
+    private class FabricQuestRequirementCustomDataPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestRequirementCustomDataPrompt(final UUID uuid) {
+        public FabricQuestRequirementCustomDataPrompt(final UUID uuid) {
             super(uuid);
         }
 
@@ -1282,7 +1282,7 @@ public class FabricQuestRequirementsPrompt extends FabricQuestsEditorIntegerProm
                 dataMap.put((String) SessionData.get(uuid, Key.REQ_CUSTOM_DATA_TEMP), input);
                 SessionData.set(uuid, Key.REQ_CUSTOM_DATA_TEMP, null);
             }
-            new QuestRequirementCustomDataListPrompt(uuid).start();
+            new FabricQuestRequirementCustomDataListPrompt(uuid).start();
         }
     }
 }

@@ -233,19 +233,19 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
         switch(input.intValue()) {
         case 1:
-            new QuestMobsKillListPrompt(uuid).start();
+            new FabricQuestMobsKillListPrompt(uuid).start();
             break;
         case 2:
-            new QuestMobsTameListPrompt(uuid).start();
+            new FabricQuestMobsTameListPrompt(uuid).start();
             break;
         case 3:
-            new QuestMobsFishPrompt(uuid).start();
+            new FabricQuestMobsFishPrompt(uuid).start();
             break;
         case 4:
-            new QuestMobsCowsPrompt(uuid).start();
+            new FabricQuestMobsCowsPrompt(uuid).start();
             break;
         case 5:
-            new QuestMobsShearListPrompt(uuid).start();
+            new FabricQuestMobsShearListPrompt(uuid).start();
             break;
         case 6:
             try {
@@ -262,9 +262,9 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestMobsKillListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestMobsKillListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestMobsKillListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsKillListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -433,10 +433,10 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new QuestMobsTypesPrompt(uuid).start();
+                new FabricQuestMobsTypesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestMobsAmountsPrompt(uuid).start();
+                new FabricQuestMobsAmountsPrompt(uuid).start();
                 break;
             case 3:
                 if (sender != null && sender.isPlayer()) {
@@ -445,23 +445,23 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                     if (FabricMiscUtil.getWorlds().isEmpty()) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("unknownError")));
-                        new QuestMobsKillListPrompt(uuid).start();
+                        new FabricQuestMobsKillListPrompt(uuid).start();
                         break;
                     }
                     temp.put(uuid, Blocks.AIR);
                     plugin.getQuestFactory().setSelectedKillLocations(temp);
-                    new QuestMobsLocationPrompt(uuid).start();
+                    new FabricQuestMobsLocationPrompt(uuid).start();
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.YELLOW + FabricLang.get("consoleError")));
-                    new QuestMobsKillListPrompt(uuid).start();
+                    new FabricQuestMobsKillListPrompt(uuid).start();
                 }
                 break;
             case 4:
-                new QuestMobsRadiiPrompt(uuid).start();
+                new FabricQuestMobsRadiiPrompt(uuid).start();
                 break;
             case 5:
-                new QuestMobsLocationNamesPrompt(uuid).start();
+                new FabricQuestMobsLocationNamesPrompt(uuid).start();
                 break;
             case 6:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -471,7 +471,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                 SessionData.set(uuid, pref + Key.S_MOB_KILL_LOCATIONS, null);
                 SessionData.set(uuid, pref + Key.S_MOB_KILL_LOCATIONS_RADIUS, null);
                 SessionData.set(uuid, pref + Key.S_MOB_KILL_LOCATIONS_NAMES, null);
-                new QuestMobsKillListPrompt(uuid).start();
+                new FabricQuestMobsKillListPrompt(uuid).start();
                 break;
             case 7:
                 final int one;
@@ -517,7 +517,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                            new QuestMobsKillListPrompt(uuid).start();
+                            new FabricQuestMobsKillListPrompt(uuid).start();
                         }
                     } else {
                         new FabricQuestMobsPrompt(stageNum, uuid).start();
@@ -525,7 +525,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestMobsKillListPrompt(uuid).start();
+                    new FabricQuestMobsKillListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -535,9 +535,9 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestMobsTypesPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsTypesPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsTypesPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsTypesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -598,7 +598,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorInvalidMob")
                                         .replace("<input>", s)));
-                        new QuestMobsTypesPrompt(uuid).start();
+                        new FabricQuestMobsTypesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -617,13 +617,13 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_MOB_AMOUNTS, amounts);
             }
-            new QuestMobsKillListPrompt(uuid).start();
+            new FabricQuestMobsKillListPrompt(uuid).start();
         }
     }
 
-    public class QuestMobsAmountsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsAmountsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsAmountsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -664,7 +664,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum")
                                             .replace("<number>", "1")));
-                            new QuestMobsAmountsPrompt(uuid).start();
+                            new FabricQuestMobsAmountsPrompt(uuid).start();
                             return;
                         }
                         mobAmounts.add(i);
@@ -672,19 +672,19 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                         .replace("<input>", input)));
-                        new QuestMobsAmountsPrompt(uuid).start();
+                        new FabricQuestMobsAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_MOB_AMOUNTS, mobAmounts);
             }
-            new QuestMobsKillListPrompt(uuid).start();
+            new FabricQuestMobsKillListPrompt(uuid).start();
         }
     }
 
-    public class QuestMobsLocationPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsLocationPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsLocationPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsLocationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -720,7 +720,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
             if (!sender.isPlayer()) {
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("consoleError")));
-                new QuestMobsKillListPrompt(uuid).start();
+                new FabricQuestMobsKillListPrompt(uuid).start();
                 return;
             }
             if (input.equalsIgnoreCase(FabricLang.get("cmdAdd"))) {
@@ -745,25 +745,25 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("stageEditorNoBlockSelected")));
-                    new QuestMobsLocationPrompt(uuid).start();
+                    new FabricQuestMobsLocationPrompt(uuid).start();
                     return;
                 }
-                new QuestMobsKillListPrompt(uuid).start();
+                new FabricQuestMobsKillListPrompt(uuid).start();
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdCancel"))) {
                 final ConcurrentHashMap<UUID, net.minecraft.world.level.block.Block> temp
                         = plugin.getQuestFactory().getSelectedKillLocations();
                 temp.remove(uuid);
                 plugin.getQuestFactory().setSelectedKillLocations(temp);
-                new QuestMobsKillListPrompt(uuid).start();
+                new FabricQuestMobsKillListPrompt(uuid).start();
             } else {
-                new QuestMobsLocationPrompt(uuid).start();
+                new FabricQuestMobsLocationPrompt(uuid).start();
             }
         }
     }
 
-    public class QuestMobsRadiiPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsRadiiPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsRadiiPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsRadiiPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -804,7 +804,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum")
                                             .replace("<number>", "1")));
-                            new QuestMobsRadiiPrompt(uuid).start();
+                            new FabricQuestMobsRadiiPrompt(uuid).start();
                             return;
                         }
                         radii.add(i);
@@ -812,19 +812,19 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorInvalidItemName")
                                         .replace("<input>", s)));
-                        new QuestMobsRadiiPrompt(uuid).start();
+                        new FabricQuestMobsRadiiPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_MOB_KILL_LOCATIONS_RADIUS, radii);
             }
-            new QuestMobsKillListPrompt(uuid).start();
+            new FabricQuestMobsKillListPrompt(uuid).start();
         }
     }
 
-    public class QuestMobsLocationNamesPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsLocationNamesPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsLocationNamesPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsLocationNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -856,13 +856,13 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                 final LinkedList<String> locNames = new LinkedList<>(Arrays.asList(input.split(FabricLang.get("charSemi"))));
                 SessionData.set(uuid, pref + Key.S_MOB_KILL_LOCATIONS_NAMES, locNames);
             }
-            new QuestMobsKillListPrompt(uuid).start();
+            new FabricQuestMobsKillListPrompt(uuid).start();
         }
     }
 
-    public class QuestMobsTameListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestMobsTameListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestMobsTameListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsTameListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -971,17 +971,17 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestMobsTameTypesPrompt(uuid).start();
+                new FabricQuestMobsTameTypesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestMobsTameAmountsPrompt(uuid).start();
+                new FabricQuestMobsTameAmountsPrompt(uuid).start();
                 break;
             case 3:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("stageEditorObjectiveCleared")));
                 SessionData.set(uuid, pref + Key.S_TAME_TYPES, null);
                 SessionData.set(uuid, pref + Key.S_TAME_AMOUNTS, null);
-                new QuestMobsTameListPrompt(uuid).start();
+                new FabricQuestMobsTameListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -1003,7 +1003,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestMobsTameListPrompt(uuid).start();
+                    new FabricQuestMobsTameListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -1013,9 +1013,9 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestMobsTameTypesPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsTameTypesPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsTameTypesPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsTameTypesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1090,18 +1090,18 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorInvalidMob")
                                         .replace("<input>", s)));
-                        new QuestMobsTameTypesPrompt(uuid).start();
+                        new FabricQuestMobsTameTypesPrompt(uuid).start();
                         return;
                     }
                 }
             }
-            new QuestMobsTameListPrompt(uuid).start();
+            new FabricQuestMobsTameListPrompt(uuid).start();
         }
     }
 
-    public class QuestMobsTameAmountsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsTameAmountsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsTameAmountsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsTameAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1142,7 +1142,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum")
                                             .replace("<number>", "1")));
-                            new QuestMobsTameAmountsPrompt(uuid).start();
+                            new FabricQuestMobsTameAmountsPrompt(uuid).start();
                             return;
                         }
                         mobAmounts.add(i);
@@ -1150,19 +1150,19 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                         .replace("<input>", input)));
-                        new QuestMobsTameAmountsPrompt(uuid).start();
+                        new FabricQuestMobsTameAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_TAME_AMOUNTS, mobAmounts);
             }
-            new QuestMobsTameListPrompt(uuid).start();
+            new FabricQuestMobsTameListPrompt(uuid).start();
         }
     }
 
-    public class QuestMobsFishPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsFishPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsFishPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsFishPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1200,7 +1200,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                     if (i < 0) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorPositiveAmount")));
-                        new QuestMobsFishPrompt(uuid).start();
+                        new FabricQuestMobsFishPrompt(uuid).start();
                         return;
                     } else if (i > 0) {
                         SessionData.set(uuid, pref + Key.S_FISH, i);
@@ -1209,7 +1209,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                     .replace("<input>", input)));
-                    new QuestMobsFishPrompt(uuid).start();
+                    new FabricQuestMobsFishPrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -1219,9 +1219,9 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestMobsCowsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsCowsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsCowsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsCowsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1259,7 +1259,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                     if (i < 0) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorPositiveAmount")));
-                        new QuestMobsCowsPrompt(uuid).start();
+                        new FabricQuestMobsCowsPrompt(uuid).start();
                         return;
                     } else if (i > 0) {
                         SessionData.set(uuid, pref + Key.S_COW_MILK, i);
@@ -1268,7 +1268,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                     .replace("<input>", input)));
-                    new QuestMobsCowsPrompt(uuid).start();
+                    new FabricQuestMobsCowsPrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(FabricLang.get("cmdClear"))) {
@@ -1278,9 +1278,9 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestMobsShearListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestMobsShearListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestMobsShearListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsShearListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1392,17 +1392,17 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestMobsShearColorsPrompt(uuid).start();
+                new FabricQuestMobsShearColorsPrompt(uuid).start();
                 break;
             case 2:
-                new QuestMobsShearAmountsPrompt(uuid).start();
+                new FabricQuestMobsShearAmountsPrompt(uuid).start();
                 break;
             case 3:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                         ChatFormatting.YELLOW + FabricLang.get("stageEditorObjectiveCleared")));
                 SessionData.set(uuid, pref + Key.S_SHEAR_COLORS, null);
                 SessionData.set(uuid, pref + Key.S_SHEAR_AMOUNTS, null);
-                new QuestMobsShearListPrompt(uuid).start();
+                new FabricQuestMobsShearListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -1424,7 +1424,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestMobsShearListPrompt(uuid).start();
+                    new FabricQuestMobsShearListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -1434,9 +1434,9 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestMobsShearColorsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsShearColorsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsShearColorsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsShearColorsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1502,18 +1502,18 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorInvalidDye")
                                         .replace("<input>", s)));
-                        new QuestMobsShearColorsPrompt(uuid).start();
+                        new FabricQuestMobsShearColorsPrompt(uuid).start();
                         return;
                     }
                 }
             }
-            new QuestMobsShearListPrompt(uuid).start();
+            new FabricQuestMobsShearListPrompt(uuid).start();
         }
     }
 
-    public class QuestMobsShearAmountsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestMobsShearAmountsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestMobsShearAmountsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestMobsShearAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1554,7 +1554,7 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum")
                                             .replace("<number>", "1")));
-                            new QuestMobsShearAmountsPrompt(uuid).start();
+                            new FabricQuestMobsShearAmountsPrompt(uuid).start();
                             return;
                         }
                         shearAmounts.add(i);
@@ -1562,13 +1562,13 @@ public class FabricQuestMobsPrompt extends FabricQuestsEditorIntegerPrompt {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("reqNotANumber")
                                         .replace("<input>", input)));
-                        new QuestMobsShearAmountsPrompt(uuid).start();
+                        new FabricQuestMobsShearAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_SHEAR_AMOUNTS, shearAmounts);
             }
-            new QuestMobsShearListPrompt(uuid).start();
+            new FabricQuestMobsShearListPrompt(uuid).start();
         }
     }
 }

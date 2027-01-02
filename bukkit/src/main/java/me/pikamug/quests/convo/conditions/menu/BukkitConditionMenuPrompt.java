@@ -116,7 +116,7 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
         case 1:
             if (sender.hasPermission("quests.conditions.create")) {
                 SessionData.set(uuid, Key.C_OLD_CONDITION, "");
-                new ConditionSelectCreatePrompt(uuid).start();
+                new BukkitConditionSelectCreatePrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
                 new BukkitConditionMenuPrompt(uuid).start();
@@ -129,7 +129,7 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
                             + BukkitLang.get("conditionEditorNoneToEdit"));
                     new BukkitConditionMenuPrompt(uuid).start();
                 } else {
-                    new ConditionSelectEditPrompt(uuid).start();
+                    new BukkitConditionSelectEditPrompt(uuid).start();
                 }
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
@@ -143,7 +143,7 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
                             + BukkitLang.get("conditionEditorNoneToDelete"));
                     new BukkitConditionMenuPrompt(uuid).start();
                 } else {
-                    new ConditionSelectDeletePrompt(uuid).start();
+                    new BukkitConditionSelectDeletePrompt(uuid).start();
                 }
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
@@ -159,9 +159,9 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
         }
     }
     
-    public class ConditionSelectCreatePrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionSelectCreatePrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionSelectCreatePrompt(final @NotNull UUID uuid) {
+        public BukkitConditionSelectCreatePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -189,7 +189,7 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
             final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                new ConditionSelectCreatePrompt(uuid).start();
+                new BukkitConditionSelectCreatePrompt(uuid).start();
                 return;
             }
             input = input.trim();
@@ -197,24 +197,24 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
                 for (final Condition c : plugin.getLoadedConditions()) {
                     if (c.getName().equalsIgnoreCase(input)) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("conditionEditorExists"));
-                        new ConditionSelectCreatePrompt(uuid).start();
+                        new BukkitConditionSelectCreatePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> actionNames = plugin.getConditionFactory().getNamesOfConditionsBeingEdited();
                 if (actionNames.contains(input)) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorBeingEdited"));
-                    new ConditionSelectCreatePrompt(uuid).start();
+                    new BukkitConditionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(".") || input.contains(",")) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorInvalidQuestName"));
-                    new ConditionSelectCreatePrompt(uuid).start();
+                    new BukkitConditionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.isEmpty()) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new ConditionSelectCreatePrompt(uuid).start();
+                    new BukkitConditionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 SessionData.set(uuid, Key.C_NAME, input);
@@ -227,9 +227,9 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
         }
     }
 
-    public class ConditionSelectEditPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionSelectEditPrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionSelectEditPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionSelectEditPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -270,16 +270,16 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
                 }
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("conditionEditorNotFound")
                         .replace("<input>", input));
-                new ConditionSelectEditPrompt(uuid).start();
+                new BukkitConditionSelectEditPrompt(uuid).start();
             } else {
                 new BukkitConditionMenuPrompt(uuid).start();
             }
         }
     }
     
-    public class ConditionSelectDeletePrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionSelectDeletePrompt extends BukkitConditionsEditorStringPrompt {
 
-        public ConditionSelectDeletePrompt(final @NotNull UUID uuid) {
+        public BukkitConditionSelectDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -324,7 +324,7 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
                     }
                     if (used.isEmpty()) {
                         SessionData.set(uuid, Key.ED_CONDITION_DELETE, c.getName());
-                        new ConditionConfirmDeletePrompt(uuid).start();
+                        new BukkitConditionConfirmDeletePrompt(uuid).start();
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("conditionEditorInUse")
                         + " \"" + ChatColor.DARK_PURPLE + c.getName() + ChatColor.RED + "\":");
@@ -333,22 +333,22 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
                         }
                         sender.sendMessage(ChatColor.RED 
                                 + BukkitLang.get("eventEditorMustModifyQuests"));
-                        new ConditionSelectDeletePrompt(uuid).start();
+                        new BukkitConditionSelectDeletePrompt(uuid).start();
                     }
                     return;
                 }
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("conditionEditorNotFound")
                         .replace("<input>", input));
-                new ConditionSelectDeletePrompt(uuid).start();
+                new BukkitConditionSelectDeletePrompt(uuid).start();
             } else {
                 new BukkitConditionMenuPrompt(uuid).start();
             }
         }
     }
 
-    public class ConditionConfirmDeletePrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionConfirmDeletePrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionConfirmDeletePrompt(final @NotNull UUID uuid) {
+        public BukkitConditionConfirmDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -417,7 +417,7 @@ public class BukkitConditionMenuPrompt extends BukkitConditionsEditorIntegerProm
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitConditionMenuPrompt(uuid).start();
             } else {
-                new ConditionConfirmDeletePrompt(uuid).start();
+                new BukkitConditionConfirmDeletePrompt(uuid).start();
             }
         }
     }

@@ -271,17 +271,17 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
         switch (input.intValue()) {
         case 1:
-            new QuestNamePrompt(uuid).start();
+            new BukkitQuestNamePrompt(uuid).start();
             break;
         case 2:
-            new QuestAskMessagePrompt(uuid).start();
+            new BukkitQuestAskMessagePrompt(uuid).start();
             break;
         case 3:
-            new QuestFinishMessagePrompt(uuid).start();
+            new BukkitQuestFinishMessagePrompt(uuid).start();
             break;
         case 4:
             if (plugin.getDependencies().hasAnyNpcDependencies()) {
-                new QuestNPCStartPrompt(uuid).start();
+                new BukkitQuestNPCStartPrompt(uuid).start();
             } else {
                 new BukkitQuestMainPrompt(uuid).start();
             }
@@ -291,11 +291,11 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
                 final ConcurrentHashMap<UUID, Block> blockStarts = plugin.getQuestFactory().getSelectedBlockStarts();
                 if (BukkitMiscUtil.getWorlds().isEmpty()) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("unknownError"));
-                    new QuestBlockStartPrompt(uuid).start();
+                    new BukkitQuestBlockStartPrompt(uuid).start();
                 }
                 blockStarts.put(uuid, Bukkit.getWorlds().get(0).getBlockAt(0,0,0));
                 plugin.getQuestFactory().setSelectedBlockStarts(blockStarts);
-                new QuestBlockStartPrompt(uuid).start();
+                new BukkitQuestBlockStartPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("consoleError"));
                 new BukkitQuestMainPrompt(uuid).start();
@@ -303,14 +303,14 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 6:
             if (plugin.getDependencies().getWorldGuardApi() != null) {
-                new QuestRegionPrompt(uuid).start();
+                new BukkitQuestRegionPrompt(uuid).start();
             } else {
                 new BukkitQuestMainPrompt(uuid).start();
             }
             break;
         case 7:
             if (plugin.getDependencies().hasAnyNpcDependencies()) {
-                new QuestGuiDisplayPrompt(uuid).start();
+                new BukkitQuestGuiDisplayPrompt(uuid).start();
             } else {
                 new BukkitQuestMainPrompt(uuid).start();
             }
@@ -331,10 +331,10 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
             new BukkitQuestOptionsPrompt(uuid).start();
             break;
         case 13:
-            new QuestSavePrompt(uuid).start();
+            new BukkitQuestSavePrompt(uuid).start();
             break;
         case 14:
-            new QuestExitPrompt(uuid).start();
+            new BukkitQuestExitPrompt(uuid).start();
             break;
         default:
             new BukkitQuestMainPrompt(uuid).start();
@@ -342,9 +342,9 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestNamePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestNamePrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestNamePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNamePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -384,7 +384,7 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
                         }
                         if (s != null && !s.equalsIgnoreCase(input)) {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorNameExists"));
-                            new QuestNamePrompt(uuid).start();
+                            new BukkitQuestNamePrompt(uuid).start();
                             return;
                         }
                     }
@@ -392,12 +392,12 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
                 final List<String> questNames = plugin.getQuestFactory().getNamesOfQuestsBeingEdited();
                 if (questNames.contains(input)) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorBeingEdited"));
-                    new QuestNamePrompt(uuid).start();
+                    new BukkitQuestNamePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(",")) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorInvalidQuestName"));
-                    new QuestNamePrompt(uuid).start();
+                    new BukkitQuestNamePrompt(uuid).start();
                     return;
                 }
                 questNames.remove((String) SessionData.get(uuid, Key.Q_NAME));
@@ -409,9 +409,9 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestAskMessagePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestAskMessagePrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestAskMessagePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestAskMessagePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -453,9 +453,9 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestFinishMessagePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestFinishMessagePrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestFinishMessagePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestFinishMessagePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -498,9 +498,9 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestNPCStartPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestNPCStartPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestNPCStartPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestNPCStartPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -545,7 +545,7 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (!plugin.getDependencies().isNpc(npcUuid)) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidNPC")
                                 .replace("<input>", input));
-                        new QuestNPCStartPrompt(uuid).start();
+                        new BukkitQuestNPCStartPrompt(uuid).start();
                         return;
                     }
                     SessionData.set(uuid, Key.Q_START_NPC, npcUuid.toString());
@@ -557,7 +557,7 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
                 } catch (final IllegalArgumentException e) {
                     sender.sendMessage(ChatColor.RED 
                             + BukkitLang.get("reqNotAUniqueId").replace("<input>", input));
-                    new QuestNPCStartPrompt(uuid).start();
+                    new BukkitQuestNPCStartPrompt(uuid).start();
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.Q_START_NPC, null);
@@ -569,9 +569,9 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestBlockStartPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestBlockStartPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestBlockStartPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestBlockStartPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -613,7 +613,7 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
                         selectedBlockStarts.remove(uuid);
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorNoStartBlockSelected"));
-                        new QuestBlockStartPrompt(uuid).start();
+                        new BukkitQuestBlockStartPrompt(uuid).start();
                         return;
                     }
                 } else {
@@ -635,13 +635,13 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
                 new BukkitQuestMainPrompt(uuid).start();
                 return;
             }
-            new QuestBlockStartPrompt(uuid).start();
+            new BukkitQuestBlockStartPrompt(uuid).start();
         }
     }
     
-    public class QuestRegionPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestRegionPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestRegionPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestRegionPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -713,7 +713,7 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
                     String error = BukkitLang.get("questWGInvalidRegion");
                     error = error.replace("<region>", ChatColor.RED + input + ChatColor.YELLOW);
                     sender.sendMessage(ChatColor.YELLOW + error);
-                    new QuestRegionPrompt(uuid).start();
+                    new BukkitQuestRegionPrompt(uuid).start();
                     return;
                 }
 
@@ -732,9 +732,9 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestGuiDisplayPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestGuiDisplayPrompt extends BukkitQuestsEditorIntegerPrompt {
         
-        public QuestGuiDisplayPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestGuiDisplayPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -820,26 +820,26 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, QuestGuiDisplayPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitQuestGuiDisplayPrompt.this).start();
                 return;
             case 2:
                 SessionData.set(uuid, Key.Q_GUIDISPLAY, null);
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("questGUICleared"));
-                new QuestGuiDisplayPrompt(uuid).start();
+                new BukkitQuestGuiDisplayPrompt(uuid).start();
                 return;
             case 3:
                 plugin.getQuestFactory().returnToMenu(uuid);
                 return;
             default:
-                new QuestGuiDisplayPrompt(uuid).start();
+                new BukkitQuestGuiDisplayPrompt(uuid).start();
                 return;
             }
         }
     }
     
-    public class QuestSavePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestSavePrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestSavePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestSavePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -972,14 +972,14 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitQuestMainPrompt(uuid).start();
             } else {
-                new QuestSavePrompt(uuid).start();
+                new BukkitQuestSavePrompt(uuid).start();
             }
         }
     }
 
-    public class QuestExitPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestExitPrompt extends BukkitQuestsEditorStringPrompt {
         
-        public QuestExitPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestExitPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1052,7 +1052,7 @@ public class BukkitQuestMainPrompt extends BukkitQuestsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitQuestMainPrompt(uuid).start();
             } else {
-                new QuestExitPrompt(uuid).start();
+                new BukkitQuestExitPrompt(uuid).start();
             }
         }
     }

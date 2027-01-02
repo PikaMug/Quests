@@ -117,7 +117,7 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
             if (sender.hasPermission("quests.editor.actions.create")
                     || sender.hasPermission("quests.editor.events.create")) {
                 SessionData.set(uuid, Key.A_OLD_ACTION, "");
-                new ActionSelectCreatePrompt(uuid).start();
+                new BukkitActionSelectCreatePrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
                 new BukkitActionMenuPrompt(uuid).start();
@@ -131,7 +131,7 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
                             + BukkitLang.get("eventEditorNoneToEdit"));
                     new BukkitActionMenuPrompt(uuid).start();
                 } else {
-                    new ActionSelectEditPrompt(uuid).start();
+                    new BukkitActionSelectEditPrompt(uuid).start();
                 }
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
@@ -146,7 +146,7 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
                             + BukkitLang.get("eventEditorNoneToDelete"));
                     new BukkitActionMenuPrompt(uuid).start();
                 } else {
-                    new ActionSelectDeletePrompt(uuid).start();
+                    new BukkitActionSelectDeletePrompt(uuid).start();
                 }
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("noPermission"));
@@ -162,8 +162,8 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionSelectCreatePrompt extends BukkitActionsEditorStringPrompt {
-        public ActionSelectCreatePrompt(final @NotNull UUID uuid) {
+    public class BukkitActionSelectCreatePrompt extends BukkitActionsEditorStringPrompt {
+        public BukkitActionSelectCreatePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -191,7 +191,7 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
             final CommandSender sender = BukkitMiscUtil.getSender(uuid);
             if (input == null) {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                new ActionSelectCreatePrompt(uuid).start();
+                new BukkitActionSelectCreatePrompt(uuid).start();
                 return;
             }
             input = input.trim();
@@ -199,24 +199,24 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
                 for (final Action action : plugin.getLoadedActions()) {
                     if (action.getName().equalsIgnoreCase(input)) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorExists"));
-                        new ActionSelectCreatePrompt(uuid).start();
+                        new BukkitActionSelectCreatePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> actionNames = plugin.getActionFactory().getNamesOfActionsBeingEdited();
                 if (actionNames.contains(input)) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorBeingEdited"));
-                    new ActionSelectCreatePrompt(uuid).start();
+                    new BukkitActionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(".") || input.contains(",")) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorInvalidQuestName"));
-                    new ActionSelectCreatePrompt(uuid).start();
+                    new BukkitActionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.isEmpty()) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new ActionSelectCreatePrompt(uuid).start();
+                    new BukkitActionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 SessionData.set(uuid, Key.A_NAME, input);
@@ -229,9 +229,9 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionSelectEditPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionSelectEditPrompt extends BukkitActionsEditorStringPrompt {
         
-        public ActionSelectEditPrompt(final @NotNull UUID uuid) {
+        public BukkitActionSelectEditPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -270,16 +270,16 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
                     return;
                 }
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorNotFound").replace("<input>", input));
-                new ActionSelectEditPrompt(uuid).start();
+                new BukkitActionSelectEditPrompt(uuid).start();
             } else {
                 new BukkitActionMenuPrompt(uuid).start();
             }
         }
     }
     
-    public class ActionSelectDeletePrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionSelectDeletePrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionSelectDeletePrompt(final @NotNull UUID uuid) {
+        public BukkitActionSelectDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -323,7 +323,7 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
                     }
                     if (used.isEmpty()) {
                         SessionData.set(uuid, Key.ED_EVENT_DELETE, action.getName());
-                        new ActionConfirmDeletePrompt(uuid).start();
+                        new BukkitActionConfirmDeletePrompt(uuid).start();
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorEventInUse")
                         + " \"" + ChatColor.DARK_PURPLE + action.getName() + ChatColor.RED + "\":");
@@ -332,22 +332,22 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
                         }
                         sender.sendMessage(ChatColor.RED 
                                 + BukkitLang.get("eventEditorMustModifyQuests"));
-                        new ActionSelectDeletePrompt(uuid).start();
+                        new BukkitActionSelectDeletePrompt(uuid).start();
                     }
                     return;
                 }
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorNotFound")
                         .replace("<input>", input));
-                new ActionSelectDeletePrompt(uuid).start();
+                new BukkitActionSelectDeletePrompt(uuid).start();
             } else {
                 new BukkitActionMenuPrompt(uuid).start();
             }
         }
     }
 
-    public class ActionConfirmDeletePrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionConfirmDeletePrompt extends BukkitActionsEditorStringPrompt {
         
-        public ActionConfirmDeletePrompt(final @NotNull UUID uuid) {
+        public BukkitActionConfirmDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -416,7 +416,7 @@ public class BukkitActionMenuPrompt extends BukkitActionsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitActionMenuPrompt(uuid).start();
             } else {
-                new ActionConfirmDeletePrompt(uuid).start();
+                new BukkitActionConfirmDeletePrompt(uuid).start();
             }
         }
     }

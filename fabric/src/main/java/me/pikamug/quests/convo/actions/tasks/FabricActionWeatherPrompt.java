@@ -159,10 +159,10 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
         }
         switch (input.intValue()) {
         case 1:
-            new ActionStormPrompt(uuid).start();
+            new FabricActionStormPrompt(uuid).start();
             break;
         case 2:
-            new ActionThunderPrompt(uuid).start();
+            new FabricActionThunderPrompt(uuid).start();
             break;
         case 3:
             final MinecraftServer server = plugin.getServer();
@@ -171,7 +171,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                 final ServerLevel overworld = server.overworld();
                 plugin.getActionFactory().getSelectedLightningLocations()
                         .put(uuid, new FabricLocation(player.level(), BlockPos.ZERO));
-                new ActionLightningPrompt(uuid).start();
+                new FabricActionLightningPrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("consoleError")));
                 new FabricActionWeatherPrompt(uuid).start();
@@ -186,9 +186,9 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
         }
     }
 
-    public class ActionStormPrompt extends FabricActionsEditorIntegerPrompt {
+    public class FabricActionStormPrompt extends FabricActionsEditorIntegerPrompt {
 
-        public ActionStormPrompt(final @NotNull UUID uuid) {
+        public FabricActionStormPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -286,21 +286,21 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
             }
             switch (input.intValue()) {
             case 1:
-                new ActionStormWorldPrompt(uuid).start();
+                new FabricActionStormWorldPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.A_WORLD_STORM) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorSetWorldFirst")));
-                    new ActionStormPrompt(uuid).start();
+                    new FabricActionStormPrompt(uuid).start();
                 } else {
-                    new ActionStormDurationPrompt(uuid).start();
+                    new FabricActionStormDurationPrompt(uuid).start();
                 }
                 break;
             case 3:
                 if (SessionData.get(uuid, Key.A_WORLD_STORM) != null
                         && SessionData.get(uuid, Key.A_WORLD_STORM_DURATION) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorMustSetStormDuration")));
-                    new ActionStormPrompt(uuid).start();
+                    new FabricActionStormPrompt(uuid).start();
                 } else {
                     new FabricActionMainPrompt(uuid).start();
                 }
@@ -309,15 +309,15 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                 new FabricActionMainPrompt(uuid).start();
                 break;
             default:
-                new ActionStormPrompt(uuid).start();
+                new FabricActionStormPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionStormWorldPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionStormWorldPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionStormWorldPrompt(final @NotNull UUID uuid) {
+        public FabricActionStormWorldPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -374,23 +374,23 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                         if (level.dimension().identifier().toString().equalsIgnoreCase(input)
                                 || level.dimension().identifier().getPath().equalsIgnoreCase(input)) {
                             SessionData.set(uuid, Key.A_WORLD_STORM, level.dimension().identifier().toString());
-                            new ActionStormPrompt(uuid).start();
+                            new FabricActionStormPrompt(uuid).start();
                             return;
                         }
                     }
                 }
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorInvalidWorld")
                         .replace("<input>", input)));
-                new ActionStormWorldPrompt(uuid).start();
+                new FabricActionStormWorldPrompt(uuid).start();
                 return;
             }
-            new ActionStormPrompt(uuid).start();
+            new FabricActionStormPrompt(uuid).start();
         }
     }
 
-    public class ActionStormDurationPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionStormDurationPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionStormDurationPrompt(final @NotNull UUID uuid) {
+        public FabricActionStormDurationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -423,7 +423,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                 final int i = Integer.parseInt(input);
                 if (i < 1) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "1")));
-                    new ActionStormDurationPrompt(uuid).start();
+                    new FabricActionStormDurationPrompt(uuid).start();
                     return;
                 } else {
                     SessionData.set(uuid, Key.A_WORLD_STORM_DURATION, i);
@@ -432,13 +432,13 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                         + FabricLang.get("reqNotANumber").replace("<input>", input)));
             }
-            new ActionStormPrompt(uuid).start();
+            new FabricActionStormPrompt(uuid).start();
         }
     }
 
-    public class ActionThunderPrompt extends FabricActionsEditorIntegerPrompt {
+    public class FabricActionThunderPrompt extends FabricActionsEditorIntegerPrompt {
 
-        public ActionThunderPrompt(final @NotNull UUID uuid) {
+        public FabricActionThunderPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -536,41 +536,41 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
             }
             switch (input.intValue()) {
             case 1:
-                new ActionThunderWorldPrompt(uuid).start();
+                new FabricActionThunderWorldPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.A_WORLD_THUNDER) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorSetWorldFirst")));
-                    new ActionThunderPrompt(uuid).start();
+                    new FabricActionThunderPrompt(uuid).start();
                 } else {
-                    new ActionThunderDurationPrompt(uuid).start();
+                    new FabricActionThunderDurationPrompt(uuid).start();
                 }
                 break;
             case 3:
                 sender.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + FabricLang.get("eventEditorThunderCleared")));
                 SessionData.set(uuid, Key.A_WORLD_THUNDER, null);
                 SessionData.set(uuid, Key.A_WORLD_THUNDER_DURATION, null);
-                new ActionThunderPrompt(uuid).start();
+                new FabricActionThunderPrompt(uuid).start();
                 break;
             case 4:
                 if (SessionData.get(uuid, Key.A_WORLD_THUNDER) != null
                         && SessionData.get(uuid, Key.A_WORLD_THUNDER_DURATION) == null) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorMustSetThunderDuration")));
-                    new ActionThunderPrompt(uuid).start();
+                    new FabricActionThunderPrompt(uuid).start();
                 } else {
                     new FabricActionMainPrompt(uuid).start();
                 }
                 break;
             default:
-                new ActionThunderPrompt(uuid).start();
+                new FabricActionThunderPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionThunderWorldPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionThunderWorldPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionThunderWorldPrompt(final @NotNull UUID uuid) {
+        public FabricActionThunderWorldPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -627,23 +627,23 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                         if (level.dimension().identifier().toString().equalsIgnoreCase(input)
                                 || level.dimension().identifier().getPath().equalsIgnoreCase(input)) {
                             SessionData.set(uuid, Key.A_WORLD_THUNDER, level.dimension().identifier().toString());
-                            new ActionThunderPrompt(uuid).start();
+                            new FabricActionThunderPrompt(uuid).start();
                             return;
                         }
                     }
                 }
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorInvalidWorld")
                         .replace("<input>", input)));
-                new ActionThunderWorldPrompt(uuid).start();
+                new FabricActionThunderWorldPrompt(uuid).start();
                 return;
             }
-            new ActionThunderPrompt(uuid).start();
+            new FabricActionThunderPrompt(uuid).start();
         }
     }
 
-    public class ActionThunderDurationPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionThunderDurationPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionThunderDurationPrompt(final @NotNull UUID uuid) {
+        public FabricActionThunderDurationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -677,7 +677,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                 if (i < 1) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                             + FabricLang.get("invalidMinimum").replace("<number>", "1")));
-                    new ActionThunderDurationPrompt(uuid).start();
+                    new FabricActionThunderDurationPrompt(uuid).start();
                     return;
                 } else {
                     SessionData.set(uuid, Key.A_WORLD_THUNDER_DURATION, i);
@@ -686,13 +686,13 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                         + FabricLang.get("reqNotANumber").replace("<input>", input)));
             }
-            new ActionThunderPrompt(uuid).start();
+            new FabricActionThunderPrompt(uuid).start();
         }
     }
 
-    public class ActionLightningPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionLightningPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionLightningPrompt(final @NotNull UUID uuid) {
+        public FabricActionLightningPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -742,7 +742,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                     plugin.getActionFactory().getSelectedLightningLocations().remove(uuid);
                 } else {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorSelectBlockFirst")));
-                    new ActionLightningPrompt(uuid).start();
+                    new FabricActionLightningPrompt(uuid).start();
                     return;
                 }
                 new FabricActionMainPrompt(uuid).start();
@@ -754,7 +754,7 @@ public class FabricActionWeatherPrompt extends FabricActionsEditorIntegerPrompt 
                 plugin.getActionFactory().getSelectedLightningLocations().remove(uuid);
                 new FabricActionMainPrompt(uuid).start();
             } else {
-                new ActionLightningPrompt(uuid).start();
+                new FabricActionLightningPrompt(uuid).start();
             }
         }
     }

@@ -324,11 +324,11 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 1:
             SessionData.set(uuid, "tempMeta", null);
-            new ItemNamePrompt(uuid).start();
+            new BukkitItemNamePrompt(uuid).start();
             break;
         case 2:
             if (SessionData.get(uuid, "tempName") != null) {
-                new ItemAmountPrompt(uuid).start();
+                new BukkitItemAmountPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateNoName"));
                 new BukkitItemStackPrompt(uuid, oldPrompt).start();
@@ -336,7 +336,7 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 3:
             if (SessionData.get(uuid, "tempName") != null && SessionData.get(uuid, "tempAmount") != null) {
-                new ItemDataPrompt(uuid).start();
+                new BukkitItemDataPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateNoNameAmount"));
                 new BukkitItemStackPrompt(uuid, oldPrompt).start();
@@ -344,7 +344,7 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 4:
             if (SessionData.get(uuid, "tempName") != null && SessionData.get(uuid, "tempAmount") != null) {
-                new ItemEnchantmentPrompt(uuid).start();
+                new BukkitItemEnchantmentPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateNoNameAmount"));
                 new BukkitItemStackPrompt(uuid, oldPrompt).start();
@@ -352,7 +352,7 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 5:
             if (SessionData.get(uuid, "tempName") != null && SessionData.get(uuid, "tempAmount") != null) {
-                new ItemDisplayPrompt(uuid).start();
+                new BukkitItemDisplayPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateNoNameAmount"));
                 new BukkitItemStackPrompt(uuid, oldPrompt).start();
@@ -360,7 +360,7 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
             break;
         case 6:
             if (SessionData.get(uuid, "tempName") != null && SessionData.get(uuid, "tempAmount") != null) {
-                new ItemLorePrompt(uuid).start();
+                new BukkitItemLorePrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateNoNameAmount"));
                 new BukkitItemStackPrompt(uuid, oldPrompt).start();
@@ -450,9 +450,9 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemNamePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitItemNamePrompt extends BukkitQuestsEditorStringPrompt {
 
-        public ItemNamePrompt(final @NotNull UUID uuid) {
+        public BukkitItemNamePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -482,7 +482,7 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
                 final Material mat = Material.matchMaterial(s.toUpperCase().replace(" ", "_"));
                 if (mat == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidName"));
-                    new ItemNamePrompt(uuid).start();
+                    new BukkitItemNamePrompt(uuid).start();
                 } else {
                     final BukkitQuestsPlugin plugin = BukkitQuestsPlugin.getInstance();
                     if (plugin.hasLimitedAccess(uuid)) {
@@ -501,9 +501,9 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemAmountPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitItemAmountPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public ItemAmountPrompt(final @NotNull UUID uuid) {
+        public BukkitItemAmountPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -534,14 +534,14 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
                     if (amt < 1 || amt > 64) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                                 .replace("<least>", "1").replace("<greatest>", "64"));
-                        new ItemAmountPrompt(uuid).start();
+                        new BukkitItemAmountPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempAmount", Integer.parseInt(input));
                         new BukkitItemStackPrompt(uuid, oldPrompt).start();
                     }
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new ItemAmountPrompt(uuid).start();
+                    new BukkitItemAmountPrompt(uuid).start();
                 }
             } else {
                 new BukkitItemStackPrompt(uuid, oldPrompt).start();
@@ -549,9 +549,9 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemDataPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitItemDataPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public ItemDataPrompt(final @NotNull UUID uuid) {
+        public BukkitItemDataPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -581,7 +581,7 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
                     final int amt = Integer.parseInt(input);
                     if (amt < 1) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidDurab"));
-                        new ItemDataPrompt(uuid).start();
+                        new BukkitItemDataPrompt(uuid).start();
                     } else {
                         SessionData.set(uuid, "tempData", Short.parseShort(input));
                         new BukkitItemStackPrompt(uuid, oldPrompt).start();
@@ -592,7 +592,7 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
                         new BukkitItemStackPrompt(uuid, oldPrompt).start();
                     }
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new ItemDataPrompt(uuid).start();
+                    new BukkitItemDataPrompt(uuid).start();
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 SessionData.set(uuid, "tempData", null);
@@ -601,9 +601,9 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemEnchantmentPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitItemEnchantmentPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public ItemEnchantmentPrompt(final @NotNull UUID uuid) {
+        public BukkitItemEnchantmentPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -638,10 +638,10 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
                 final Enchantment e = BukkitItemUtil.getEnchantmentFromPrettyName(BukkitMiscUtil.getCapitalized(s));
                 if (e != null) {
                     SessionData.set(uuid, "tempEnchant", e);
-                    new ItemEnchantmentLevelPrompt(uuid, BukkitItemUtil.getPrettyEnchantmentName(e)).start();
+                    new BukkitItemEnchantmentLevelPrompt(uuid, BukkitItemUtil.getPrettyEnchantmentName(e)).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidEnch"));
-                    new ItemEnchantmentPrompt(uuid).start();
+                    new BukkitItemEnchantmentPrompt(uuid).start();
                 }
             } else if (s.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 SessionData.set(uuid, "tempEnchantments", null);
@@ -650,11 +650,11 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class ItemEnchantmentLevelPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitItemEnchantmentLevelPrompt extends BukkitQuestsEditorStringPrompt {
 
         final String enchantment;
 
-        protected ItemEnchantmentLevelPrompt(final @NotNull UUID uuid, final String ench) {
+        protected BukkitItemEnchantmentLevelPrompt(final @NotNull UUID uuid, final String ench) {
             super(uuid);
             enchantment = ench;
         }
@@ -682,7 +682,7 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
                 if (num < 1) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidMinimum")
                             .replace("<number>", "1"));
-                    new ItemEnchantmentLevelPrompt(uuid, enchantment).start();
+                    new BukkitItemEnchantmentLevelPrompt(uuid, enchantment).start();
                 } else {
                     if (SessionData.get(uuid, "tempEnchantments") != null) {
                         @SuppressWarnings("unchecked")
@@ -701,14 +701,14 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
                 }
             } catch (final NumberFormatException e) {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber").replace("<input>", input));
-                new ItemEnchantmentLevelPrompt(uuid, enchantment).start();
+                new BukkitItemEnchantmentLevelPrompt(uuid, enchantment).start();
             }
         }
     }
 
-    public class ItemDisplayPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitItemDisplayPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public ItemDisplayPrompt(final @NotNull UUID uuid) {
+        public BukkitItemDisplayPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -743,9 +743,9 @@ public class BukkitItemStackPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class ItemLorePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitItemLorePrompt extends BukkitQuestsEditorStringPrompt {
 
-        public ItemLorePrompt(final @NotNull UUID uuid) {
+        public BukkitItemLorePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         

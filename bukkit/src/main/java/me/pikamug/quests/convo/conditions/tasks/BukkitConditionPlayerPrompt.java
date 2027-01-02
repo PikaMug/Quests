@@ -178,13 +178,13 @@ public class BukkitConditionPlayerPrompt extends BukkitConditionsEditorIntegerPr
         }
         switch(input.intValue()) {
         case 1:
-            new ConditionPermissionsPrompt(uuid).start();
+            new BukkitConditionPermissionsPrompt(uuid).start();
             break;
         case 2:
-            new ConditionItemsInMainHandListPrompt(uuid).start();
+            new BukkitConditionItemsInMainHandListPrompt(uuid).start();
             break;
         case 3:
-            new ConditionItemsWearListPrompt(uuid).start();
+            new BukkitConditionItemsWearListPrompt(uuid).start();
             break;
         case 4:
             try {
@@ -199,9 +199,9 @@ public class BukkitConditionPlayerPrompt extends BukkitConditionsEditorIntegerPr
         }
     }
     
-    public class ConditionPermissionsPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionPermissionsPrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionPermissionsPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionPermissionsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -240,9 +240,9 @@ public class BukkitConditionPlayerPrompt extends BukkitConditionsEditorIntegerPr
         }
     }
     
-    public class ConditionItemsInMainHandListPrompt extends BukkitConditionsEditorIntegerPrompt {
+    public class BukkitConditionItemsInMainHandListPrompt extends BukkitConditionsEditorIntegerPrompt {
         
-        public ConditionItemsInMainHandListPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionItemsInMainHandListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -354,26 +354,26 @@ public class BukkitConditionPlayerPrompt extends BukkitConditionsEditorIntegerPr
             }
             switch(input.intValue()) {
             case 1:
-                new BukkitItemStackPrompt(uuid, ConditionItemsInMainHandListPrompt.this).start();
+                new BukkitItemStackPrompt(uuid, BukkitConditionItemsInMainHandListPrompt.this).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("conditionEditorConditionCleared"));
                 SessionData.set(uuid, Key.C_WHILE_HOLDING_MAIN_HAND, null);
-                new ConditionItemsInMainHandListPrompt(uuid).start();
+                new BukkitConditionItemsInMainHandListPrompt(uuid).start();
                 break;
             case 3:
                 new BukkitConditionPlayerPrompt(uuid).start();
                 break;
             default:
-                new ConditionItemsInMainHandListPrompt(uuid).start();
+                new BukkitConditionItemsInMainHandListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ConditionItemsWearListPrompt extends BukkitConditionsEditorIntegerPrompt {
+    public class BukkitConditionItemsWearListPrompt extends BukkitConditionsEditorIntegerPrompt {
 
-        public ConditionItemsWearListPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionItemsWearListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -485,18 +485,18 @@ public class BukkitConditionPlayerPrompt extends BukkitConditionsEditorIntegerPr
             }
             switch(input.intValue()) {
                 case 1:
-                    new BukkitItemStackPrompt(uuid, ConditionItemsWearListPrompt.this).start();
+                    new BukkitItemStackPrompt(uuid, BukkitConditionItemsWearListPrompt.this).start();
                     break;
                 case 2:
                     sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("conditionEditorConditionCleared"));
                     SessionData.set(uuid, Key.C_WHILE_WEARING, null);
-                    new ConditionItemsWearListPrompt(uuid).start();
+                    new BukkitConditionItemsWearListPrompt(uuid).start();
                     break;
                 case 3:
                     new BukkitConditionPlayerPrompt(uuid).start();
                     break;
                 default:
-                    new ConditionItemsWearListPrompt(uuid).start();
+                    new BukkitConditionItemsWearListPrompt(uuid).start();
                     break;
             }
         }

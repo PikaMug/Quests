@@ -145,7 +145,7 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
     public void acceptInput(final Number input) {
         switch (input.intValue()) {
         case 1:
-            new ConditionNamePrompt(uuid).start();
+            new BukkitConditionNamePrompt(uuid).start();
             break;
         case 2:
             new BukkitConditionEntityPrompt(uuid).start();
@@ -157,7 +157,7 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
             new BukkitConditionWorldPrompt(uuid).start();
             break;
         case 5:
-            new ConditionPlaceholderListPrompt(uuid).start();
+            new BukkitConditionPlaceholderListPrompt(uuid).start();
             break;
         case 6:
             final Boolean b = (Boolean) SessionData.get(uuid, Key.C_FAIL_QUEST);
@@ -170,13 +170,13 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
             break;
         case 7:
             if (SessionData.get(uuid, Key.C_OLD_CONDITION) != null) {
-                new ConditionSavePrompt(uuid, (String) SessionData.get(uuid, Key.C_OLD_CONDITION)).start();
+                new BukkitConditionSavePrompt(uuid, (String) SessionData.get(uuid, Key.C_OLD_CONDITION)).start();
             } else {
-                new ConditionSavePrompt(uuid, null).start();
+                new BukkitConditionSavePrompt(uuid, null).start();
             }
             break;
         case 8:
-            new ConditionExitPrompt(uuid).start();
+            new BukkitConditionExitPrompt(uuid).start();
             break;
         default:
             new BukkitConditionMainPrompt(uuid).start();
@@ -184,9 +184,9 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
         }
     }
     
-    public class ConditionNamePrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionNamePrompt extends BukkitConditionsEditorStringPrompt {
 
-        public ConditionNamePrompt(final @NotNull UUID uuid) {
+        public BukkitConditionNamePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -219,19 +219,19 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
                 for (final Condition c : plugin.getLoadedConditions()) {
                     if (c.getName().equalsIgnoreCase(input)) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("conditionEditorExists"));
-                        new ConditionNamePrompt(uuid).start();
+                        new BukkitConditionNamePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> conditionNames = plugin.getConditionFactory().getNamesOfConditionsBeingEdited();
                 if (conditionNames.contains(input)) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorBeingEdited"));
-                    new ConditionNamePrompt(uuid).start();
+                    new BukkitConditionNamePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(",")) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorInvalidQuestName"));
-                    new ConditionNamePrompt(uuid).start();
+                    new BukkitConditionNamePrompt(uuid).start();
                     return;
                 }
                 conditionNames.remove((String) SessionData.get(uuid, Key.C_NAME));
@@ -243,9 +243,9 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
         }
     }
     
-    public class ConditionPlaceholderListPrompt extends BukkitConditionsEditorIntegerPrompt {
+    public class BukkitConditionPlaceholderListPrompt extends BukkitConditionsEditorIntegerPrompt {
 
-        public ConditionPlaceholderListPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionPlaceholderListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -364,16 +364,16 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
             }
             switch(input.intValue()) {
             case 1:
-                new ConditionPlaceholderIdentifierPrompt(uuid).start();
+                new BukkitConditionPlaceholderIdentifierPrompt(uuid).start();
                 break;
             case 2:
-                new ConditionPlaceholderValuePrompt(uuid).start();
+                new BukkitConditionPlaceholderValuePrompt(uuid).start();
                 break;
             case 3:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("conditionEditorPlaceholderCleared"));
                 SessionData.set(uuid, Key.C_WHILE_PLACEHOLDER_ID, null);
                 SessionData.set(uuid, Key.C_WHILE_PLACEHOLDER_VAL, null);
-                new ConditionPlaceholderListPrompt(uuid).start();
+                new BukkitConditionPlaceholderListPrompt(uuid).start();
                 break;
             case 4:
                 final int one;
@@ -394,19 +394,19 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
                     new BukkitConditionMainPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("listsNotSameSize"));
-                    new ConditionPlaceholderListPrompt(uuid).start();
+                    new BukkitConditionPlaceholderListPrompt(uuid).start();
                 }
                 break;
             default:
-                new ConditionPlaceholderListPrompt(uuid).start();
+                new BukkitConditionPlaceholderListPrompt(uuid).start();
                 break;
             }
         }
     }
     
-    public class ConditionPlaceholderIdentifierPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionPlaceholderIdentifierPrompt extends BukkitConditionsEditorStringPrompt {
 
-        public ConditionPlaceholderIdentifierPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionPlaceholderIdentifierPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -448,13 +448,13 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
                 }
                 SessionData.set(uuid, Key.C_WHILE_PLACEHOLDER_ID, identifiers);
             }
-            new ConditionPlaceholderListPrompt(uuid).start();
+            new BukkitConditionPlaceholderListPrompt(uuid).start();
         }
     }
     
-    public class ConditionPlaceholderValuePrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionPlaceholderValuePrompt extends BukkitConditionsEditorStringPrompt {
 
-        public ConditionPlaceholderValuePrompt(final @NotNull UUID uuid) {
+        public BukkitConditionPlaceholderValuePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -487,16 +487,16 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
                final List<String> values = new LinkedList<>(Arrays.asList(args));
                SessionData.set(uuid, Key.C_WHILE_PLACEHOLDER_VAL, values);
             }
-            new ConditionPlaceholderListPrompt(uuid).start();
+            new BukkitConditionPlaceholderListPrompt(uuid).start();
         }
     }
 
-    public class ConditionSavePrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionSavePrompt extends BukkitConditionsEditorStringPrompt {
 
         String modName = null;
         LinkedList<String> modified = new LinkedList<>();
 
-        public ConditionSavePrompt(final @NotNull UUID uuid, final String modifiedName) {
+        public BukkitConditionSavePrompt(final @NotNull UUID uuid, final String modifiedName) {
             super(uuid);
             if (modifiedName != null) {
                 modName = modifiedName;
@@ -591,14 +591,14 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitConditionMainPrompt(uuid).start();
             } else {
-                new ConditionSavePrompt(uuid, modName).start();
+                new BukkitConditionSavePrompt(uuid, modName).start();
             }
         }
     }
     
-    public class ConditionExitPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionExitPrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionExitPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionExitPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -668,7 +668,7 @@ public class BukkitConditionMainPrompt extends BukkitConditionsEditorIntegerProm
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitConditionMainPrompt(uuid).start();
             } else {
-                new ConditionExitPrompt(uuid).start();
+                new BukkitConditionExitPrompt(uuid).start();
             }
         }
     }

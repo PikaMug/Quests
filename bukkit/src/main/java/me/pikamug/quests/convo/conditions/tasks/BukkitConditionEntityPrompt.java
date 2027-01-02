@@ -150,10 +150,10 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
         }
         switch(input.intValue()) {
         case 1:
-            new ConditionEntitiesPrompt(uuid).start();
+            new BukkitConditionEntitiesPrompt(uuid).start();
             break;
         case 2:
-            new ConditionNpcsPrompt(uuid).start();
+            new BukkitConditionNpcsPrompt(uuid).start();
             break;
         case 3:
             try {
@@ -169,9 +169,9 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
         }
     }
     
-    public class ConditionEntitiesPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionEntitiesPrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionEntitiesPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionEntitiesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -232,13 +232,13 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidMob")
                                     .replace("<input>", s));
-                            new ConditionEntitiesPrompt(uuid).start();
+                            new BukkitConditionEntitiesPrompt(uuid).start();
                             break;
                         }
                     } else {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidMob")
                                 .replace("<input>", s));
-                        new ConditionEntitiesPrompt(uuid).start();
+                        new BukkitConditionEntitiesPrompt(uuid).start();
                         break;
                     }
                 }
@@ -247,9 +247,9 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
         }
     }
     
-    public class ConditionNpcsPrompt extends BukkitConditionsEditorStringPrompt {
+    public class BukkitConditionNpcsPrompt extends BukkitConditionsEditorStringPrompt {
         
-        public ConditionNpcsPrompt(final @NotNull UUID uuid) {
+        public BukkitConditionNpcsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -300,13 +300,13 @@ public class BukkitConditionEntityPrompt extends BukkitConditionsEditorIntegerPr
                         } else {
                             sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidNPC")
                                     .replace("<input>", s));
-                            new ConditionNpcsPrompt(uuid).start();
+                            new BukkitConditionNpcsPrompt(uuid).start();
                             break;
                         }
                     } catch (final IllegalArgumentException e) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorNotListOfUniqueIds")
                                 .replace("<data>", input));
-                        new ConditionNpcsPrompt(uuid).start();
+                        new BukkitConditionNpcsPrompt(uuid).start();
                         break;
                     }
                 }

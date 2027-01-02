@@ -161,10 +161,10 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
         }
         switch (input.intValue()) {
         case 1:
-            new ActionStormPrompt(uuid).start();
+            new BukkitActionStormPrompt(uuid).start();
             break;
         case 2:
-            new ActionThunderPrompt(uuid).start();
+            new BukkitActionThunderPrompt(uuid).start();
             break;
         case 3:
             if (sender instanceof Player) {
@@ -177,7 +177,7 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 }
                 selectedLightningLocations.put(uuid, Bukkit.getWorlds().get(0).getBlockAt(0,0,0));
                 plugin.getActionFactory().setSelectedLightningLocations(selectedLightningLocations);
-                new ActionLightningPrompt(uuid).start();
+                new BukkitActionLightningPrompt(uuid).start();
             } else {
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("consoleError"));
                 new BukkitActionWeatherPrompt(uuid).start();
@@ -192,9 +192,9 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
         }
     }
     
-    public class ActionStormPrompt extends BukkitActionsEditorIntegerPrompt {
+    public class BukkitActionStormPrompt extends BukkitActionsEditorIntegerPrompt {
 
-        public ActionStormPrompt(final @NotNull UUID uuid) {
+        public BukkitActionStormPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -292,21 +292,21 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
             }
             switch (input.intValue()) {
             case 1:
-                new ActionStormWorldPrompt(uuid).start();
+                new BukkitActionStormWorldPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.A_WORLD_STORM) == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorSetWorldFirst"));
-                    new ActionStormPrompt(uuid).start();
+                    new BukkitActionStormPrompt(uuid).start();
                 } else {
-                    new ActionStormDurationPrompt(uuid).start();
+                    new BukkitActionStormDurationPrompt(uuid).start();
                 }
                 break;
             case 3:
                 if (SessionData.get(uuid, Key.A_WORLD_STORM) != null
                         && SessionData.get(uuid, Key.A_WORLD_STORM_DURATION) == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorMustSetStormDuration"));
-                    new ActionStormPrompt(uuid).start();
+                    new BukkitActionStormPrompt(uuid).start();
                 } else {
                     new BukkitActionMainPrompt(uuid).start();
                 }
@@ -315,15 +315,15 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 new BukkitActionMainPrompt(uuid).start();
                 break;
             default:
-                new ActionStormPrompt(uuid).start();
+                new BukkitActionStormPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionStormWorldPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionStormWorldPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionStormWorldPrompt(final @NotNull UUID uuid) {
+        public BukkitActionStormWorldPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -371,17 +371,17 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorInvalidWorld")
                             .replace("<input>", input));
-                    new ActionStormWorldPrompt(uuid).start();
+                    new BukkitActionStormWorldPrompt(uuid).start();
                     return;
                 }
             }
-            new ActionStormPrompt(uuid).start();
+            new BukkitActionStormPrompt(uuid).start();
         }
     }
 
-    public class ActionStormDurationPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionStormDurationPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionStormDurationPrompt(final @NotNull UUID uuid) {
+        public BukkitActionStormDurationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -414,7 +414,7 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 final int i = Integer.parseInt(input);
                 if (i < 1) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidMinimum").replace("<number>", "1"));
-                    new ActionStormDurationPrompt(uuid).start();
+                    new BukkitActionStormDurationPrompt(uuid).start();
                     return;
                 } else {
                     SessionData.set(uuid, Key.A_WORLD_STORM_DURATION, i);
@@ -423,13 +423,13 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 sender.sendMessage(ChatColor.RED 
                         + BukkitLang.get("reqNotANumber").replace("<input>", input));
             }
-            new ActionStormPrompt(uuid).start();
+            new BukkitActionStormPrompt(uuid).start();
         }
     }
 
-    public class ActionThunderPrompt extends BukkitActionsEditorIntegerPrompt {
+    public class BukkitActionThunderPrompt extends BukkitActionsEditorIntegerPrompt {
 
-        public ActionThunderPrompt(final @NotNull UUID uuid) {
+        public BukkitActionThunderPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -527,41 +527,41 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
             }
             switch (input.intValue()) {
             case 1:
-                new ActionThunderWorldPrompt(uuid).start();
+                new BukkitActionThunderWorldPrompt(uuid).start();
                 break;
             case 2:
                 if (SessionData.get(uuid, Key.A_WORLD_THUNDER) == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorSetWorldFirst"));
-                    new ActionThunderPrompt(uuid).start();
+                    new BukkitActionThunderPrompt(uuid).start();
                 } else {
-                    new ActionThunderDurationPrompt(uuid).start();
+                    new BukkitActionThunderDurationPrompt(uuid).start();
                 }
                 break;
             case 3:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("eventEditorThunderCleared"));
                 SessionData.set(uuid, Key.A_WORLD_THUNDER, null);
                 SessionData.set(uuid, Key.A_WORLD_THUNDER_DURATION, null);
-                new ActionThunderPrompt(uuid).start();
+                new BukkitActionThunderPrompt(uuid).start();
                 break;
             case 4:
                 if (SessionData.get(uuid, Key.A_WORLD_THUNDER) != null
                         && SessionData.get(uuid, Key.A_WORLD_THUNDER_DURATION) == null) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorMustSetThunderDuration"));
-                    new ActionThunderPrompt(uuid).start();
+                    new BukkitActionThunderPrompt(uuid).start();
                 } else {
                     new BukkitActionMainPrompt(uuid).start();
                 }
                 break;
             default:
-                new ActionThunderPrompt(uuid).start();
+                new BukkitActionThunderPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionThunderWorldPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionThunderWorldPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionThunderWorldPrompt(final @NotNull UUID uuid) {
+        public BukkitActionThunderWorldPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -609,17 +609,17 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorInvalidWorld")
                             .replace("<input>", input));
-                    new ActionThunderWorldPrompt(uuid).start();
+                    new BukkitActionThunderWorldPrompt(uuid).start();
                     return;
                 }
             }
-            new ActionThunderPrompt(uuid).start();
+            new BukkitActionThunderPrompt(uuid).start();
         }
     }
 
-    public class ActionThunderDurationPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionThunderDurationPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionThunderDurationPrompt(final @NotNull UUID uuid) {
+        public BukkitActionThunderDurationPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -653,7 +653,7 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 if (i < 1) {
                     sender.sendMessage(ChatColor.RED 
                             + BukkitLang.get("invalidMinimum").replace("<number>", "1"));
-                    new ActionThunderDurationPrompt(uuid).start();
+                    new BukkitActionThunderDurationPrompt(uuid).start();
                     return;
                 } else {
                     SessionData.set(uuid, Key.A_WORLD_THUNDER_DURATION, i);
@@ -662,13 +662,13 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 sender.sendMessage(ChatColor.RED 
                         + BukkitLang.get("reqNotANumber").replace("<input>", input));
             }
-            new ActionThunderPrompt(uuid).start();
+            new BukkitActionThunderPrompt(uuid).start();
         }
     }
     
-    public class ActionLightningPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionLightningPrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionLightningPrompt(final @NotNull UUID uuid) {
+        public BukkitActionLightningPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -721,7 +721,7 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                     plugin.getActionFactory().setSelectedLightningLocations(selectedLightningLocations);
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorSelectBlockFirst"));
-                    new ActionLightningPrompt(uuid).start();
+                    new BukkitActionLightningPrompt(uuid).start();
                     return;
                 }
                 new BukkitActionMainPrompt(uuid).start();
@@ -739,7 +739,7 @@ public class BukkitActionWeatherPrompt extends BukkitActionsEditorIntegerPrompt 
                 plugin.getActionFactory().setSelectedLightningLocations(selectedLightningLocations);
                 new BukkitActionMainPrompt(uuid).start();
             } else {
-                new ActionLightningPrompt(uuid).start();
+                new BukkitActionLightningPrompt(uuid).start();
             }
         }
     }

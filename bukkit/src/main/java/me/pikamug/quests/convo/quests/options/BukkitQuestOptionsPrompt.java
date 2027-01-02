@@ -110,13 +110,13 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
     public void acceptInput(final Number input) {
         switch (input.intValue()) {
         case 1:
-            new QuestOptionsGeneralPrompt(uuid).start();
+            new BukkitQuestOptionsGeneralPrompt(uuid).start();
             break;
         case 2:
-            new QuestOptionsMultiplayerPrompt(uuid).start();
+            new BukkitQuestOptionsMultiplayerPrompt(uuid).start();
             break;
         case 3:
-            new QuestOptionsGlobalPrompt(uuid).start();
+            new BukkitQuestOptionsGlobalPrompt(uuid).start();
             break;
         case 4:
             plugin.getQuestFactory().returnToMenu(uuid);
@@ -127,9 +127,9 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestOptionsPluginPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestOptionsPluginPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestOptionsPluginPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestOptionsPluginPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -176,7 +176,7 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
                 if (input.equalsIgnoreCase("Quests")) {
                     sender.sendMessage(" " + ChatColor.AQUA + ChatColor.UNDERLINE
                             + "https://www.youtube.com/watch?v=gvdf5n-zI14");
-                    new QuestOptionsPluginPrompt(uuid).start();
+                    new BukkitQuestOptionsPluginPrompt(uuid).start();
                     return;
                 }
                 String properCase = null;
@@ -189,7 +189,7 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     String text = BukkitLang.get("optNotAPluginName");
                     text = text.replace("<plugin>", ChatColor.LIGHT_PURPLE + input + ChatColor.RED);
                     sender.sendMessage(text);
-                    new QuestOptionsPluginPrompt(uuid).start();
+                    new BukkitQuestOptionsPluginPrompt(uuid).start();
                     return;
                 }
                 SessionData.set(uuid, Key.OPT_EXTERNAL_PARTY_PLUGIN, properCase);
@@ -200,9 +200,9 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestOptionsTrueFalsePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestOptionsTrueFalsePrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestOptionsTrueFalsePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestOptionsTrueFalsePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -264,7 +264,7 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
                     SessionData.set(uuid, tempKey, false);
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("itemCreateInvalidInput"));
-                    new QuestOptionsTrueFalsePrompt(uuid).start();
+                    new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                     return;
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
@@ -274,9 +274,9 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestOptionsLevelPrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestOptionsLevelPrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestOptionsLevelPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestOptionsLevelPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -374,9 +374,9 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestOptionsDistancePrompt extends BukkitQuestsEditorStringPrompt {
+    public class BukkitQuestOptionsDistancePrompt extends BukkitQuestsEditorStringPrompt {
 
-        public QuestOptionsDistancePrompt(final @NotNull UUID uuid) {
+        public BukkitQuestOptionsDistancePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -420,9 +420,9 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestOptionsGeneralPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestOptionsGeneralPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestOptionsGeneralPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestOptionsGeneralPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -545,23 +545,23 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
             switch (input.intValue()) {
             case 1:
                 tempKey = Key.OPT_ALLOW_COMMANDS;
-                tempPrompt = new QuestOptionsGeneralPrompt(uuid);
-                new QuestOptionsTrueFalsePrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsGeneralPrompt(uuid);
+                new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                 break;
             case 2:
                 tempKey = Key.OPT_ALLOW_QUITTING;
-                tempPrompt = new QuestOptionsGeneralPrompt(uuid);
-                new QuestOptionsTrueFalsePrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsGeneralPrompt(uuid);
+                new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                 break;
             case 3:
                 tempKey = Key.OPT_IGNORE_SILK_TOUCH;
-                tempPrompt = new QuestOptionsGeneralPrompt(uuid);
-                new QuestOptionsTrueFalsePrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsGeneralPrompt(uuid);
+                new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                 break;
             case 4:
                 tempKey = Key.OPT_IGNORE_BLOCK_REPLACE;
-                tempPrompt = new QuestOptionsGeneralPrompt(uuid);
-                new QuestOptionsTrueFalsePrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsGeneralPrompt(uuid);
+                new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                 break;
             case 5:
                 tempKey = null;
@@ -579,9 +579,9 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
     
-    public class QuestOptionsMultiplayerPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestOptionsMultiplayerPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestOptionsMultiplayerPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestOptionsMultiplayerPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -730,33 +730,33 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
             switch (input.intValue()) {
             case 1:
                 tempKey = Key.OPT_EXTERNAL_PARTY_PLUGIN;
-                tempPrompt = new QuestOptionsMultiplayerPrompt(uuid);
-                new QuestOptionsPluginPrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsMultiplayerPrompt(uuid);
+                new BukkitQuestOptionsPluginPrompt(uuid).start();
                 break;
             case 2:
                 tempKey = Key.OPT_USE_PARTIES_PLUGIN;
-                tempPrompt = new QuestOptionsMultiplayerPrompt(uuid);
-                new QuestOptionsTrueFalsePrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsMultiplayerPrompt(uuid);
+                new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                 break;
             case 3:
                 tempKey = Key.OPT_SHARE_PROGRESS_LEVEL;
-                tempPrompt = new QuestOptionsMultiplayerPrompt(uuid);
-                new QuestOptionsLevelPrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsMultiplayerPrompt(uuid);
+                new BukkitQuestOptionsLevelPrompt(uuid).start();
                 break;
             case 4:
                 tempKey = Key.OPT_SHARE_SAME_QUEST_ONLY;
-                tempPrompt = new QuestOptionsMultiplayerPrompt(uuid);
-                new QuestOptionsTrueFalsePrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsMultiplayerPrompt(uuid);
+                new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                 break;
             case 5:
                 tempKey = Key.OPT_SHARE_DISTANCE;
-                tempPrompt = new QuestOptionsMultiplayerPrompt(uuid);
-                new QuestOptionsDistancePrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsMultiplayerPrompt(uuid);
+                new BukkitQuestOptionsDistancePrompt(uuid).start();
                 break;
             case 6:
                 tempKey = Key.OPT_HANDLE_OFFLINE_PLAYERS;
-                tempPrompt = new QuestOptionsMultiplayerPrompt(uuid);
-                new QuestOptionsTrueFalsePrompt(uuid).start();
+                tempPrompt = new BukkitQuestOptionsMultiplayerPrompt(uuid);
+                new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                 break;
             case 7:
                 tempKey = null;
@@ -775,9 +775,9 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestOptionsGlobalPrompt extends BukkitQuestsEditorIntegerPrompt {
+    public class BukkitQuestOptionsGlobalPrompt extends BukkitQuestsEditorIntegerPrompt {
 
-        public QuestOptionsGlobalPrompt(final @NotNull UUID uuid) {
+        public BukkitQuestOptionsGlobalPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -908,23 +908,23 @@ public class BukkitQuestOptionsPrompt extends BukkitQuestsEditorIntegerPrompt {
             switch (input.intValue()) {
                 case 1:
                     tempKey = Key.OPT_GIVE_GLOBALLY_AT_LOGIN;
-                    tempPrompt = new QuestOptionsGlobalPrompt(uuid);
-                    new QuestOptionsTrueFalsePrompt(uuid).start();
+                    tempPrompt = new BukkitQuestOptionsGlobalPrompt(uuid);
+                    new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                     break;
                 case 2:
                     tempKey = Key.OPT_ALLOW_STACKING_GLOBAL;
-                    tempPrompt = new QuestOptionsGlobalPrompt(uuid);
-                    new QuestOptionsTrueFalsePrompt(uuid).start();
+                    tempPrompt = new BukkitQuestOptionsGlobalPrompt(uuid);
+                    new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                     break;
                 case 3:
                     tempKey = Key.OPT_INFORM_QUEST_START;
-                    tempPrompt = new QuestOptionsGlobalPrompt(uuid);
-                    new QuestOptionsTrueFalsePrompt(uuid).start();
+                    tempPrompt = new BukkitQuestOptionsGlobalPrompt(uuid);
+                    new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                     break;
                 case 4:
                     tempKey = Key.OPT_OVERRIDE_MAX_QUESTS;
-                    tempPrompt = new QuestOptionsGlobalPrompt(uuid);
-                    new QuestOptionsTrueFalsePrompt(uuid).start();
+                    tempPrompt = new BukkitQuestOptionsGlobalPrompt(uuid);
+                    new BukkitQuestOptionsTrueFalsePrompt(uuid).start();
                     break;
                 case 5:
                     tempKey = null;

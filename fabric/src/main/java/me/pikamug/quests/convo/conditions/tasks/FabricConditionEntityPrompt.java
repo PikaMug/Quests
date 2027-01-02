@@ -151,10 +151,10 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
         }
         switch(input.intValue()) {
         case 1:
-            new ConditionEntitiesPrompt(uuid).start();
+            new FabricConditionEntitiesPrompt(uuid).start();
             break;
         case 2:
-            new ConditionNpcsPrompt(uuid).start();
+            new FabricConditionNpcsPrompt(uuid).start();
             break;
         case 3:
             try {
@@ -170,9 +170,9 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
         }
     }
 
-    public class ConditionEntitiesPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionEntitiesPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionEntitiesPrompt(final @NotNull UUID uuid) {
+        public FabricConditionEntitiesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -228,7 +228,7 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
                     } else {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("stageEditorInvalidMob")
                                 .replace("<input>", s)));
-                        new ConditionEntitiesPrompt(uuid).start();
+                        new FabricConditionEntitiesPrompt(uuid).start();
                         break;
                     }
                 }
@@ -237,9 +237,9 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
         }
     }
 
-    public class ConditionNpcsPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionNpcsPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionNpcsPrompt(final @NotNull UUID uuid) {
+        public FabricConditionNpcsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -290,13 +290,13 @@ public class FabricConditionEntityPrompt extends FabricConditionsEditorIntegerPr
                         } else {
                             sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("stageEditorInvalidNPC")
                                     .replace("<input>", s)));
-                            new ConditionNpcsPrompt(uuid).start();
+                            new FabricConditionNpcsPrompt(uuid).start();
                             break;
                         }
                     } catch (final IllegalArgumentException e) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("stageEditorNotListOfUniqueIds")
                                 .replace("<data>", input)));
-                        new ConditionNpcsPrompt(uuid).start();
+                        new FabricConditionNpcsPrompt(uuid).start();
                         break;
                     }
                 }

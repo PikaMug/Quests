@@ -204,7 +204,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
     public void acceptInput(final Number input) {
         switch (input.intValue()) {
         case 1:
-            new ActionNamePrompt(uuid).start();
+            new BukkitActionNamePrompt(uuid).start();
             break;
         case 2:
             new BukkitActionPlayerPrompt(uuid).start();
@@ -219,12 +219,12 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             new BukkitActionWeatherPrompt(uuid).start();
             break;
         case 6:
-            new ActionMobListPrompt(uuid).start();
+            new BukkitActionMobListPrompt(uuid).start();
             break;
         case 7:
             if (plugin.getDependencies().getDenizenApi() != null) {
                 if (!plugin.hasLimitedAccess(uuid)) {
-                    new ActionDenizenPrompt(uuid).start();
+                    new BukkitActionDenizenPrompt(uuid).start();
                 } else {
                     BukkitMiscUtil.getSender(uuid).sendMessage(ChatColor.RED + BukkitLang.get("modeDeny")
                             .replace("<mode>", BukkitLang.get("trialMode")));
@@ -245,13 +245,13 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             break;
         case 9:
             if (SessionData.get(uuid, Key.A_OLD_ACTION) != null) {
-                new ActionSavePrompt(uuid, (String) SessionData.get(uuid, Key.A_OLD_ACTION)).start();
+                new BukkitActionSavePrompt(uuid, (String) SessionData.get(uuid, Key.A_OLD_ACTION)).start();
             } else {
-                new ActionSavePrompt(uuid, null).start();
+                new BukkitActionSavePrompt(uuid, null).start();
             }
             break;
         case 10:
-            new ActionExitPrompt(uuid).start();
+            new BukkitActionExitPrompt(uuid).start();
             break;
         default:
             new BukkitActionMainPrompt(uuid).start();
@@ -259,9 +259,9 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
     
-    public class ActionNamePrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionNamePrompt extends BukkitActionsEditorStringPrompt {
 
-        public ActionNamePrompt(final @NotNull UUID uuid) {
+        public BukkitActionNamePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -294,19 +294,19 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                 for (final Action a : plugin.getLoadedActions()) {
                     if (a.getName().equalsIgnoreCase(input)) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorExists"));
-                        new ActionNamePrompt(uuid).start();
+                        new BukkitActionNamePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> actionNames = plugin.getActionFactory().getNamesOfActionsBeingEdited();
                 if (actionNames.contains(input)) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorBeingEdited"));
-                    new ActionNamePrompt(uuid).start();
+                    new BukkitActionNamePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(",")) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("questEditorInvalidQuestName"));
-                    new ActionNamePrompt(uuid).start();
+                    new BukkitActionNamePrompt(uuid).start();
                     return;
                 }
                 actionNames.remove((String) SessionData.get(uuid, Key.A_NAME));
@@ -318,9 +318,9 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionMobListPrompt extends BukkitActionsEditorIntegerPrompt {
+    public class BukkitActionMobListPrompt extends BukkitActionsEditorIntegerPrompt {
         
-        public ActionMobListPrompt(final @NotNull UUID uuid) {
+        public BukkitActionMobListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -417,28 +417,28 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new ActionMobPrompt(uuid, null).start();
+                new BukkitActionMobPrompt(uuid, null).start();
                 break;
             case 2:
                 sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("eventEditorMobSpawnsCleared"));
                 SessionData.set(uuid, Key.A_MOBS, null);
-                new ActionMobListPrompt(uuid).start();
+                new BukkitActionMobListPrompt(uuid).start();
                 break;
             case 3:
                 new BukkitActionMainPrompt(uuid).start();
                 break;
             default:
-                new ActionMobListPrompt(uuid).start();
+                new BukkitActionMobListPrompt(uuid).start();
                 break;
             }
         }
     }
 
-    public class ActionMobPrompt extends BukkitActionsEditorIntegerPrompt {
+    public class BukkitActionMobPrompt extends BukkitActionsEditorIntegerPrompt {
 
         private BukkitQuestMob questMob;
 
-        public ActionMobPrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
+        public BukkitActionMobPrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -552,13 +552,13 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             }
             switch (input.intValue()) {
             case 1:
-                new ActionMobNamePrompt(uuid, questMob).start();
+                new BukkitActionMobNamePrompt(uuid, questMob).start();
                 break;
             case 2:
-                new ActionMobTypePrompt(uuid, questMob).start();
+                new BukkitActionMobTypePrompt(uuid, questMob).start();
                 break;
             case 3:
-                new ActionMobAmountPrompt(uuid, questMob).start();
+                new BukkitActionMobAmountPrompt(uuid, questMob).start();
                 break;
             case 4:
                 if (sender instanceof Player) {
@@ -566,35 +566,35 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                             = plugin.getActionFactory().getSelectedMobLocations();
                     if (BukkitMiscUtil.getWorlds().isEmpty()) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("unknownError"));
-                        new ActionMobLocationPrompt(uuid, questMob).start();
+                        new BukkitActionMobLocationPrompt(uuid, questMob).start();
                     }
                     selectedMobLocations.put(uuid, Bukkit.getWorlds().get(0).getBlockAt(0,0,0));
                     plugin.getActionFactory().setSelectedMobLocations(selectedMobLocations);
-                    new ActionMobLocationPrompt(uuid, questMob).start();
+                    new BukkitActionMobLocationPrompt(uuid, questMob).start();
                 } else {
                     sender.sendMessage(ChatColor.YELLOW + BukkitLang.get("consoleError"));
                     new BukkitActionMainPrompt(uuid).start();
                 }
                 break;
             case 5:
-                new ActionMobEquipmentPrompt(uuid, questMob).start();
+                new BukkitActionMobEquipmentPrompt(uuid, questMob).start();
                 break;
             case 6:
-                new ActionMobListPrompt(uuid).start();
+                new BukkitActionMobListPrompt(uuid).start();
                 break;
             case 7:
                 if (questMob.getType() == null) {
                     sender.sendMessage(ChatColor.RED
                             + BukkitLang.get("eventEditorMustSetMobTypesFirst"));
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new BukkitActionMobPrompt(uuid, questMob).start();
                 } else if (questMob.getSpawnLocation() == null) {
                     sender.sendMessage(ChatColor.RED
                             + BukkitLang.get("eventEditorMustSetMobLocationFirst"));
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new BukkitActionMobPrompt(uuid, questMob).start();
                 } else if (questMob.getSpawnAmounts() == null) {
                     sender.sendMessage(ChatColor.RED
                             + BukkitLang.get("eventEditorMustSetMobAmountsFirst"));
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new BukkitActionMobPrompt(uuid, questMob).start();
                 }
                 final LinkedList<QuestMob> list = SessionData.get(uuid, Key.A_MOBS) == null ? new LinkedList<>()
                         : (LinkedList<QuestMob>) SessionData.get(uuid, Key.A_MOBS);
@@ -602,21 +602,21 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                     list.add(questMob);
                     SessionData.set(uuid, Key.A_MOBS, list);
                 }
-                new ActionMobListPrompt(uuid).start();
+                new BukkitActionMobListPrompt(uuid).start();
                 break;
             default:
-                new ActionMobPrompt(uuid, questMob).start();
+                new BukkitActionMobPrompt(uuid, questMob).start();
                 break;
             }
         }
     }
 
-    public class ActionMobEquipmentPrompt extends BukkitActionsEditorIntegerPrompt {
+    public class BukkitActionMobEquipmentPrompt extends BukkitActionsEditorIntegerPrompt {
 
         private BukkitQuestMob questMob;
         private Integer itemIndex = -1;
 
-        public ActionMobEquipmentPrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
+        public BukkitActionMobEquipmentPrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -780,54 +780,54 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             switch (input.intValue()) {
                 case 1:
                     itemIndex = 0;
-                    new BukkitItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                    new BukkitItemStackPrompt(uuid, BukkitActionMobEquipmentPrompt.this).start();
                     break;
                 case 2:
-                    new ActionMobDropPrompt(uuid, 0, questMob).start();
+                    new BukkitActionMobDropPrompt(uuid, 0, questMob).start();
                     break;
                 case 3:
                     itemIndex = 1;
-                    new BukkitItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                    new BukkitItemStackPrompt(uuid, BukkitActionMobEquipmentPrompt.this).start();
                     break;
                 case 4:
-                    new ActionMobDropPrompt(uuid, 1, questMob).start();
+                    new BukkitActionMobDropPrompt(uuid, 1, questMob).start();
                     break;
                 case 5:
                     itemIndex = 2;
-                    new BukkitItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                    new BukkitItemStackPrompt(uuid, BukkitActionMobEquipmentPrompt.this).start();
                     break;
                 case 6:
-                    new ActionMobDropPrompt(uuid, 2, questMob).start();
+                    new BukkitActionMobDropPrompt(uuid, 2, questMob).start();
                     break;
                 case 7:
                     itemIndex = 3;
-                    new BukkitItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                    new BukkitItemStackPrompt(uuid, BukkitActionMobEquipmentPrompt.this).start();
                     break;
                 case 8:
-                    new ActionMobDropPrompt(uuid, 3, questMob).start();
+                    new BukkitActionMobDropPrompt(uuid, 3, questMob).start();
                     break;
                 case 9:
                     itemIndex = 4;
-                    new BukkitItemStackPrompt(uuid, ActionMobEquipmentPrompt.this).start();
+                    new BukkitItemStackPrompt(uuid, BukkitActionMobEquipmentPrompt.this).start();
                     break;
                 case 10:
-                    new ActionMobDropPrompt(uuid, 4, questMob).start();
+                    new BukkitActionMobDropPrompt(uuid, 4, questMob).start();
                     break;
                 case 11:
-                    new ActionMobListPrompt(uuid).start();
+                    new BukkitActionMobListPrompt(uuid).start();
                     break;
                 default:
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new BukkitActionMobPrompt(uuid, questMob).start();
                     break;
             }
         }
     }
 
-    public class ActionMobNamePrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionMobNamePrompt extends BukkitActionsEditorStringPrompt {
 
         private final BukkitQuestMob questMob;
 
-        public ActionMobNamePrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
+        public BukkitActionMobNamePrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -857,23 +857,23 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                 return;
             }
             if (input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
-                new ActionMobPrompt(uuid, questMob).start();
+                new BukkitActionMobPrompt(uuid, questMob).start();
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 questMob.setName(null);
-                new ActionMobPrompt(uuid, questMob).start();
+                new BukkitActionMobPrompt(uuid, questMob).start();
             } else {
                 input = ChatColor.translateAlternateColorCodes('&', input);
                 questMob.setName(input);
-                new ActionMobPrompt(uuid, questMob).start();
+                new BukkitActionMobPrompt(uuid, questMob).start();
             }
         }
     }
 
-    public class ActionMobTypePrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionMobTypePrompt extends BukkitActionsEditorStringPrompt {
 
         private final BukkitQuestMob questMob;
 
-        public ActionMobTypePrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
+        public BukkitActionMobTypePrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -926,19 +926,19 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidMob")
                             .replace("<input>", input));
-                    new ActionMobTypePrompt(uuid, questMob).start();
+                    new BukkitActionMobTypePrompt(uuid, questMob).start();
                     return;
                 }
             }
-            new ActionMobPrompt(uuid, questMob).start();
+            new BukkitActionMobPrompt(uuid, questMob).start();
         }
     }
 
-    public class ActionMobAmountPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionMobAmountPrompt extends BukkitActionsEditorStringPrompt {
 
         private final BukkitQuestMob questMob;
 
-        public ActionMobAmountPrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
+        public BukkitActionMobAmountPrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -974,28 +974,28 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                     if (i < 1) {
                         sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidMinimum")
                                 .replace("<number>", "1"));
-                        new ActionMobAmountPrompt(uuid, questMob).start();
+                        new BukkitActionMobAmountPrompt(uuid, questMob).start();
                         return;
                     }
                     questMob.setSpawnAmounts(i);
-                    new ActionMobPrompt(uuid, questMob).start();
+                    new BukkitActionMobPrompt(uuid, questMob).start();
                     return;
                 } catch (final NumberFormatException e) {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("reqNotANumber")
                             .replace("<input>", input));
-                    new ActionMobAmountPrompt(uuid, questMob).start();
+                    new BukkitActionMobAmountPrompt(uuid, questMob).start();
                     return;
                 }
             }
-            new ActionMobPrompt(uuid, questMob).start();
+            new BukkitActionMobPrompt(uuid, questMob).start();
         }
     }
 
-    public class ActionMobLocationPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionMobLocationPrompt extends BukkitActionsEditorStringPrompt {
 
         private final BukkitQuestMob questMob;
 
-        public ActionMobLocationPrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
+        public BukkitActionMobLocationPrompt(final @NotNull UUID uuid, final BukkitQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
         }
@@ -1036,28 +1036,28 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                     plugin.getActionFactory().setSelectedMobLocations(selectedMobLocations);
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("eventEditorSelectBlockFirst"));
-                    new ActionMobLocationPrompt(uuid, questMob).start();
+                    new BukkitActionMobLocationPrompt(uuid, questMob).start();
                     return;
                 }
-                new ActionMobPrompt(uuid, questMob).start();
+                new BukkitActionMobPrompt(uuid, questMob).start();
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
                 final ConcurrentHashMap<UUID, Block> selectedMobLocations
                         = plugin.getActionFactory().getSelectedMobLocations();
                 selectedMobLocations.remove(uuid);
                 plugin.getActionFactory().setSelectedMobLocations(selectedMobLocations);
-                new ActionMobPrompt(uuid, questMob).start();
+                new BukkitActionMobPrompt(uuid, questMob).start();
             } else {
-                new ActionMobLocationPrompt(uuid, questMob).start();
+                new BukkitActionMobLocationPrompt(uuid, questMob).start();
             }
         }
     }
 
-    public class ActionMobDropPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionMobDropPrompt extends BukkitActionsEditorStringPrompt {
 
         private final BukkitQuestMob questMob;
         private final Integer invIndex;
 
-        public ActionMobDropPrompt(final @NotNull UUID uuid, final int invIndex, final BukkitQuestMob questMob) {
+        public BukkitActionMobDropPrompt(final @NotNull UUID uuid, final int invIndex, final BukkitQuestMob questMob) {
             super(uuid);
             this.questMob = questMob;
             this.invIndex = invIndex;
@@ -1089,7 +1089,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                 return;
             }
             if (input.equalsIgnoreCase(BukkitLang.get("cmdCancel"))) {
-                new ActionMobPrompt(uuid, questMob).start();
+                new BukkitActionMobPrompt(uuid, questMob).start();
                 return;
             }
             float chance = 0.0f;
@@ -1098,25 +1098,25 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             } catch (final NumberFormatException e) {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                         .replace("<least>", "0.0").replace("<greatest>", "1.0"));
-                new ActionMobDropPrompt(uuid, invIndex, questMob).start();
+                new BukkitActionMobDropPrompt(uuid, invIndex, questMob).start();
                 return;
             }
             if (chance > 1 || chance < 0) {
                 sender.sendMessage(ChatColor.RED + BukkitLang.get("invalidRange")
                         .replace("<least>", "0.0").replace("<greatest>", "1.0"));
-                new ActionMobDropPrompt(uuid, invIndex, questMob).start();
+                new BukkitActionMobDropPrompt(uuid, invIndex, questMob).start();
                 return;
             }
             final Float[] temp = questMob.getDropChances();
             temp[invIndex] = chance;
             questMob.setDropChances(temp);
-            new ActionMobEquipmentPrompt(uuid, questMob).start();
+            new BukkitActionMobEquipmentPrompt(uuid, questMob).start();
         }
     }
     
-    public class ActionDenizenPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionDenizenPrompt extends BukkitActionsEditorStringPrompt {
         
-        public ActionDenizenPrompt(final @NotNull UUID uuid) {
+        public BukkitActionDenizenPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1159,7 +1159,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
                     new BukkitActionMainPrompt(uuid).start();
                 } else {
                     sender.sendMessage(ChatColor.RED + BukkitLang.get("stageEditorInvalidScript"));
-                    new ActionDenizenPrompt(uuid).start();
+                    new BukkitActionDenizenPrompt(uuid).start();
                 }
             } else if (input.equalsIgnoreCase(BukkitLang.get("cmdClear"))) {
                 SessionData.set(uuid, Key.A_DENIZEN, null);
@@ -1171,12 +1171,12 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionSavePrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionSavePrompt extends BukkitActionsEditorStringPrompt {
 
         String modName = null;
         LinkedList<String> modified = new LinkedList<>();
 
-        public ActionSavePrompt(final @NotNull UUID uuid, final String modifiedName) {
+        public BukkitActionSavePrompt(final @NotNull UUID uuid, final String modifiedName) {
             super(uuid);
             if (modifiedName != null) {
                 modName = modifiedName;
@@ -1270,14 +1270,14 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitActionMainPrompt(uuid).start();
             } else {
-                new ActionSavePrompt(uuid, modName).start();
+                new BukkitActionSavePrompt(uuid, modName).start();
             }
         }
     }
     
-    public class ActionExitPrompt extends BukkitActionsEditorStringPrompt {
+    public class BukkitActionExitPrompt extends BukkitActionsEditorStringPrompt {
         
-        public ActionExitPrompt(final @NotNull UUID uuid) {
+        public BukkitActionExitPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
         
@@ -1347,7 +1347,7 @@ public class BukkitActionMainPrompt extends BukkitActionsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(BukkitLang.get("noWord"))) {
                 new BukkitActionMainPrompt(uuid).start();
             } else {
-                new ActionExitPrompt(uuid).start();
+                new BukkitActionExitPrompt(uuid).start();
             }
         }
     }

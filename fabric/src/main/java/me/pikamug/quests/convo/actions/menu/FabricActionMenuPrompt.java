@@ -116,7 +116,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
         case 1:
             if (plugin.getDependencies().hasPermission(sender.getUUID(), "quests.actions.create")) {
                 SessionData.set(uuid, Key.A_OLD_ACTION, "");
-                new ActionSelectCreatePrompt(uuid).start();
+                new FabricActionSelectCreatePrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
                 new FabricActionMenuPrompt(uuid).start();
@@ -129,7 +129,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
                             + FabricLang.get("eventEditorNoneToEdit")));
                     new FabricActionMenuPrompt(uuid).start();
                 } else {
-                    new ActionSelectEditPrompt(uuid).start();
+                    new FabricActionSelectEditPrompt(uuid).start();
                 }
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
@@ -143,7 +143,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
                             + FabricLang.get("eventEditorNoneToDelete")));
                     new FabricActionMenuPrompt(uuid).start();
                 } else {
-                    new ActionSelectDeletePrompt(uuid).start();
+                    new FabricActionSelectDeletePrompt(uuid).start();
                 }
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
@@ -159,8 +159,8 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionSelectCreatePrompt extends FabricActionsEditorStringPrompt {
-        public ActionSelectCreatePrompt(final @NotNull UUID uuid) {
+    public class FabricActionSelectCreatePrompt extends FabricActionsEditorStringPrompt {
+        public FabricActionSelectCreatePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -188,7 +188,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
             final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (input == null) {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput")));
-                new ActionSelectCreatePrompt(uuid).start();
+                new FabricActionSelectCreatePrompt(uuid).start();
                 return;
             }
             input = input.trim();
@@ -196,24 +196,24 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
                 for (final Action action : plugin.getLoadedActions()) {
                     if (action.getName().equalsIgnoreCase(input)) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorExists")));
-                        new ActionSelectCreatePrompt(uuid).start();
+                        new FabricActionSelectCreatePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> actionNames = plugin.getActionFactory().getNamesOfActionsBeingEdited();
                 if (actionNames.contains(input)) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("questEditorBeingEdited")));
-                    new ActionSelectCreatePrompt(uuid).start();
+                    new FabricActionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(".") || input.contains(",")) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("questEditorInvalidQuestName")));
-                    new ActionSelectCreatePrompt(uuid).start();
+                    new FabricActionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.isEmpty()) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput")));
-                    new ActionSelectCreatePrompt(uuid).start();
+                    new FabricActionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 SessionData.set(uuid, Key.A_NAME, input);
@@ -226,9 +226,9 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
         }
     }
 
-    public class ActionSelectEditPrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionSelectEditPrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionSelectEditPrompt(final @NotNull UUID uuid) {
+        public FabricActionSelectEditPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -268,16 +268,16 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
                     return;
                 }
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorNotFound").replace("<input>", input)));
-                new ActionSelectEditPrompt(uuid).start();
+                new FabricActionSelectEditPrompt(uuid).start();
             } else {
                 new FabricActionMenuPrompt(uuid).start();
             }
         }
     }
 
-    public class ActionSelectDeletePrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionSelectDeletePrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionSelectDeletePrompt(final @NotNull UUID uuid) {
+        public FabricActionSelectDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -322,7 +322,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
                     }
                     if (used.isEmpty()) {
                         SessionData.set(uuid, Key.ED_EVENT_DELETE, action.getName());
-                        new ActionConfirmDeletePrompt(uuid).start();
+                        new FabricActionConfirmDeletePrompt(uuid).start();
                     } else {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorEventInUse")
                                 + " \"" + ChatFormatting.DARK_PURPLE + action.getName() + ChatFormatting.RED + "\":"));
@@ -331,22 +331,22 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
                         }
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                                 + FabricLang.get("eventEditorMustModifyQuests")));
-                        new ActionSelectDeletePrompt(uuid).start();
+                        new FabricActionSelectDeletePrompt(uuid).start();
                     }
                     return;
                 }
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("eventEditorNotFound")
                         .replace("<input>", input)));
-                new ActionSelectDeletePrompt(uuid).start();
+                new FabricActionSelectDeletePrompt(uuid).start();
             } else {
                 new FabricActionMenuPrompt(uuid).start();
             }
         }
     }
 
-    public class ActionConfirmDeletePrompt extends FabricActionsEditorStringPrompt {
+    public class FabricActionConfirmDeletePrompt extends FabricActionsEditorStringPrompt {
 
-        public ActionConfirmDeletePrompt(final @NotNull UUID uuid) {
+        public FabricActionConfirmDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -415,7 +415,7 @@ public class FabricActionMenuPrompt extends FabricActionsEditorIntegerPrompt {
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(FabricLang.get("noWord"))) {
                 new FabricActionMenuPrompt(uuid).start();
             } else {
-                new ActionConfirmDeletePrompt(uuid).start();
+                new FabricActionConfirmDeletePrompt(uuid).start();
             }
         }
     }

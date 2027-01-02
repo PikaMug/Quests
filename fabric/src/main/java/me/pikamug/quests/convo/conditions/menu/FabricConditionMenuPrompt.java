@@ -117,7 +117,7 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
         case 1:
             if (plugin.getDependencies().hasPermission(sender.getUUID(), "quests.conditions.create")) {
                 SessionData.set(uuid, Key.C_OLD_CONDITION, "");
-                new ConditionSelectCreatePrompt(uuid).start();
+                new FabricConditionSelectCreatePrompt(uuid).start();
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
                 new FabricConditionMenuPrompt(uuid).start();
@@ -130,7 +130,7 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
                             + FabricLang.get("conditionEditorNoneToEdit")));
                     new FabricConditionMenuPrompt(uuid).start();
                 } else {
-                    new ConditionSelectEditPrompt(uuid).start();
+                    new FabricConditionSelectEditPrompt(uuid).start();
                 }
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
@@ -144,7 +144,7 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
                             + FabricLang.get("conditionEditorNoneToDelete")));
                     new FabricConditionMenuPrompt(uuid).start();
                 } else {
-                    new ConditionSelectDeletePrompt(uuid).start();
+                    new FabricConditionSelectDeletePrompt(uuid).start();
                 }
             } else {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("noPermission")));
@@ -160,9 +160,9 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
         }
     }
 
-    public class ConditionSelectCreatePrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionSelectCreatePrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionSelectCreatePrompt(final @NotNull UUID uuid) {
+        public FabricConditionSelectCreatePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -190,7 +190,7 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
             final FabricQuestSender sender = FabricQuestSender.get(uuid, plugin);
             if (input == null) {
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput")));
-                new ConditionSelectCreatePrompt(uuid).start();
+                new FabricConditionSelectCreatePrompt(uuid).start();
                 return;
             }
             if (sender == null) {
@@ -201,24 +201,24 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
                 for (final Condition c : plugin.getLoadedConditions()) {
                     if (c.getName().equalsIgnoreCase(input)) {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("conditionEditorExists")));
-                        new ConditionSelectCreatePrompt(uuid).start();
+                        new FabricConditionSelectCreatePrompt(uuid).start();
                         return;
                     }
                 }
                 final List<String> actionNames = plugin.getConditionFactory().getNamesOfConditionsBeingEdited();
                 if (actionNames.contains(input)) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("questEditorBeingEdited")));
-                    new ConditionSelectCreatePrompt(uuid).start();
+                    new FabricConditionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.contains(".") || input.contains(",")) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("questEditorInvalidQuestName")));
-                    new ConditionSelectCreatePrompt(uuid).start();
+                    new FabricConditionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 if (input.isEmpty()) {
                     sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("itemCreateInvalidInput")));
-                    new ConditionSelectCreatePrompt(uuid).start();
+                    new FabricConditionSelectCreatePrompt(uuid).start();
                     return;
                 }
                 SessionData.set(uuid, Key.C_NAME, input);
@@ -231,9 +231,9 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
         }
     }
 
-    public class ConditionSelectEditPrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionSelectEditPrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionSelectEditPrompt(final @NotNull UUID uuid) {
+        public FabricConditionSelectEditPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -278,16 +278,16 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
                 }
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("conditionEditorNotFound")
                         .replace("<input>", input)));
-                new ConditionSelectEditPrompt(uuid).start();
+                new FabricConditionSelectEditPrompt(uuid).start();
             } else {
                 new FabricConditionMenuPrompt(uuid).start();
             }
         }
     }
 
-    public class ConditionSelectDeletePrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionSelectDeletePrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionSelectDeletePrompt(final @NotNull UUID uuid) {
+        public FabricConditionSelectDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -336,7 +336,7 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
                     }
                     if (used.isEmpty()) {
                         SessionData.set(uuid, Key.ED_CONDITION_DELETE, c.getName());
-                        new ConditionConfirmDeletePrompt(uuid).start();
+                        new FabricConditionConfirmDeletePrompt(uuid).start();
                     } else {
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("conditionEditorInUse")
                         + " \"" + ChatFormatting.DARK_PURPLE + c.getName() + ChatFormatting.RED + "\":"));
@@ -345,22 +345,22 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
                         }
                         sender.sendSystemMessage(Component.literal(ChatFormatting.RED
                                 + FabricLang.get("eventEditorMustModifyQuests")));
-                        new ConditionSelectDeletePrompt(uuid).start();
+                        new FabricConditionSelectDeletePrompt(uuid).start();
                     }
                     return;
                 }
                 sender.sendSystemMessage(Component.literal(ChatFormatting.RED + FabricLang.get("conditionEditorNotFound")
                         .replace("<input>", input)));
-                new ConditionSelectDeletePrompt(uuid).start();
+                new FabricConditionSelectDeletePrompt(uuid).start();
             } else {
                 new FabricConditionMenuPrompt(uuid).start();
             }
         }
     }
 
-    public class ConditionConfirmDeletePrompt extends FabricConditionsEditorStringPrompt {
+    public class FabricConditionConfirmDeletePrompt extends FabricConditionsEditorStringPrompt {
 
-        public ConditionConfirmDeletePrompt(final @NotNull UUID uuid) {
+        public FabricConditionConfirmDeletePrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -429,7 +429,7 @@ public class FabricConditionMenuPrompt extends FabricConditionsEditorIntegerProm
             } else if (input.equalsIgnoreCase("2") || input.equalsIgnoreCase(FabricLang.get("noWord"))) {
                 new FabricConditionMenuPrompt(uuid).start();
             } else {
-                new ConditionConfirmDeletePrompt(uuid).start();
+                new FabricConditionConfirmDeletePrompt(uuid).start();
             }
         }
     }

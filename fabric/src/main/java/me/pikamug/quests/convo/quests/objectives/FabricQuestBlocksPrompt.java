@@ -194,16 +194,16 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
         }
         switch(input.intValue()) {
         case 1:
-            new QuestBlocksBreakListPrompt(uuid).start();
+            new FabricQuestBlocksBreakListPrompt(uuid).start();
             break;
         case 2:
-            new QuestBlocksDamageListPrompt(uuid).start();
+            new FabricQuestBlocksDamageListPrompt(uuid).start();
             break;
         case 3:
-            new QuestBlocksPlaceListPrompt(uuid).start();
+            new FabricQuestBlocksPlaceListPrompt(uuid).start();
             break;
         case 4:
-            new QuestBlocksUseListPrompt(uuid).start();
+            new FabricQuestBlocksUseListPrompt(uuid).start();
             break;
         case 5:
             try {
@@ -229,9 +229,9 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
         return stack.getHoverName().getString();
     }
 
-    public class QuestBlocksBreakListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestBlocksBreakListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestBlocksBreakListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlocksBreakListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -359,13 +359,13 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestBlockBreakNamesPrompt(uuid).start();
+                new FabricQuestBlockBreakNamesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestBlockBreakAmountsPrompt(uuid).start();
+                new FabricQuestBlockBreakAmountsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestBlockBreakDurabilityPrompt(uuid).start();
+                new FabricQuestBlockBreakDurabilityPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -373,7 +373,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 SessionData.set(uuid, pref + Key.S_BREAK_NAMES, null);
                 SessionData.set(uuid, pref + Key.S_BREAK_AMOUNTS, null);
                 SessionData.set(uuid, pref + Key.S_BREAK_DURABILITY, null);
-                new QuestBlocksBreakListPrompt(uuid).start();
+                new FabricQuestBlocksBreakListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -408,7 +408,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestBlocksBreakListPrompt(uuid).start();
+                    new FabricQuestBlocksBreakListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -418,9 +418,9 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestBlockBreakNamesPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockBreakNamesPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockBreakNamesPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockBreakNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -463,14 +463,14 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("stageEditorInvalidBlockName")
                                             .replace("<input>", s)));
-                            new QuestBlockBreakNamesPrompt(uuid).start();
+                            new FabricQuestBlockBreakNamesPrompt(uuid).start();
                             return;
                         }
                     } catch (final Exception e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockBreakNamesPrompt(uuid).start();
+                        new FabricQuestBlockBreakNamesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -489,13 +489,13 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_BREAK_AMOUNTS, amounts);
             }
-            new QuestBlocksBreakListPrompt(uuid).start();
+            new FabricQuestBlocksBreakListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockBreakAmountsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockBreakAmountsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockBreakAmountsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockBreakAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -534,26 +534,26 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "1")));
-                            new QuestBlockBreakAmountsPrompt(uuid).start();
+                            new FabricQuestBlockBreakAmountsPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockBreakAmountsPrompt(uuid).start();
+                        new FabricQuestBlockBreakAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_BREAK_AMOUNTS, amounts);
             }
-            new QuestBlocksBreakListPrompt(uuid).start();
+            new FabricQuestBlocksBreakListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockBreakDurabilityPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockBreakDurabilityPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockBreakDurabilityPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockBreakDurabilityPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -592,26 +592,26 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "0")));
-                            new QuestBlockBreakDurabilityPrompt(uuid).start();
+                            new FabricQuestBlockBreakDurabilityPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockBreakDurabilityPrompt(uuid).start();
+                        new FabricQuestBlockBreakDurabilityPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_BREAK_DURABILITY, durability);
             }
-            new QuestBlocksBreakListPrompt(uuid).start();
+            new FabricQuestBlocksBreakListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlocksDamageListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestBlocksDamageListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestBlocksDamageListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlocksDamageListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -739,13 +739,13 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestBlockDamageNamesPrompt(uuid).start();
+                new FabricQuestBlockDamageNamesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestBlockDamageAmountsPrompt(uuid).start();
+                new FabricQuestBlockDamageAmountsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestBlockDamageDurabilityPrompt(uuid).start();
+                new FabricQuestBlockDamageDurabilityPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -753,7 +753,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 SessionData.set(uuid, pref + Key.S_DAMAGE_NAMES, null);
                 SessionData.set(uuid, pref + Key.S_DAMAGE_AMOUNTS, null);
                 SessionData.set(uuid, pref + Key.S_DAMAGE_DURABILITY, null);
-                new QuestBlocksDamageListPrompt(uuid).start();
+                new FabricQuestBlocksDamageListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -788,7 +788,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestBlocksDamageListPrompt(uuid).start();
+                    new FabricQuestBlocksDamageListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -798,9 +798,9 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestBlockDamageNamesPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockDamageNamesPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockDamageNamesPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockDamageNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -843,14 +843,14 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("stageEditorInvalidBlockName")
                                             .replace("<input>", s)));
-                            new QuestBlockDamageNamesPrompt(uuid).start();
+                            new FabricQuestBlockDamageNamesPrompt(uuid).start();
                             return;
                         }
                     } catch (final Exception e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockDamageNamesPrompt(uuid).start();
+                        new FabricQuestBlockDamageNamesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -869,13 +869,13 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_DAMAGE_AMOUNTS, amounts);
             }
-            new QuestBlocksDamageListPrompt(uuid).start();
+            new FabricQuestBlocksDamageListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockDamageAmountsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockDamageAmountsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockDamageAmountsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockDamageAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -914,26 +914,26 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "1")));
-                            new QuestBlockDamageAmountsPrompt(uuid).start();
+                            new FabricQuestBlockDamageAmountsPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockDamageAmountsPrompt(uuid).start();
+                        new FabricQuestBlockDamageAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_DAMAGE_AMOUNTS, amounts);
             }
-            new QuestBlocksDamageListPrompt(uuid).start();
+            new FabricQuestBlocksDamageListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockDamageDurabilityPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockDamageDurabilityPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockDamageDurabilityPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockDamageDurabilityPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -972,26 +972,26 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "0")));
-                            new QuestBlockDamageDurabilityPrompt(uuid).start();
+                            new FabricQuestBlockDamageDurabilityPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockDamageDurabilityPrompt(uuid).start();
+                        new FabricQuestBlockDamageDurabilityPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_DAMAGE_DURABILITY, durability);
             }
-            new QuestBlocksDamageListPrompt(uuid).start();
+            new FabricQuestBlocksDamageListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlocksPlaceListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestBlocksPlaceListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestBlocksPlaceListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlocksPlaceListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1119,13 +1119,13 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestBlockPlaceNamesPrompt(uuid).start();
+                new FabricQuestBlockPlaceNamesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestBlockPlaceAmountsPrompt(uuid).start();
+                new FabricQuestBlockPlaceAmountsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestBlockPlaceDurabilityPrompt(uuid).start();
+                new FabricQuestBlockPlaceDurabilityPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -1133,7 +1133,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 SessionData.set(uuid, pref + Key.S_PLACE_NAMES, null);
                 SessionData.set(uuid, pref + Key.S_PLACE_AMOUNTS, null);
                 SessionData.set(uuid, pref + Key.S_PLACE_DURABILITY, null);
-                new QuestBlocksPlaceListPrompt(uuid).start();
+                new FabricQuestBlocksPlaceListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -1168,7 +1168,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestBlocksPlaceListPrompt(uuid).start();
+                    new FabricQuestBlocksPlaceListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -1178,9 +1178,9 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestBlockPlaceNamesPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockPlaceNamesPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockPlaceNamesPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockPlaceNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1223,14 +1223,14 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("stageEditorInvalidBlockName")
                                             .replace("<input>", s)));
-                            new QuestBlockPlaceNamesPrompt(uuid).start();
+                            new FabricQuestBlockPlaceNamesPrompt(uuid).start();
                             return;
                         }
                     } catch (final Exception e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockPlaceNamesPrompt(uuid).start();
+                        new FabricQuestBlockPlaceNamesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -1249,13 +1249,13 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_PLACE_AMOUNTS, amounts);
             }
-            new QuestBlocksPlaceListPrompt(uuid).start();
+            new FabricQuestBlocksPlaceListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockPlaceAmountsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockPlaceAmountsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockPlaceAmountsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockPlaceAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1294,26 +1294,26 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "1")));
-                            new QuestBlockPlaceAmountsPrompt(uuid).start();
+                            new FabricQuestBlockPlaceAmountsPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockPlaceAmountsPrompt(uuid).start();
+                        new FabricQuestBlockPlaceAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_PLACE_AMOUNTS, amounts);
             }
-            new QuestBlocksPlaceListPrompt(uuid).start();
+            new FabricQuestBlocksPlaceListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockPlaceDurabilityPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockPlaceDurabilityPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockPlaceDurabilityPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockPlaceDurabilityPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1352,26 +1352,26 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "0")));
-                            new QuestBlockPlaceDurabilityPrompt(uuid).start();
+                            new FabricQuestBlockPlaceDurabilityPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockPlaceDurabilityPrompt(uuid).start();
+                        new FabricQuestBlockPlaceDurabilityPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_PLACE_DURABILITY, durability);
             }
-            new QuestBlocksPlaceListPrompt(uuid).start();
+            new FabricQuestBlocksPlaceListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlocksUseListPrompt extends FabricQuestsEditorIntegerPrompt {
+    public class FabricQuestBlocksUseListPrompt extends FabricQuestsEditorIntegerPrompt {
 
-        public QuestBlocksUseListPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlocksUseListPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1497,13 +1497,13 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
             }
             switch(input.intValue()) {
             case 1:
-                new QuestBlockUseNamesPrompt(uuid).start();
+                new FabricQuestBlockUseNamesPrompt(uuid).start();
                 break;
             case 2:
-                new QuestBlockUseAmountsPrompt(uuid).start();
+                new FabricQuestBlockUseAmountsPrompt(uuid).start();
                 break;
             case 3:
-                new QuestBlockUseDurabilityPrompt(uuid).start();
+                new FabricQuestBlockUseDurabilityPrompt(uuid).start();
                 break;
             case 4:
                 sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -1511,7 +1511,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 SessionData.set(uuid, pref + Key.S_USE_NAMES, null);
                 SessionData.set(uuid, pref + Key.S_USE_AMOUNTS, null);
                 SessionData.set(uuid, pref + Key.S_USE_DURABILITY, null);
-                new QuestBlocksUseListPrompt(uuid).start();
+                new FabricQuestBlocksUseListPrompt(uuid).start();
                 break;
             case 5:
                 final int one;
@@ -1546,7 +1546,7 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 } else {
                     sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             ChatFormatting.RED + FabricLang.get("listsNotSameSize")));
-                    new QuestBlocksUseListPrompt(uuid).start();
+                    new FabricQuestBlocksUseListPrompt(uuid).start();
                 }
                 break;
             default:
@@ -1556,9 +1556,9 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
         }
     }
 
-    public class QuestBlockUseNamesPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockUseNamesPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockUseNamesPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockUseNamesPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1601,14 +1601,14 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("stageEditorInvalidBlockName")
                                             .replace("<input>", s)));
-                            new QuestBlockUseNamesPrompt(uuid).start();
+                            new FabricQuestBlockUseNamesPrompt(uuid).start();
                             return;
                         }
                     } catch (final Exception e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockUseNamesPrompt(uuid).start();
+                        new FabricQuestBlockUseNamesPrompt(uuid).start();
                         return;
                     }
                 }
@@ -1627,13 +1627,13 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                 }
                 SessionData.set(uuid, pref + Key.S_USE_AMOUNTS, amounts);
             }
-            new QuestBlocksUseListPrompt(uuid).start();
+            new FabricQuestBlocksUseListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockUseAmountsPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockUseAmountsPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockUseAmountsPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockUseAmountsPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1672,26 +1672,26 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "1")));
-                            new QuestBlockUseAmountsPrompt(uuid).start();
+                            new FabricQuestBlockUseAmountsPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockUseAmountsPrompt(uuid).start();
+                        new FabricQuestBlockUseAmountsPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_USE_AMOUNTS, amounts);
             }
-            new QuestBlocksUseListPrompt(uuid).start();
+            new FabricQuestBlocksUseListPrompt(uuid).start();
         }
     }
 
-    public class QuestBlockUseDurabilityPrompt extends FabricQuestsEditorStringPrompt {
+    public class FabricQuestBlockUseDurabilityPrompt extends FabricQuestsEditorStringPrompt {
 
-        public QuestBlockUseDurabilityPrompt(final @NotNull UUID uuid) {
+        public FabricQuestBlockUseDurabilityPrompt(final @NotNull UUID uuid) {
             super(uuid);
         }
 
@@ -1730,20 +1730,20 @@ public class FabricQuestBlocksPrompt extends FabricQuestsEditorIntegerPrompt {
                         } else {
                             sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                     ChatFormatting.RED + FabricLang.get("invalidMinimum").replace("<number>", "0")));
-                            new QuestBlockUseDurabilityPrompt(uuid).start();
+                            new FabricQuestBlockUseDurabilityPrompt(uuid).start();
                             return;
                         }
                     } catch (final NumberFormatException e) {
                         sender.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 ChatFormatting.RED + FabricLang.get("stageEditorNotListOfNumbers")
                                         .replace("<data>", s)));
-                        new QuestBlockUseDurabilityPrompt(uuid).start();
+                        new FabricQuestBlockUseDurabilityPrompt(uuid).start();
                         return;
                     }
                 }
                 SessionData.set(uuid, pref + Key.S_USE_DURABILITY, durability);
             }
-            new QuestBlocksUseListPrompt(uuid).start();
+            new FabricQuestBlocksUseListPrompt(uuid).start();
         }
     }
 }
